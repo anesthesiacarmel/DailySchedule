@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סידור עבודה יומי</title>
+<meta name="description" content="מערך הרדמה, טיפול נמרץ ורפואת כאב">
+<meta property="og:title" content="סידור עבודה יומי">
+<meta property="og:description" content="מערך הרדמה, טיפול נמרץ ורפואת כאב">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://anesthesiacarmel.github.io/sidur/thumb.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1416);--ink:light-dark(#14181b,#e7ecee);--mute:light-dark(#5b666d,#9aa7ad);
+--line:light-dark(#e3e8ea,#243034);--panel:light-dark(#f3f6f7,#152024);--teal:light-dark(#0b6e66,#3fb8ab);
+--red:light-dark(#c1121f,#ff6b6b);--redbg:light-dark(#fdecee,#3a1418);--chip:light-dark(#ffffff,#1b282c);--hl:light-dark(#fff1a8,#5b4b00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+:root:not(.admin) .ao{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{border-top:6px solid var(--teal);padding:22px 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
+.dt{text-align:center}
+.dn{font-size:clamp(18px,2.2vw,22px);font-weight:700;color:var(--mute);margin-top:4px}
+.date{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.05;direction:ltr}
+.sub{display:flex;justify-content:center;color:var(--mute);margin-top:6px}
+.dep{font-size:clamp(18px,2.2vw,22px);color:var(--mute);font-weight:500;margin-top:6px;line-height:1.3}
+.sub b{color:var(--ink)}
+.rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
+.sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
+@media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{position:relative;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+#prevbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#14181b;color:#fff;font-weight:700}
+#prevbar .btn{background:#fff;color:#14181b;border-color:#fff}
+#login{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px}
+#login form{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;width:min(380px,100%);display:grid;gap:12px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+#login h2{margin:0;font-size:22px}
+#login input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);direction:ltr;text-align:left}
+#login .row{display:flex;gap:10px;justify-content:flex-start}
+#lerr{color:var(--red);font-weight:600;min-height:1.2em}
+#admrow{padding:0 0 28px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;min-height:44px;padding:0}
+#daynav{display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 4px;flex-wrap:nowrap}#daynav select{font:inherit;font-size:16px;flex:0 1 auto;color:var(--ink)}#daynav .btn{padding:8px 12px;white-space:nowrap}#daynav .btn:disabled{opacity:.4}
+:root.admin .so{display:none!important}
+#loading{padding:40px 0;font-size:18px;color:var(--mute);text-align:center}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none}
+#pubst{color:var(--mute);font-size:14px}
+#pubst.ok{color:light-dark(#1f7a44,#6fd69b);font-weight:600}
+.btn[disabled]{opacity:.55;cursor:progress}
+#msg{color:var(--mute);font-size:14px}
+#msg.err{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line);margin-top:18px}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.warn b{color:var(--red)}
+.alerts{background:var(--redbg);border-radius:10px;padding:12px 16px;margin-top:16px}
+.alerts h2{font-size:16px;margin:0 0 6px;color:var(--red)}
+.alerts ul{margin:0;padding:0 18px 0 0}
+.alerts li{margin:3px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 10px}
+#q{flex:1 1 220px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-size:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;padding:6px 16px;border:0;background:var(--chip);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.toggles button{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer;min-height:40px;background:var(--chip)}
+.toggles button[aria-pressed=true]{background:var(--c,var(--teal));border-color:var(--c,var(--teal));color:#fff;font-weight:700}
+.toggles button[aria-pressed=true] i{background:#fff!important}
+.toggles i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;padding-bottom:28px}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:22px}
+.sec{background:light-dark(var(--t),var(--td));border-radius:10px;overflow:hidden;border:1px solid light-dark(var(--tl),var(--td))}
+.sec h2{margin:0;font-size:18px;font-weight:800;padding:8px 14px;background:var(--c);color:#fff;display:flex;justify-content:space-between;align-items:baseline}
+.sec .row{border-bottom-color:light-dark(var(--tl),rgb(255 255 255/.08));padding-inline:12px}
+.sec .row:last-child{border-bottom:0}
+.sec h2 small{font-weight:500;color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,14.5em) minmax(0,1fr);gap:4px 12px;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row .lb{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.dim{display:none}
+.nms{display:flex;flex-wrap:wrap;gap:4px}
+.nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
+.nm:hover{border-color:var(--teal)}
+.nm.hit{background:var(--hl);border-color:transparent}
+.admin .nm.bad{border-color:var(--red);color:var(--red);font-weight:700}
+.note{grid-column:2;color:var(--mute);font-size:13px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}.note{grid-column:1}}
+.empty{color:var(--mute);padding:24px 4px}
+#teach .sec{margin-bottom:14px}#teach .note{text-align:start;color:var(--ink);font-size:15px}.cx{color:var(--mute);font-weight:600}
+#person{position:fixed;inset-inline-end:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.2);padding:16px 18px;z-index:5}
+#person[hidden]{display:none}
+#person h3{margin:0 0 8px;font-size:22px}
+#person ul{margin:0;padding:0 18px 0 0}
+#person .x{position:absolute;inset-inline-end:8px;top:8px;min-width:44px;min-height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+#person .warn{color:var(--red);font-weight:700;margin-top:8px}
+.prev{overflow:auto;padding:8px 0 28px}
+.prev .scaler{transform-origin:top right}
+.side{display:grid;gap:8px;margin:6px 0 16px}
+.side textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--chip);font-size:16px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding:14px 0 28px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.btn:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+@media(pointer:coarse){.nm{min-height:40px;padding:4px 12px;font-size:16px}.toggles button{min-height:44px}}
+#drop{position:fixed;inset:0;background:rgb(11 110 102/.85);color:#fff;font-size:28px;font-weight:800;display:grid;place-items:center;z-index:9}
+#drop[hidden]{display:none}
+/* ---- A4 sheet (always light, like the printed page) ---- */
+.sheet{width:794px;min-height:1123px;height:1123px;background:#fff;color:#1d2327;padding:38px 40px;font-family:Heebo,Arial,sans-serif;font-size:var(--fs,13px);line-height:1.32;direction:rtl;overflow:hidden;box-shadow:0 2px 14px rgb(0 0 0/.15)}
+.sheet .hd{border-top:3px solid #0b6e66;padding-top:12px;display:flex;justify-content:space-between;align-items:flex-start}
+.sheet .t{font-size:2.3em;font-weight:800;line-height:1.1}
+.sheet .dd{text-align:center}
+.sheet .dn{font-size:1.15em;font-weight:700;color:#3b4449}
+.sheet .d{font-size:1.75em;font-weight:800;direction:ltr}
+.sheet .s2{display:flex;justify-content:center;color:#3b4449;margin:2px 0 14px}
+.sheet .dp{font-size:1.25em;color:#3b4449;font-weight:500;margin-top:2px}
+.sheet .s2 b{font-size:1.3em;text-align:center;white-space:nowrap}
+.sheet .s2 b{font-weight:700;color:#1d2327}
+.sheet .rm{margin:0 0 12px;padding:6px 10px;background:#fff1e0;color:#b23c00;font-weight:800;font-size:1.35em;line-height:1.3;border-radius:6px;white-space:pre-line}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.sheet .sc{margin-bottom:14px}
+.sheet .sc{background:var(--t);border-radius:5px;overflow:hidden}
+.sheet .sc h4{margin:0;background:var(--c);color:#fff;padding:3px 8px;font-size:1.2em;font-weight:800}
+.sheet .r{display:grid;grid-template-columns:47% 53%;column-gap:6px;border-bottom:1px solid var(--tl);padding:3px 8px}
+.sheet .r:last-child{border-bottom:0}
+.sheet .r b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .r span{color:#2a3236}
+.sheet .r em{display:block;font-style:normal;color:#5d676c;font-size:.92em}
+.sheet .r.bad span{color:#b10f1c}
+.sheet .ft{margin-top:6px;color:#5d676c;font-size:.9em}
+#host{position:fixed;left:-99999px;top:0}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ body>*:not(#host){display:none!important}
+ #host{position:static}
+ #host .sheet{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="drop" hidden>שחררו כאן את קובץ הסידור</div>
+<header class="wrap">
+ <div class="top"><div><h1>סידור עבודה יומי</h1><div class="dep">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dt"><div class="date" id="date"></div><div class="dn" id="dayname"></div></div></div>
+ <div class="sub"><span class="resp">אחראי · <b id="resp"></b></span></div>
+ <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
+ <div id="remarks" class="rem" hidden></div>
+ <div class="bar ao">
+  <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
+  <button class="btn ao" id="pdf" type="button">הורדת PDF ‏(A4)</button>
+  <button class="btn ao" id="print" type="button" hidden>הדפסה</button>
+  <button class="btn pri ao" id="pub" type="button" hidden>פרסום לצוות</button>
+  <button class="btn ao" id="asstaff" type="button">צפייה כעובד</button>
+  <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+  <button class="btn ao" id="out" type="button">יציאה</button>
+  <select class="btn" id="daysel" hidden aria-label="יום"></select>
+  <span id="msg"></span>
+  <span id="pubst"></span>
+ </div>
+ <div class="kpis ao" id="kpis"></div>
+ <div id="alerts" class="ao"></div>
+</header>
+<main class="wrap">
+ <div class="ctl">
+  <input id="q" type="search" placeholder="חיפוש שם או שיבוץ…" autocomplete="off" list="names" aria-label="חיפוש">
+  <datalist id="names"></datalist>
+  <div class="seg" role="group" aria-label="תצוגה"><button id="vb" type="button" aria-pressed="true">לוח</button><button id="vp" type="button" aria-pressed="false">תצוגת A4</button></div>
+ </div>
+ <div class="toggles" id="toggles" role="group" aria-label="הצגת מקטע"></div>
+ <div id="teach"></div>
+ <div id="board" class="board"></div>
+ <div id="prevwrap" hidden>
+  <div class="side ao"><label for="note">הערה למחלקה (תופיע מעל כל המקטעים, גם ב-PDF)</label><textarea id="note" placeholder="לדוגמה: ישיבת צוות ב-14:00"></textarea></div>
+  <div class="prev" id="prev"></div>
+ </div>
+</main>
+<div class="wrap" id="loading">טוען את הסידור…</div>
+<footer class="wrap" id="foot"></footer>
+<div class="wrap" id="admrow"><button class="lnk" id="adm" type="button">כניסה לניהול</button></div>
+<div id="login" hidden><form id="lform"><h2>כניסה לניהול</h2>
+<input id="lmail" type="email" autocomplete="username" placeholder="email" required aria-label="דוא״ל">
+<input id="lpw" type="password" autocomplete="current-password" placeholder="password" required aria-label="סיסמה">
+<div id="lerr"></div><div class="row"><button class="btn pri" type="submit" id="lgo">כניסה</button><button class="btn" type="button" id="lx">ביטול</button></div></form></div>
+<aside id="person" hidden aria-live="polite"></aside>
+<div id="prevbar" hidden><span>כך הצוות רואה את הסידור</span><button class="btn" id="back" type="button">חזרה לניהול</button></div>
+<div id="host" aria-hidden="true"></div>
+<script>
+{
+const CAL0 = /*C*/{"title":"תוכנית לימודים 2026–2027","events":[{"d":"2026-09-06","p":"שלב א׳","t":"Chapter 8: CONSCIOUSNESS, MEMORY, AND ANESTHESIA 134-151","n":["ניקיטנקו"]},{"d":"2026-09-08","p":"שלב ב׳","t":"ASTHMA","n":["גרונסקי"]},{"d":"2026-09-13","p":"שלב א׳","t":"אין לימודים-ראש השנה","n":[],"x":1},{"d":"2026-09-15","p":"שלב ב׳","t":"CRANIOTOMY FOR TUMOR RESECTION","n":["מנגובי"]},{"d":"2026-09-20","p":"שלב א׳","t":"Chapter 9: Sleep Medicine. 152-179","n":["גולדמן"]},{"d":"2026-09-22","p":"שלב ב׳","t":"SEPSIS AND SEPTIC SHOCK","n":["עדן"]},{"d":"2026-09-27","p":"שלב א׳","t":"Chapter 10: Cerebral Physiology and the Effects of anesthetic drugs. 180-224","n":["יוסופובה"]},{"d":"2026-09-29","p":"שלב ב׳","t":"אין לימודים-סוכות","n":[],"x":1},{"d":"2026-10-04","p":"שלב א׳","t":"Chapter 11: Neuromuscular Physiology and Pharmacology. 225-244","n":["פרוג'ה"]},{"d":"2026-10-06","p":"שלב ב׳","t":"CABG+OFF PUMP","n":["בלה"]},{"d":"2026-10-11","p":"שלב א׳","t":"Chapter 12: Respiratory Physiology and Pathophysiology. 245-272","n":["חמזה"]},{"d":"2026-10-13","p":"שלב ב׳","t":"PLACENTA PREVIA+ACCRETA","n":["פרוג'ה"]},{"d":"2026-10-14","p":"POCUS","t":"Introduction to POCUS – Knobology, Probes, Modes, Image Optimization, IV Access","n":["גרינטל"]},{"d":"2026-10-18","p":"שלב א׳","t":"Chapter 13: Cardiac Physiology. 273-292","n":["ווייסמן"]},{"d":"2026-10-20","p":"שלב ב׳","t":"סדנת בלוקים","n":["גרינטל"]},{"d":"2026-10-25","p":"שלב א׳","t":"Chapter 14: Gastrointestinal and hepatic Physiology, Pathophysiology, and anesthetic Consederation. 293-328","n":["בוריסובסקי"]},{"d":"2026-10-27","p":"שלב ב׳","t":"PYLORIC STENOSIS- PEDIATRIC","n":["שובינקין"]},{"d":"2026-10-28","p":"סימולציות","t":"סיבוך PACU, התעוררות מאוחרת (שנה ראשונה)","n":["סיגלנצקי","צרנוב"]},{"d":"2026-11-01","p":"שלב א׳","t":"Chapter 16: Basic Principles of Pharmacology. 347-371","n":["מקסוביץ"]},{"d":"2026-11-03","p":"שלב ב׳","t":"CAROTID ENDARTERECTOMY","n":["סעדי"]},{"d":"2026-11-08","p":"שלב א׳","t":"Chapter 17: Inhaled Anesthetics: Mechanism Of Action. 372-394","n":["פימנובה"]},{"d":"2026-11-10","p":"שלב ב׳","t":"NORA","n":["ביסטריצקי"]},{"d":"2026-11-11","p":"POCUS","t":"Lung Ultrasound – Pneumothorax, Pleural Effusion, Pulmonary Edema, Consolidation","n":["ודיע"]},{"d":"2026-11-15","p":"שלב א׳","t":"Chapter 18: Inhaled Anesthetics Uptake, Distribution, Metabolism, and Toxicity. 395-425","n":["סיגלנצקי"]},{"d":"2026-11-17","p":"שלב ב׳","t":".אין לימודים - כנס איגוד המרדימים","n":[],"x":1},{"d":"2026-11-22","p":"שלב א׳","t":"Chapter 19: Pulmonary Pharmacology Of Inhaled Anesthetics. 426-456","n":["מלחבה"]},{"d":"2026-11-24","p":"שלב ב׳","t":"TRANSPHENOIDAL- TYPES OF TUMORS -HORMONES-CSF LEAKGE AND FAILED EXTUBATION","n":["מנגובי"]},{"d":"2026-11-25","p":"סימולציות","t":"פרה אקלאמפסיה שמתפתחת לאקלאמפסיה (שנה שניה)","n":["פרוג'ה","סעדי"]},{"d":"2026-11-29","p":"שלב א׳","t":"Chapter 20: Inhaled Anesthetics Delivey Systems. 457-511","n":["סעדי"]},{"d":"2026-12-01","p":"שלב ב׳","t":"TRAUMA","n":["יגורוב"]},{"d":"2026-12-06","p":"שלב א׳","t":"Chapter 22: Opioids 1: 555-580 עד cardiovascular effects of opioids (לא כולל)","n":["אבו רומחין"]},{"d":"2026-12-08","p":"שלב ב׳","t":"אין לימודים-חנוכה","n":[],"x":1},{"d":"2026-12-09","p":"POCUS","t":"Basic Cardiac Ultrasound – Parasternal, Apical & Subcostal Views; LV/RV Assessment","n":["מואקסנגורה"]},{"d":"2026-12-13","p":"שלב א׳","t":"Chapter 22: Opioids 2 :580-622 מ- cardiovascular effects of opioids","n":["אבו רומחין"]},{"d":"2026-12-15","p":"שלב ב׳","t":"סדנת בלוקים","n":["גרינטל"]},{"d":"2026-12-20","p":"שלב א׳","t":"Chapter 21: Intravenous Anesthetics. 512-554","n":["קוחונובסקי"]},{"d":"2026-12-22","p":"שלב ב׳","t":"MYASTHENIA GRAVIS","n":["עומר"]},{"d":"2026-12-23","p":"סימולציות","t":"לרינגוספזם (שנה שלישית)","n":["גרונסקי","סעדי"]},{"d":"2026-12-27","p":"שלב א׳","t":"Chapter 24: Pharmacology of Neuromuscular Blocking Drugs and Antagonists. 674-708 עד reversal of neuromuscular block (לא כולל)","n":["צ'רנוב"]},{"d":"2026-12-29","p":"שלב ב׳","t":"PREECLAMPSIA","n":["סיגלניצקי"]},{"d":"2027-01-03","p":"שלב א׳","t":"Chapter 24: Pharmacology of Neuromuscular Blocking Drugs and Antagonists. 708-741 מ-reversal of neuromuscular block","n":["צ'רנוב"]},{"d":"2027-01-05","p":"שלב ב׳","t":"TRACHEOESOPHAGEAL FISTULA-PEDIATRIC","n":["וסרמן"]},{"d":"2027-01-06","p":"POCUS","t":"Cardiac POCUS – Pathology Assessment – LV/RV Dysfunction, Hypovolemia, Pericardial Effusion, Valvular Pathology","n":["בלה"]},{"d":"2027-01-10","p":"שלב א׳","t":"Chapter 25: Local Anesthetics.742-767","n":["ברודי"]},{"d":"2027-01-12","p":"שלב ב׳","t":"MALIGNANG HYPERTHERMIA","n":["בדראן"]},{"d":"2027-01-17","p":"שלב א׳","t":"Chapter 28: Preoperative Evaluation 1. 808-838 עד peripheral artery disease (לא כולל)","n":["גרונסקי"]},{"d":"2027-01-19","p":"שלב ב׳","t":"SPINE SURGERY(CERVICAL) וניטור נוירופיזיולוגי","n":["בוריסובסקי"]},{"d":"2027-01-20","p":"סימולציות","t":"פגיעת ראש - ניהול בחדר הלם (שנה רביעית)","n":["סעדי","צ'רנוב"]},{"d":"2027-01-24","p":"שלב א׳","t":"Chapter 28: Preoperative Evaluation 2. 838-872 מ- peripheral artery disease","n":["גרונסקי"]},{"d":"2027-01-26","p":"שלב ב׳","t":"DIABETIC KETOACIDOSIS","n":["בלאגולה"]},{"d":"2027-01-31","p":"שלב א׳","t":"Chapter 29:Anesthetic Implication Of Concurrent Disease 873-929","n":["יוסופובה"]},{"d":"2027-02-02","p":"שלב ב׳","t":"סדנת בלוקים","n":["גרינטל"]},{"d":"2027-02-07","p":"שלב א׳","t":"Chapter 30: Patient Positioning and Associated Risks. 930-958","n":["ווייסמן"]},{"d":"2027-02-09","p":"שלב ב׳","t":"AORTIC VALVE REPLACMENT","n":["בלה"]},{"d":"2027-02-10","p":"POCUS","t":"Gastric Ultrasound – Gastric Content, Gastric Volume & Aspiration Risk Assessment","n":["צרנוב"]},{"d":"2027-02-14","p":"שלב א׳","t":"Chapter 31: Neuromuscular Disorders and Other Genetic Disorders. 959-993","n":["יגורוב"]},{"d":"2027-02-16","p":"שלב ב׳","t":"LABOR IN A PATIENT WITH AORTIC STENOSIS","n":["גולדמן"]},{"d":"2027-02-21","p":"שלב א׳","t":"Chapter 32: Cardiovascular Monitoring. 994-1042","n":["סיגלנצקי"]},{"d":"2027-02-23","p":"שלב ב׳","t":"CONGENITAL DIAPHRAGMATIC HERNIA-PEDIATRIC","n":["וסרמן"]},{"d":"2027-02-24","p":"סימולציות","t":"בחולה טפנצ (שנה חמישית) ARDS","n":["אבו רומחין","יגורוב"]},{"d":"2027-02-28","p":"שלב א׳","t":"Chapter 33: POCUS 1043-1084","n":["מוואקסנגורה"]},{"d":"2027-03-02","p":"שלב ב׳","t":"FEVAR","n":["סעדי"]},{"d":"2027-03-07","p":"שלב א׳","t":"Chapter 34:Implantable Cardiac Pulse Generators: Pacemaker and cardioverter deffibrillations 1085-1098","n":["קומפנייץ"]},{"d":"2027-03-09","p":"שלב ב׳","t":"TURP AND TUR SYNDROME","n":["צ'רנוב"]},{"d":"2027-03-10","p":"POCUS","t":"POCUS in Trauma & Hemodynamic Assessment – FAST/eFAST, Free Fluid, IVC & Volume Status","n":["צ'רנוב"]},{"d":"2027-03-14","p":"שלב א׳","t":"Chapter 37: Respiratory Monitoring 1153-1194","n":["פימנובה"]},{"d":"2027-03-16","p":"שלב ב׳","t":"CEREBRAL ANEURSYM","n":["מנגובי"]},{"d":"2027-03-21","p":"שלב א׳","t":"Chapter 39: Neuromuscular Monitoring. 1209-1226","n":["חמזה"]},{"d":"2027-03-23","p":"שלב ב׳","t":"אין לימודים-פורים","n":[],"x":1},{"d":"2027-03-24","p":"סימולציות","t":"אנאפילאקסיס וברונכוספזם (שנה ראשונה)","n":["יגורוב","סעדי"]},{"d":"2027-03-28","p":"שלב א׳","t":"Chapter 40: Airway Management in the Adult. 1227-1266","n":["עומר"]},{"d":"2027-03-30","p":"שלב ב׳","t":"סדנת בלוקים","n":["חסדיה"]},{"d":"2027-04-04","p":"שלב א׳","t":"Chapter 41: Spinal, Epidural, and Caudal Anesthesia.1267-1304","n":["חסדיה"]},{"d":"2027-04-06","p":"שלב ב׳","t":"PANCREATITIS","n":["מווקסנגורה"]},{"d":"2027-04-07","p":"POCUS","t":"Ultrasound for Neuraxial Anesthesia – Midline, Intervertebral Space, Epidural Depth & Spinal/Epidural Planning","n":["פרוגה"]},{"d":"2027-04-11","p":"שלב א׳","t":"Chapter42: Peripheral Nerve Blocks and Ultrasound Guidence For Regional Anesthesia.1305-1330","n":["גרינטל"]},{"d":"2027-04-13","p":"שלב ב׳","t":"AORTIC DISSECTION / ANEURSYM","n":["חלאילה"]},{"d":"2027-04-14","p":"סימולציות","t":"העברת חולה מטיפול נמרץ (שנה שניה)","n":["אבו רומחין","וויסמן"]},{"d":"2027-04-18","p":"שלב א׳","t":"אין לימודים-פסח","n":[],"x":1},{"d":"2027-04-20","p":"שלב ב׳","t":"APPENDECTOMY FOR A PREGNANT PATIENT","n":["מלחבה"]},{"d":"2027-04-25","p":"שלב א׳","t":"אין לימודים-פסח","n":[],"x":1},{"d":"2027-04-27","p":"שלב ב׳","t":"אין לימודים- חול המועד פסח","n":[],"x":1},{"d":"2027-05-02","p":"שלב א׳","t":"Chapter 43: Perioperative Fluid and electrolyte Therapy. 1331-1373","n":["עדן"]},{"d":"2027-05-04","p":"שלב ב׳","t":"ESOPHAGECTOMY","n":["אבו רומחין"]},{"d":"2027-05-05","p":"POCUS","t":"Airway & Integrated Perioperative POCUS – Airway US, ETT Confirmation, Vascular Access & Integrated Cardiac/Lung/Gastric Assessment","n":["אבו רומחין"]},{"d":"2027-05-09","p":"שלב א׳","t":"Chapter 44: Perioperative Acid-Base balance. 1374-1397","n":["בדראן"]},{"d":"2027-05-11","p":"שלב ב׳","t":"ערב יום העצמאות / אין לימודים - יום הזיכרון","n":[],"x":1},{"d":"2027-05-16","p":"שלב א׳","t":"Chapter45: Patient Blood Management. 1398-1431","n":["ניקיטנקו"]},{"d":"2027-05-18","p":"שלב ב׳","t":"ANESTHESIA IN A PT WITH DOWN SYNDROME- PEDIATRIC","n":["גרונסקי"]},{"d":"2027-05-19","p":"סימולציות","t":"ברדיקרדיה אצל ילד (שנה שלישית)","n":["שובינקין","סעדי"]},{"d":"2027-05-23","p":"שלב א׳","t":"Chapter46: Patient Blood Management: Coagulation. 1432-1457","n":["ווייסמן"]},{"d":"2027-05-25","p":"שלב ב׳","t":"PHEOCHROMOCYTOMA","n":["קוחנובסקי"]},{"d":"2027-05-30","p":"שלב א׳","t":"Chapter 49: Anesthesia For Thoracic Surgery 1. 1505-1540 עד predection of hypoxemia during one-lung ventilation (לא כולל)","n":["חלאילה"]},{"d":"2027-06-01","p":"שלב ב׳","t":"STROKE-NEUROANGIO","n":["מנגובי"]},{"d":"2027-06-06","p":"שלב א׳","t":"Chapter 49: Anesthesia For Thoracic Surgery 2. 1540 - 1576 מ- predection of hypoxemia during one-lung ventilation","n":["חלאילה"]},{"d":"2027-06-08","p":"שלב ב׳","t":"סדנת בלוקים","n":["חסדיה"]},{"d":"2027-06-09","p":"סימולציות","t":"נתיב אויר מורכב (שנה רביעית)","n":["גרונסקי","יגורוב"]},{"d":"2027-06-13","p":"שלב א׳","t":"Chapter 50: Anesthesia For Cardiac Surgical Procedures 1. 1577-1628 עד off-pump coronary artery bypass surgery (לא כולל)","n":["בלה"]},{"d":"2027-06-15","p":"שלב ב׳","t":"ARDS","n":["קומפנייץ"]},{"d":"2027-06-20","p":"שלב א׳","t":"Chapter 50: Anesthesia For Cardiac Surgical Procedures 2. 1628-1682","n":["בלה"]},{"d":"2027-06-22","p":"שלב ב׳","t":"CARDIAC PATIENT FOR NON-CARDIADC SURGERY","n":["יוסופובה"]},{"d":"2027-06-23","p":"סימולציות","t":"גוף זר בילד (שנה חמישית)","n":["וסרמן","מנגובי"]},{"d":"2027-06-27","p":"שלב א׳","t":"Chapter 52: Anesthesia For Vascular Surgery 1696-1739","n":["סעדי"]},{"d":"2027-06-29","p":"שלב ב׳","t":"MANAGMENT OF EPIDURAL FOR LABOR+PPH","n":["סיגלניצקי"]},{"d":"2027-07-04","p":"שלב א׳","t":"Chapter 58: Anesthesia For Obstetrics. 1884-1920","n":["פרוג'ה"]},{"d":"2027-07-06","p":"שלב ב׳","t":"EPIGLOTITTIS-PEDIATRIC","n":["אבו רומחין"]},{"d":"2027-07-07","p":"סימולציות","t":"מעבר מהרדמה אזורית (אפידורלית) לכללית בקיסרי בקיסרי דחוף (שנה ראשונה)","n":["פרוגה","סעדי"]},{"d":"2027-07-11","p":"שלב א׳","t":"Chapter 62:Anesthesia For Trauma. 2000-2043","n":["מנגובי"]},{"d":"2027-07-13","p":"שלב ב׳","t":"OSA AND MORBID OBESITY","n":["יגורוב"]},{"d":"2027-07-18","p":"שלב א׳","t":"Chapter 66: Anesthesia For Otolaryngologic and Head -Neck surgery. 2103-2129","n":["בלאגולה"]},{"d":"2027-07-20","p":"שלב ב׳","t":"SUBDURAL/EPIDURAL HEMORRHAGE","n":["עדן"]},{"d":"2027-07-21","p":"סימולציות","t":"בחדר לידה (שנה שניה) PPH","n":["גרינטל","סיגלנצקי"]},{"d":"2027-07-25","p":"שלב א׳","t":"Chapter 68: Ambulatory Anesthesia 2149-2184","n":["שובינקן"]},{"d":"2027-07-27","p":"שלב ב׳","t":"סדנת בלוקים","n":["חסדיה"]},{"d":"2027-08-01","p":"שלב א׳","t":"Chapter 69: NORA 2185-2210","n":["מווקסנגורה"]},{"d":"2027-08-03","p":"שלב ב׳","t":"MATERNAL CARDIAC ARREST / LAST/AMNIOTIC FLUID EMBOLI","n":["פרוג'ה"]},{"d":"2027-08-04","p":"סימולציות","t":"ספסיס (שנה שלישית)","n":["מיכאיל","יוסופובה"]},{"d":"2027-08-08","p":"שלב א׳","t":"Chapter 72: Pediatric Anesthesia. 2266-2299","n":["וסרמן"]},{"d":"2027-08-10","p":"שלב ב׳","t":"TONSILLECTOMY + POSTTONSILAR BLEEDING- PEDIATRIC","n":["שובינקין"]},{"d":"2027-08-15","p":"שלב א׳","t":"Chapter 76 PACU. 2484-2511","n":["עומר"]},{"d":"2027-08-18","p":"סימולציות","t":"LAST (שנה רביעית)","n":["חסדייה","צ'רנוב"]},{"d":"2027-08-22","p":"שלב א׳","t":"Chapter 79: Critical Care anesthesiology. 2552-2569","n":["גולדמן"]}]}/*C*/;
+const EMBED = null;
+const LSN='sidur.note.v1', LSC='sidur.cal.v1', LS='sidur.raw.v1', LSO='sidur.only.v1';
+const SECS=[
+ {k:'rooms',t:'חדרי ניתוח',c:'#0b7a70',col:0},
+ {k:'recovery',t:'התאוששות',c:'#0e7fa8',col:0},
+ {k:'day',t:'אשפוז יום',c:'#4b55c9',col:0},
+ {k:'icu',t:'טיפול נמרץ',c:'#c2185b',col:0},
+ {k:'services',t:'אתרי חוץ',c:'#1f63b5',col:0},
+ {k:'duty',t:'תורנים',c:'#b0640a',col:1},
+ {k:'oncall',t:'כוננים',c:'#d4570f',col:1},
+ {k:'sessions',t:'ססיות',c:'#3d8b37',col:1},
+ {k:'status',t:'סטטוס צוות',c:'#51606b',col:1}];
+const STATUS={'לימודים':'לימודים','חופש':'חופש','מחלה':'מחלה','מילואים':'מילואים','חופשת לידה':'חופשת לידה','ימי אפס':'ימי אפס',
+ 'כנס/ השתלמות':'כנס/ השתלמות','כנס':'כנס/ השתלמות','השתלמות':'כנס/ השתלמות','פקולטה':'כנס/ השתלמות',
+ 'חלקיות משרה':'חלקיות משרה','רוטציה':'רוטציה','לאחר תורנות':'לאחר תורנות','אחרי תורנות':'לאחר תורנות'};
+const ST_ORDER=['חופש','מחלה','מילואים','לימודים','חופשת לידה','ימי אפס','כנס/ השתלמות','חלקיות משרה','רוטציה','לאחר תורנות'];
+const AWAY=new Set(['חופש','מחלה','מילואים','חופשת לידה','ימי אפס','כנס/ השתלמות','לאחר תורנות']);
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s??'').replace(/ /g,' ').replace(/[`']/g,m=>m==='`'?'׳':m).replace(/\s+/g,' ').trim();
+const isNum=s=>/^\d+$/.test(s);
+let cal=CAL0; try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); if(c?.events)cal=c}catch(e){}
+let noteFor=null, raw=null, day=0, model=null, only=new Set(), view='board';
+try{only=new Set(JSON.parse(localStorage.getItem(LSO)||'[]'))}catch(e){}
+only=new Set([...only].filter(k=>SECS.some(s=>s.k===k)));
+const vis=k=>!only.size||only.has(k);
+
+/* ---------- parse the program's .xls (HTML table) export ---------- */
+function parse(text,fname){
+ const doc=new DOMParser().parseFromString(text,'text/html');
+ const tb=doc.querySelector('table');
+ if(!tb||!doc.querySelector('tr.shiftRow')) throw new Error('הקובץ אינו נראה כמו ייצוא סידור עבודה');
+ const h1=clean(doc.querySelector('h1')?.textContent);
+ const ym=h1.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+ const year=ym?+ym[3]:new Date().getFullYear();
+ const dates=[...(doc.querySelector('#datesRow')?.children||[])].slice(1).map(th=>{
+  const m=clean(th.textContent).match(/(\d{1,2})\D(\d{1,2})/); return m?[year,+m[1],+m[2]]:null});
+ if(!dates.length||!dates[0]) dates[0]=ym?[year,+ym[2],+ym[1]]:null;
+ const rows=[];let title='';
+ for(const tr of tb.querySelectorAll('tbody tr')){
+  if(tr.classList.contains('tiv-title')){title=clean(tr.textContent);continue}
+  const tds=tr.children; if(tds.length<2) continue;
+  const lab=tds[0].cloneNode(true); const star=lab.textContent.includes('[*]');
+  lab.querySelectorAll('span').forEach(s=>s.remove());
+  const p=[...tds].slice(1).map(td=>[...td.querySelectorAll('.oved-wrap')].map(w=>{
+   const o={n:clean(w.querySelector('.oved-name')?.textContent)};
+   const c=clean(w.querySelector('.rowCommentView')?.textContent); if(c)o.c=c;
+   const h=clean(w.querySelector('.shift-hours')?.textContent); if(h)o.h=h;
+   return o}).filter(o=>o.n));
+  rows.push({t:title,l:clean(lab.textContent),s:star?1:0,p});
+ }
+ const rr=doc.querySelector('.remarks-row');
+ const rem=clean(rr?.querySelector('div:not(.textCenter)')?.textContent);
+ return {file:fname||'',dates,rows,remarks:/אין הערות/.test(rem)?'':rem,created:clean(rr?.querySelector('.textCenter')?.textContent)};
+}
+
+/* ---------- turn rows into dashboard sections ---------- */
+function build(r,d){
+ const S=Object.fromEntries(SECS.map(s=>[s.k,[]])); const st=new Map(); let resp=[]; const extra=[];
+ const addSt=(lab,ps)=>{const k=STATUS[lab];if(!st.has(k))st.set(k,[]);const a=st.get(k);for(const p of ps)if(!a.some(x=>x.n===p.n))a.push(p)};
+ for(const row of r.rows){
+  const ps=(row.p[d]||[]); const L=row.l;
+  if(!row.s&&L==='אחראי'){resp=ps.map(p=>p.n);continue}
+  if(!ps.length) continue;
+  if(STATUS[L]){addSt(L,ps);continue}
+  if(row.s){
+   const k=/^תורן/.test(L)?'duty':/^כונן/.test(L)?'oncall':'sessions';
+   const q=ps.filter(p=>!(isNum(p.n)&&!p.c)); if(q.length){ if(k==='oncall'&&!/^כונן\s*[12]$/.test(L)) extra.push({l:L,p:q}); else S[k].push({l:L,p:q}) } continue}
+  if(/חדרים/.test(row.t)&&ps.some(p=>isNum(p.c||''))){
+   const nm=L.replace(/^[.\s]+|[.\s]+$/g,''); const groups=[];let cur=null,pend=[];
+   for(const p of ps){ if(isNum(p.c||'')){ const g=groups.find(g=>g.r===+p.c); if(g){g.p.push(p);cur=g}else{cur={r:+p.c,p:[...pend,p]};groups.push(cur)} pend=[] } else if(cur)cur.p.push(p); else pend.push(p) }
+   if(pend.length&&groups.length) groups[0].p.push(...pend);
+   for(const g of groups) S.rooms.push({l:'חדר '+g.r+' · '+nm,p:g.p.map(p=>({...p,c:isNum(p.c||'')?'':p.c})),r:g.r});
+   continue}
+  if(/^התאוששות( רנטגן)?$/.test(L)){S.recovery.push({l:L,p:ps});continue}
+  if(/^טיפול נמרץ/.test(L)){S.icu.push({l:L.replace(/\s*כללי\s*$/,''),p:ps});continue}
+  if(/^(מרפאות זבולון ערב|הרדמה לין ערב)$/.test(L)){extra.push({l:L,p:ps,sec:'אתרי חוץ'});continue}
+  (/חדרים/.test(row.t)||!row.t?S.services:S.day).push({l:({'מרפאות זבולון בוקר':'זבולון','הרדמה לין בוקר':'לין'})[L]||L,p:ps});
+ }
+ S.rooms.sort((a,b)=>a.r-b.r);
+ S.status=ST_ORDER.filter(k=>st.has(k)).map(k=>({l:k,p:st.get(k)}));
+ // people index + leave conflicts
+ const who=new Map(), away=new Map();
+ // rows not displayed (כונן 3+, evening clinics), but still count in person cards and checks
+ for(const row of extra) for(const p of row.p){ if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:row.sec||'כוננים',l:row.l}) }
+ for(const s of SECS) for(const row of S[s.k]) for(const p of row.p){
+  if(s.k==='status'){ if(!away.has(p.n))away.set(p.n,[]); away.get(p.n).push(row.l) }
+  else { if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:s.t,l:row.l}) } }
+ const dt=r.dates[d]; const iso=dt?dt[0]+'-'+String(dt[1]).padStart(2,'0')+'-'+String(dt[2]).padStart(2,'0'):'';
+ // teaching calendar: events on this date
+ const teach=(cal?.events||[]).filter(e=>e.d===iso).map(e=>({l:e.p,t:e.t,x:!!e.x,p:(e.n||[]).map(n=>({n:clean(n).replace(/'/g,'׳')}))}));
+ for(const e of teach) if(!e.x) for(const p of e.p){ if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:'לימודים',l:e.l}) }
+ const bad=new Map();
+ for(const [n,ls] of away){const a=ls.filter(x=>AWAY.has(x)); if(a.length&&who.has(n)) bad.set(n,{away:a,at:who.get(n)})}
+ let date='',dn='';
+ if(dt){const [y,m,dd]=dt;date=String(dd).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;dn='יום '+DAYS[new Date(y,m-1,dd).getDay()];}
+ return {S,resp,who,away,bad,date,dn,teach,iso:iso||'schedule'};
+}
+
+/* ---------- rendering ---------- */
+function names(row,cls){return row.p.map(p=>`<button type="button" class="nm${model.bad.has(p.n)?' bad':''}" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join('')}
+function notes(row){return row.p.filter(p=>p.c||p.h).map(p=>esc(p.n+' · '+[p.h,p.c].filter(Boolean).join(' '))).join('<br>')}
+function render(){
+ $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
+ model=build(raw,day); const M=model;
+ if(noteFor!==M.iso){noteFor=M.iso;let v='';try{v=JSON.parse(localStorage.getItem(LSN)||'{}')[M.iso]||''}catch(_){}$('#note').value=v}
+ showRem();
+ $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||'—';
+ const cnt=k=>M.S[k].length;
+ const working=M.who.size; const awayN=[...M.away.keys()].filter(n=>M.away.get(n).some(x=>AWAY.has(x))).length;
+ $('#kpis').innerHTML=[[cnt('rooms'),'חדרי ניתוח פעילים'],[working,'אנשי צוות משובצים'],[cnt('duty')+' / '+cnt('oncall'),'תורנים / כוננים'],[awayN,'בהיעדרות או אחרי תורנות'],[M.bad.size,'שיבוצים לבדיקה',M.bad.size?'warn':'']]
+  .map(([v,t,c])=>`<div class="kpi ${c||''}"><b>${esc(v)}</b><span>${t}</span></div>`).join('');
+ $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
+ $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
+ $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}"><div class="lb">${esc(row.l)}</div><div class="nms">${names(row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
+ $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
+ $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
+ const f=[raw.file&&('קובץ: '+raw.file),raw.created].filter(Boolean);
+ $('#foot').innerHTML=esc(f.join(' · '));
+ const ds=$('#daysel'); ds.hidden=raw.dates.length<2;
+ if(raw.dates.length>1) ds.innerHTML=raw.dates.map((d,i)=>`<option value="${i}" ${i===day?'selected':''}>${d?d[2]+'/'+d[1]:i+1}</option>`).join('');
+ filter(); if(view==='prev') preview();
+}
+function filter(){
+ const q=clean($('#q').value).toLowerCase();
+ document.querySelectorAll('#board .row').forEach(r=>r.classList.toggle('dim',!!q&&!r.dataset.s.includes(q)));
+ document.querySelectorAll('#board .nm').forEach(b=>b.classList.toggle('hit',!!q&&b.dataset.n.toLowerCase().includes(q)));
+ document.querySelectorAll('#board .sec').forEach(s=>s.hidden=!!q&&!s.querySelector('.row:not(.dim)'));
+}
+function person(n){
+ const M=model, at=M.who.get(n)||[], aw=M.away.get(n)||[], b=M.bad.get(n);
+ const el=$('#person'); el.hidden=false;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(n)}</h3>`+
+  (at.length?`<ul>${at.map(a=>`<li><b>${esc(a.l)}</b> · ${esc(a.sec)}</li>`).join('')}</ul>`:'<div>אין שיבוץ היום</div>')+
+  (aw.length?`<div style="margin-top:8px">סטטוס: ${esc(aw.join(', '))}</div>`:'')+(b?`<div class="warn ao">מופיע/ה בהיעדרות ובשיבוץ באותו יום: כדאי לבדוק</div>`:'');
+}
+
+function remarks(){return [raw?.remarks,staff?pubNote:clean($('#note').value)].filter(Boolean)}
+function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n')}
+const TEACH_C='#7a3fc0';
+function mix(h,a,b){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),c=p(h),d=p(b);return 'rgb('+c.map((v,i)=>Math.round(v*a+d[i]*(1-a))).join(',')+')'}
+function sty(c){return `--c:${c};--t:${mix(c,.08,'#ffffff')};--tl:${mix(c,.22,'#ffffff')};--td:${mix(c,.14,'#0e1416')}`}
+/* ---------- A4 sheet ---------- */
+function sheet(){
+ const M=model, note=clean($('#note').value);
+ const th=M.teach.length?`<div class="sc" style="${sty(TEACH_C)}"><h4>לימודים</h4>${M.teach.map(e=>`<div class="r"><b>${esc(e.l)}</b><span>${e.x?'אין לימודים':esc(e.p.map(p=>p.n).join(' · '))}<em dir="auto">${esc(e.t)}</em></span></div>`).join('')}</div>`:'';
+ const col=i=>(i===0?th:'')+SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<div class="sc" style="${sty(s.c)}"><h4>${s.t}</h4>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="r${row.p.some(p=>M.bad.has(p.n))&&s.k!=='status'?'':''}"><b>${esc(row.l)}</b><span>${esc(row.p.map(p=>p.n).join(' · '))}${nt?`<em>${nt}</em>`:''}</span></div>`}).join('')}</div>`).join('');
+ const rm=remarks();
+ return `<div class="sheet"><div class="hd"><div><div class="t">סידור עבודה יומי</div><div class="dp">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dd"><div class="d">${esc(M.date)}</div><div class="dn">${esc(M.dn)}</div></div></div><div class="s2"><b>אחראי · ${esc(M.resp.join(' · '))}</b></div>${rm.length?`<div class="rm">${esc(rm.join('\n'))}</div>`:''}<div class="cols"><div>${col(0)}</div><div>${col(1)}</div></div></div>`;
+}
+function fit(root){ // shrink type until the sheet fits one A4 page
+ const sh=root.querySelector('.sheet'); sh.style.height='auto';
+ for(let fs=13;fs>=8.5;fs-=.25){sh.style.setProperty('--fs',fs+'px'); if(sh.scrollHeight<=1123)break}
+ sh.style.height='1123px';
+}
+function preview(){
+ const p=$('#prev'); p.innerHTML=`<div class="scaler">${sheet()}</div>`; fit(p);
+ const s=Math.min(1,(p.clientWidth-4)/794), sc=p.querySelector('.scaler');
+ sc.style.transform=`scale(${s})`; p.style.height=(1123*s+36)+'px';
+}
+const loaded={};
+const lib=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('לא ניתן לטעון ספריית PDF'));document.head.appendChild(s)}));
+let dl=null; window.claude?.use?.('downloads').then(x=>dl=x).catch(()=>{});
+async function makePdf(){
+ if(!model){say('יש לטעון קובץ XLS',1);return}
+ const b=$('#pdf'); b.disabled=true; say('מכין PDF…');
+ try{
+  await Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+  if(document.fonts) await document.fonts.ready;
+  const h=$('#host'); h.innerHTML=sheet(); fit(h);
+  const cv=await html2canvas(h.querySelector('.sheet'),{scale:2.5,backgroundColor:'#ffffff',width:794,height:1123,windowWidth:1200});
+  h.innerHTML='';
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+  pdf.addImage(cv.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
+  pdf.setProperties({title:'סידור עבודה '+model.date});
+  const blob=pdf.output('blob'), name='daily-schedule-'+model.iso+'-a4-portrait.pdf';
+  try{const f=new File([blob],name,{type:'application/pdf'}); if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'סידור עבודה '+model.date}); say('ה-PDF שותף'); b.disabled=false; return}}catch(e){if(e&&e.name==='AbortError'){say('');b.disabled=false;return}}
+  if(dl){ try{await dl.save({filename:name,data:blob}); say('ה-PDF נשמר: '+name)}catch(e){say(e?.code==='declined'?'השמירה בוטלה':'השמירה נכשלה ('+(e?.code||e)+')',1)} }
+  else { const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('ה-PDF הורד: '+name) }
+ }catch(e){say(e.message||String(e),1)}
+ b.disabled=false;
+}
+function say(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':''}
+
+/* ---------- loading files ---------- */
+async function readFile(f){
+ try{
+  const buf=await f.arrayBuffer(); const u8=new Uint8Array(buf);
+  if(u8[0]===0xD0&&u8[1]===0xCF) throw new Error('זהו קובץ Excel בינארי; יש להעלות את קובץ ה-XLS שהתוכנה מייצאת');
+  let text=new TextDecoder('utf-8').decode(buf);
+  if(text.includes(String.fromCharCode(65533))&&!/[֐-׿]/.test(text)) text=new TextDecoder('windows-1255').decode(buf);
+  if(/^\s*[\[{]/.test(text.replace(/^\uFEFF/,''))){ const j=JSON.parse(text.replace(/^\uFEFF/,'')); if(!Array.isArray(j.events)) throw new Error('קובץ JSON ללא אירועי לימודים');
+   cal={title:j.title||'',events:j.events.map(e=>e.d?e:{d:e.date,p:e.program,t:e.topic,n:e.doctors||[],x:e.cancelled?1:0})};
+   try{localStorage.setItem(LSC,JSON.stringify(cal))}catch(_){}
+   if(raw)render(); say('נטען לוח לימודים: '+cal.events.length+' מפגשים'); return }
+  raw=parse(text,f.name); day=0; render(); say('נטען: '+f.name); if(!staff)pubStatus();
+  try{localStorage.setItem(LS,JSON.stringify(raw))}catch(e){}
+ }catch(e){say(e.message||String(e),1)}
+}
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+let dc=0;
+addEventListener('dragenter',e=>{if(e.dataTransfer?.types?.includes('Files')){dc++;$('#drop').hidden=false}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
+$('#q').addEventListener('input',filter);
+for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+$('#person').addEventListener('click',e=>{if(e.target.closest('.x'))$('#person').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#person').hidden=true});
+$('#toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(!k)only.clear();else only.has(k)?only.delete(k):only.add(k);try{localStorage.setItem(LSO,JSON.stringify([...only]))}catch(_){}render()});
+$('#daysel').addEventListener('change',e=>{day=+e.target.value;render();if(!staff)pubStatus()});
+const setView=v=>{view=v;$('#vb').setAttribute('aria-pressed',v==='board');$('#vp').setAttribute('aria-pressed',v==='prev');$('#board').hidden=v!=='board';$('#prevwrap').hidden=v!=='prev';if(v==='prev')preview()};
+$('#vb').addEventListener('click',()=>setView('board'));
+$('#vp').addEventListener('click',()=>setView('prev'));
+$('#note').addEventListener('input',()=>{try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');if(!model)return;o[model.iso]=$('#note').value;localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}showRem();if(view==='prev')preview()});
+$('#pdf').addEventListener('click',makePdf);
+$('#print').addEventListener('click',()=>{const h=$('#host');h.innerHTML=sheet();fit(h);window.print()});
+const ro=new ResizeObserver(()=>{if(view==='prev')preview()}); ro.observe($('#prev'));
+/* ---------- the published day lives in Firebase: anyone reads it, signed-in schedulers publish ---------- */
+const FB={apiKey:'AIzaSyB3dWr4LEI273mok7j5XdOM3q3bvjBMqFU',projectId:'daily-schedule-d0eca'};
+const SITE_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+const DAYS_URL='https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/days';
+const LSA='sidur.auth.v1';
+const fmtT=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let staff=true, pubNote='', pub=null, auth=null, idx=[], cur='';
+const dayCache={};
+try{auth=JSON.parse(localStorage.getItem(LSA)||'null')}catch(_){}
+const saveAuth=()=>{try{auth?localStorage.setItem(LSA,JSON.stringify(auth)):localStorage.removeItem(LSA)}catch(_){}};
+const errText=c=>({INVALID_LOGIN_CREDENTIALS:'דוא״ל או סיסמה שגויים',INVALID_PASSWORD:'דוא״ל או סיסמה שגויים',EMAIL_NOT_FOUND:'דוא״ל או סיסמה שגויים',USER_DISABLED:'המשתמש חסום',TOO_MANY_ATTEMPTS_TRY_LATER:'יותר מדי ניסיונות, נסו מאוחר יותר',PERMISSION_DENIED:'אין הרשאה לפרסם'}[String(c).split(' ')[0]]||String(c));
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const isoOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
+async function loadIndex(){
+ const out=[]; let tok='';
+ do{
+  const r=await fetch(DAYS_URL+'?key='+FB.apiKey+'&pageSize=300&mask.fieldPaths=at'+(tok?'&pageToken='+encodeURIComponent(tok):''),{cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  for(const d of j.documents||[]){const id=d.name.split('/').pop(); if(isoOk(id)) out.push({iso:id,at:+(d.fields&&d.fields.at&&d.fields.at.integerValue)||0})}
+  tok=j.nextPageToken||'';
+ }while(tok);
+ return out.sort((a,b)=>a.iso<b.iso?-1:1);
+}
+async function loadDay(iso){
+ if(dayCache[iso]) return dayCache[iso];
+ const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});
+ if(r.status===404) return null;
+ if(!r.ok) throw new Error('HTTP '+r.status);
+ const j=await r.json(), s=j.fields&&j.fields.data&&j.fields.data.stringValue;
+ const p=s?JSON.parse(s):null;
+ return p&&p.raw&&Array.isArray(p.raw.rows)?(dayCache[iso]=p):null;
+}
+function pickDefault(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(isoOk(h)&&idx.some(x=>x.iso===h)) return h;
+ if(!idx.length) return '';
+ const now=new Date(), T=isoOf(now), M=isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)), has=v=>idx.some(x=>x.iso===v);
+ if(now.getHours()>=15&&has(M)) return M;
+ if(has(T)) return T;
+ const f=idx.find(x=>x.iso>T); return f?f.iso:idx[idx.length-1].iso;
+}
+const dLabel=iso=>{const [y,m,d]=iso.split('-').map(Number), dt=new Date(y,m-1,d), now=new Date(), T=isoOf(now);
+ const rel=iso===T?'היום':iso===isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1))?'מחר':iso===isoOf(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))?'אתמול':'';
+ return 'יום '+DAYS[dt.getDay()]+' '+String(d).padStart(2,'0')+'/'+String(m).padStart(2,'0')+(rel?' · '+rel:'')};
+function drawNav(){
+ const n=$('#daynav'); n.hidden=idx.length<1;
+ $('#dsel').innerHTML=idx.map(x=>'<option value="'+x.iso+'"'+(x.iso===cur?' selected':'')+'>'+esc(dLabel(x.iso))+'</option>').join('');
+ const k=idx.findIndex(x=>x.iso===cur); $('#dprev').disabled=k<=0; $('#dnext').disabled=k<0||k>=idx.length-1;
+}
+async function go(iso){
+ if(!iso) return;
+ cur=iso; drawNav(); $('#loading').textContent='טוען את הסידור…';
+ try{ pub=await loadDay(iso) }catch(e){ pub=null; raw=null; render(); $('#loading').textContent='לא ניתן לטעון את הסידור. בדקו את החיבור לאינטרנט.'; return }
+ if(staff) showStaff();
+}
+async function signIn(email,password){
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok) throw new Error(errText(j.error&&j.error.message||r.status));
+ auth={email:j.email,rt:j.refreshToken,it:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000}; saveAuth();
+}
+async function token(){
+ if(auth.it&&Date.now()<auth.exp) return auth.it;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.rt)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){ throw new Error('יש להתחבר מחדש') }
+ auth.it=j.id_token; auth.rt=j.refresh_token; auth.exp=Date.now()+(+j.expires_in-60)*1000; saveAuth(); return auth.it;
+}
+function showStaff(){
+ staff=true; document.documentElement.classList.remove('admin'); drawNav();
+ if(pub){ raw=pub.raw; pubNote=pub.note||''; cal=pub.cal&&pub.cal.events?pub.cal:CAL0; day=0; render(); $('#foot').textContent='עודכן: '+fmtT(pub.at) }
+ else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
+}
+function startAdmin(){
+ staff=false; document.documentElement.classList.add('admin');
+ $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
+ try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=c&&c.events?c:CAL0}catch(_){cal=CAL0}
+ raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
+ if(!raw||!raw.rows) raw=pub?pub.raw:null;
+ $('#loading').textContent='טענו קובץ XLS כדי להתחיל.';
+ render(); pubStatus();
+}
+function pubStatus(){
+ const st=$('#pubst'), wa=$('#wa');
+ $('#pub').hidden=false;
+ const iso=model&&model.iso, done=iso&&idx.find(x=>x.iso===iso);
+ if(!model){st.className='';st.textContent='';wa.hidden=true;return}
+ if(!done){st.className='';st.textContent='היום הזה ('+model.date+') עדיין לא פורסם לצוות';wa.hidden=true;return}
+ st.className='ok';st.textContent='פורסם לצוות: '+model.date+' (עודכן '+fmtT(done.at)+')';
+ wa.hidden=false; wa.href='https://wa.me/?text='+encodeURIComponent('סידור עבודה יומי '+model.date+' '+model.dn+'\n'+SITE_URL+'#'+model.iso);
+}
+async function publish(){
+ if(!model||!isoOk(model.iso)){say('יש לטעון קובץ XLS',1);return}
+ const b=$('#pub'); b.disabled=true; say('מפרסם…');
+ try{
+  const iso=model.iso;
+  const p={raw,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const t=await token();
+  const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}
+  dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
+  cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות');
+ }catch(e){ say('הפרסום נכשל: '+(e.message||e),1) }
+ b.disabled=false;
+}
+$('#pub').addEventListener('click',publish);
+const openLogin=()=>{$('#lerr').textContent='';$('#login').hidden=false;$('#lmail').focus()};
+$('#adm').addEventListener('click',openLogin);
+$('#lx').addEventListener('click',()=>{$('#login').hidden=true});
+$('#lform').addEventListener('submit',async e=>{
+ e.preventDefault(); const g=$('#lgo'); g.disabled=true; $('#lerr').textContent='';
+ try{ await signIn($('#lmail').value.trim(),$('#lpw').value); $('#lpw').value=''; $('#login').hidden=true; startAdmin(); scrollTo(0,0) }
+ catch(er){ $('#lerr').textContent=er.message||String(er) }
+ g.disabled=false;
+});
+$('#out').addEventListener('click',()=>{auth=null;saveAuth();$('#adm').hidden=false;$('#pub').hidden=true;$('#wa').hidden=true;$('#pubst').textContent='';say('');showStaff();scrollTo(0,0)});
+$('#dsel').addEventListener('change',e=>go(e.target.value));
+$('#dprev').addEventListener('click',()=>{const k=idx.findIndex(x=>x.iso===cur);if(k>0)go(idx[k-1].iso)});
+$('#dnext').addEventListener('click',()=>{const k=idx.findIndex(x=>x.iso===cur);if(k>=0&&k<idx.length-1)go(idx[k+1].iso)});
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(staff&&isoOk(h)&&idx.some(x=>x.iso===h)&&h!==cur)go(h)});
+let saved=null;
+$('#asstaff').addEventListener('click',async()=>{saved={raw,cal};staff=true;if(model&&idx.some(x=>x.iso===model.iso))cur=model.iso;else cur=cur||pickDefault();pub=cur?await loadDay(cur).catch(()=>null):null;$('#prevbar').hidden=false;$('#person').hidden=true;document.body.style.paddingBottom='80px';showStaff();$('#admrow').hidden=true;scrollTo(0,0)});
+$('#back').addEventListener('click',()=>{if(!saved)return;raw=saved.raw;cal=saved.cal;day=0;staff=false;document.documentElement.classList.add('admin');$('#prevbar').hidden=true;$('#person').hidden=true;document.body.style.paddingBottom='';$('#admrow').hidden=false;$('#foot').textContent='';render();scrollTo(0,0)});
+raw=null; render();
+(async()=>{
+ try{ idx=await loadIndex() }catch(e){ $('#loading').textContent='לא ניתן לטעון את הסידור. בדקו את החיבור לאינטרנט ורעננו את הדף.'; if(auth) startAdmin(); return }
+ if(auth){ startAdmin(); return }
+ cur=pickDefault(); if(cur) await go(cur); else showStaff();
+})();
+if(document.fonts) document.fonts.ready.then(()=>{if(view==='prev')preview()});
+}
+</script>
+</body>
+</html>
