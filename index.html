@@ -209,7 +209,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div class="bar ao">
   <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
   <button class="btn ao" id="pdf" type="button">הורדת PDF ‏(A4)</button>
-  <label class="ck ao" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> PDF לשחור-לבן</label>
+  <label class="ck ao" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> הדפסה ו-PDF בשחור-לבן</label>
   <button class="btn ao" id="print" type="button" hidden>הדפסה</button>
   <button class="btn pri ao" id="pub" type="button" hidden>פרסום לצוות</button>
   <label class="ck ao" id="nck" hidden><input type="checkbox" id="notify" checked> התראה לצוות</label>
@@ -412,12 +412,12 @@ const TEACH_C='#7a3fc0';
 function mix(h,a,b){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),c=p(h),d=p(b);return 'rgb('+c.map((v,i)=>Math.round(v*a+d[i]*(1-a))).join(',')+')'}
 function sty(c){return `--c:${c};--t:${mix(c,.08,'#ffffff')};--tl:${mix(c,.22,'#ffffff')};--td:${mix(c,.14,'#0e1416')}`}
 /* ---------- A4 sheet ---------- */
-function sheet(){
+function sheet(bw){
  const M=model, note=clean($('#note').value);
  const th=M.teach.length?`<div class="sc" style="${sty(TEACH_C)}"><h4>לימודים</h4>${M.teach.map(e=>`<div class="r"><b>${esc(e.l)}</b><span>${e.x?'אין לימודים':esc(e.p.map(p=>p.n).join(' · '))}<em dir="auto">${esc(e.t)}</em></span></div>`).join('')}</div>`:'';
  const col=i=>(i===0?th:'')+SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<div class="sc" style="${sty(s.c)}"><h4>${s.t}</h4>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="r${row.p.some(p=>M.bad.has(p.n))&&s.k!=='status'?'':''}"><b>${esc(row.l)}</b><span>${esc(row.p.map(p=>p.n).join(' · '))}${nt?`<em>${nt}</em>`:''}</span></div>`}).join('')}</div>`).join('');
  const rm=remarks();
- return `<div class="sheet${$('#bw').checked?' bw':''}"><div class="hd"><div><div class="t">סידור עבודה יומי</div><div class="dp">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dd"><div class="d">${esc(M.date)}</div><div class="dn">${esc(M.dn)}</div></div></div><div class="s2"><b>אחראי · ${esc(M.resp.join(' · '))}</b></div>${rm.length?`<div class="rm">${esc(rm.join('\n'))}</div>`:''}<div class="cols"><div>${col(0)}</div><div>${col(1)}</div></div></div>`;
+ return `<div class="sheet${bw?' bw':''}"><div class="hd"><div><div class="t">סידור עבודה יומי</div><div class="dp">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dd"><div class="d">${esc(M.date)}</div><div class="dn">${esc(M.dn)}</div></div></div><div class="s2"><b>אחראי · ${esc(M.resp.join(' · '))}</b></div>${rm.length?`<div class="rm">${esc(rm.join('\n'))}</div>`:''}<div class="cols"><div>${col(0)}</div><div>${col(1)}</div></div></div>`;
 }
 function fit(root){ // shrink type until the sheet fits one A4 page
  const sh=root.querySelector('.sheet'); sh.style.height='auto';
@@ -425,7 +425,7 @@ function fit(root){ // shrink type until the sheet fits one A4 page
  sh.style.height='1123px';
 }
 function preview(){
- const p=$('#prev'); p.innerHTML=`<div class="scaler">${sheet()}</div>`; fit(p);
+ const p=$('#prev'); p.innerHTML=`<div class="scaler">${sheet(false)}</div>`; fit(p);
  const s=Math.min(1,(p.clientWidth-4)/794), sc=p.querySelector('.scaler');
  sc.style.transform=`scale(${s})`; p.style.height=(1123*s+36)+'px';
 }
@@ -438,7 +438,7 @@ async function makePdf(){
  try{
   await Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
   if(document.fonts) await document.fonts.ready;
-  const h=$('#host'); h.innerHTML=sheet(); fit(h);
+  const h=$('#host'); h.innerHTML=sheet($('#bw').checked); fit(h);
   const cv=await html2canvas(h.querySelector('.sheet'),{scale:2.5,backgroundColor:'#ffffff',width:794,height:1123,windowWidth:1200});
   h.innerHTML='';
   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
@@ -486,10 +486,11 @@ const setView=v=>{view=v;$('#vb').setAttribute('aria-pressed',v==='board');$('#v
 $('#vb').addEventListener('click',()=>setView('board'));
 $('#vp').addEventListener('click',()=>setView('prev'));
 try{$('#bw').checked=localStorage.getItem(LSB)!=='0'}catch(_){$('#bw').checked=true}
-$('#bw').addEventListener('change',()=>{try{localStorage.setItem(LSB,$('#bw').checked?'1':'0')}catch(_){}if(view==='prev')preview()});
+$('#bw').addEventListener('change',()=>{try{localStorage.setItem(LSB,$('#bw').checked?'1':'0')}catch(_){}});
 $('#note').addEventListener('input',()=>{try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');if(!model)return;o[model.iso]=$('#note').value;localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}showRem();if(view==='prev')preview()});
 $('#pdf').addEventListener('click',makePdf);
-$('#print').addEventListener('click',()=>{const h=$('#host');h.innerHTML=sheet();fit(h);window.print()});
+$('#print').addEventListener('click',()=>{const h=$('#host');h.innerHTML=sheet($('#bw').checked);fit(h);window.print()});
+addEventListener('beforeprint',()=>{if(!model)return;const h=$('#host');h.innerHTML=sheet(!!$('#bw')?.checked);fit(h)});
 const ro=new ResizeObserver(()=>{if(view==='prev')preview()}); ro.observe($('#prev'));
 /* ---------- the published day lives in Firebase: anyone reads it, signed-in schedulers publish ---------- */
 const FB={apiKey:'AIzaSyB3dWr4LEI273mok7j5XdOM3q3bvjBMqFU',projectId:'daily-schedule-d0eca'};
