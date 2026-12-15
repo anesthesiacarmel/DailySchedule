@@ -418,7 +418,7 @@ async function makePdf(){
   pdf.setProperties({title:'סידור עבודה '+model.date});
   const blob=pdf.output('blob'), name='daily-schedule-'+model.iso+'-a4-portrait.pdf';
   if(dl){ try{await dl.save({filename:name,data:blob}); say('ה-PDF נשמר: '+name)}catch(e){say(e?.code==='declined'?'השמירה בוטלה':'השמירה נכשלה ('+(e?.code||e)+')',1)} }
-  else { const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('ה-PDF הורד: '+name) }
+  else { const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),600000);say('ה-PDF הורד: '+name) }
  }catch(e){say(e.message||String(e),1)}
  b.disabled=false;
 }
