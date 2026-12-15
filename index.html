@@ -98,7 +98,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #person .ed{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 #person .ed b{font-size:15px}
 #person .ed select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}
-#person .ed .row2{display:flex;gap:8px;flex-wrap:wrap}#person .ed .row2 .btn{flex:1 1 120px;justify-content:center}
+#person .ed .edtos,#person .ed .edfrom{display:flex;flex-direction:column;gap:6px}#person .ed .ck{font-weight:500}#person .ed .row2{display:flex;gap:8px;flex-wrap:wrap}#person .ed .row2 .btn{flex:1 1 120px;justify-content:center}
 #loading{padding:40px 0;font-size:18px;color:var(--mute);text-align:center}
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none}
 #pubst{color:var(--mute);font-size:14px}
@@ -744,14 +744,16 @@ function edTargets(){
 }
 function editBox(n,at,aw){
  edEnts=[]; const T=edTargets(); window.__edT=T;
- const cur=at.filter(a=>a.i!=null).map(a=>({...a})); cur.forEach(a=>edEnts.push(a));
+ at.filter(a=>a.i!=null).forEach(a=>edEnts.push({...a})); aw.forEach(k=>edEnts.push({k:STATUS[k]||k,l:k,sec:'סטטוס'}));
  const groups=[...new Set(T.map(t=>t.g))];
- const opts=groups.map(g=>`<optgroup label="${esc(g)}">${T.map((t,j)=>t.g===g?`<option value="${j}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('');
- const from=cur.map((a,j)=>`<option value="${j}">${esc(a.l)} · ${esc(a.sec)}</option>`).join('')+aw.map(k=>`<option value="s:${esc(k)}">${esc(k)} · סטטוס</option>`).join('');
+ const opts='<option value="-">— בחרו מקום —</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${T.map((t,j)=>t.g===g?`<option value="${j}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('');
+ const one=edEnts.length===1;
+ const from=edEnts.length?edEnts.map((a,j)=>`<label class="ck"><input type="checkbox" class="edrm" value="${j}"${one?' checked':''}> ${esc(a.l)} · ${esc(a.sec)}</label>`).join(''):'<div>אין שיבוץ היום</div>';
  return `<div class="ed"><b>עריכת השיבוץ ליום הזה</b>
- <label>אל:<select class="edto">${opts}<option value="-">— רק להסיר, בלי שיבוץ חדש</option></select></label>
- <label>במקום:<select class="edfrom">${from}<option value="+">בנוסף – בלי להסיר שיבוץ קיים</option></select></label>
- <div class="row2"><button class="btn pri edgo" type="button">שמירת השינוי</button></div></div>`;
+ <div>להסיר מ:</div><div class="edfrom">${from}</div>
+ <div>להוסיף ל:</div><div class="edtos"><select class="edto" aria-label="מקום חדש">${opts}</select></div>
+ <div class="row2"><button class="btn edmore" type="button">+ מקום נוסף</button><button class="btn pri edgo" type="button">שמירת השינוי</button></div>
+ <div class="phe edmsg" aria-live="polite"></div></div>`;
 }
 function snap(){undoStack.push(JSON.stringify(raw));if(undoStack.length>30)undoStack.shift();$('#undo').hidden=false}
 function edRemove(n,a){
@@ -777,11 +779,18 @@ function afterEdit(n){
  if(n&&(model.who.has(n)||model.away.has(n))) person(n); else $('#person').hidden=true;
 }
 $('#person').addEventListener('click',e=>{
- const go=e.target.closest('.edgo'); if(!go||staff) return;
- const n=$('#person h3').textContent, box=go.closest('.ed'), tv=box.querySelector('.edto').value, t=tv==='-'?null:window.__edT[+tv], f=box.querySelector('.edfrom').value;
- if(!t&&(tv!=='-'||f==='+')) return; snap();
- if(f.startsWith('s:')) edRemove(n,{k:STATUS[f.slice(2)]||f.slice(2)}); else if(f!=='+') edRemove(n,edEnts[+f]);
- if(t) edAdd(n,t); afterEdit(n);
+ if(staff) return;
+ const more=e.target.closest('.edmore'); if(more){const box=more.closest('.ed'),c=box.querySelector('.edto').cloneNode(true);c.value='-';box.querySelector('.edtos').appendChild(c);c.focus();return}
+ const go=e.target.closest('.edgo'); if(!go) return;
+ const n=$('#person h3').textContent, box=go.closest('.ed');
+ const rm=[...box.querySelectorAll('.edrm:checked')].map(c=>edEnts[+c.value]).filter(Boolean);
+ const ts=[...new Set([...box.querySelectorAll('.edto')].map(x=>x.value).filter(v=>v!=='-'))].map(v=>window.__edT[+v]).filter(Boolean);
+ if(!rm.length&&!ts.length){box.querySelector('.edmsg').textContent='סמנו שיבוץ להסרה או בחרו מקום חדש';return}
+ snap();
+ for(const a of rm.filter(a=>a.k)) edRemove(n,a);
+ for(const a of rm.filter(a=>!a.k)) edRemove(n,a);
+ for(const t of ts) edAdd(n,t);
+ afterEdit(n);
 });
 $('#undo').addEventListener('click',()=>{const s=undoStack.pop();if(!s)return;raw=JSON.parse(s);$('#undo').hidden=!undoStack.length;afterEdit($('#person').hidden?null:$('#person h3')?.textContent)});
 function fillEd(){const s=$('#edday');if(!s)return;s.innerHTML='<option value="">עריכת יום שפורסם…</option>'+[...idx].reverse().map(x=>{const [y,m,d]=x.iso.split('-');return `<option value="${x.iso}">${d}/${m}/${y} · ${DAYS[new Date(+y,m-1,+d).getDay()]}</option>`}).join('')}
