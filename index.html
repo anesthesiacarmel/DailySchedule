@@ -228,9 +228,9 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><button class="btn" id="ptest" type="button">שליחת התראת בדיקה</button><span id="pmsg"></span></div>
  </details>
  <details class="ao" id="phset" hidden><summary>טלפוני צוות (מוצפנים בקוד)</summary>
-  <p>מעתיקים מ-Excel שתי עמודות – שם בדיוק כמו בסידור, וטלפון – ומדביקים כאן. שורה לכל עובד.</p>
-  <textarea id="phtxt" placeholder="בוריסובסקי&#9;050-1234567" autocomplete="off" spellcheck="false"></textarea>
-  <div class="pr"><label class="btn">טעינת קובץ CSV<input id="phfile" type="file" accept=".csv,.txt,text/csv,text/plain" class="vh"></label></div>
+  <p>שורה לכל עובד: שם בדיוק כמו בסידור, פסיק, טלפון. אפשר גם להדביק שתי עמודות מ-Excel. שורה בלי טלפון פשוט לא נשמרת.</p>
+  <textarea id="phtxt" placeholder="בוריסובסקי, 050-1234567" autocomplete="off" spellcheck="false"></textarea>
+  <div class="pr"><button class="btn" id="phnames" type="button">הוספת כל השמות מהסידורים</button><label class="btn">טעינת קובץ CSV<input id="phfile" type="file" accept=".csv,.txt,text/csv,text/plain" class="vh"></label></div>
   <p>קוד המחלקה – לפחות 8 תווים, עדיף אותיות ומספרים. העובדים מזינים אותו פעם אחת. שינוי הקוד מחייב הזנה מחדש אצל כולם.</p>
   <div class="pr"><input type="password" id="phcode" placeholder="קוד מחלקה" autocomplete="new-password" aria-label="קוד מחלקה"><input type="password" id="phcode2" placeholder="שוב את הקוד" autocomplete="new-password" aria-label="אימות הקוד"></div>
   <div class="pr"><button class="btn pri" id="phsave" type="button">הצפנה ושמירה</button><button class="btn" id="phdel" type="button">מחיקת הרשימה</button></div>
@@ -745,22 +745,36 @@ function phoneBox(n){
  return `<div class="ph"><a class="btn pri" href="tel:+${t}">📞 התקשרות</a><a class="btn wa" href="https://wa.me/${t}" target="_blank" rel="noopener">WhatsApp</a></div>`;
 }
 function phParse(text){
- const out={}, bad=[];
+ const out={}, bad=[]; let empty=0;
  for(const line of String(text||'').split(/\r?\n/)){ if(!line.trim()) continue;
   const cells=line.split(/\t|;|,/).map(c=>c.replace(/^"|"$/g,'').trim()).filter(Boolean);
   const pi=cells.findIndex(c=>/^[\d\s+()\-.]{9,}$/.test(c)&&phIntl(c)); const nm=cells.filter((c,i)=>i!==pi).join(' ');
+  if(pi<0&&cells.length===1&&!/\d/.test(cells[0])){empty++;continue}
   if(pi<0||!nm){bad.push(line.trim());continue}
   out[phNorm(nm)]=phIntl(cells[pi]);
  }
- return {out,bad};
+ return {out,bad,empty};
 }
+async function allNames(){
+ const set=new Set(), add=r=>{if(!r||!r.rows)return;for(let d=0;d<Math.max(1,(r.dates||[]).length);d++){try{const M=build(r,d);for(const n of [...M.who.keys(),...M.away.keys()])if(n&&n.trim())set.add(n)}catch(_){}}};
+ add(raw); for(const x of idx||[]){try{const p=await loadDay(x.iso);add(p&&p.raw)}catch(_){}}
+ return [...set].sort((a,b)=>a.localeCompare(b,'he'));
+}
+async function fillNames(){
+ const m=$('#phmsg'), t=$('#phtxt'); m.textContent='אוסף שמות מכל הסידורים…';
+ const have=new Set(t.value.split(/\r?\n/).map(l=>phNorm(l.split(/\t|;|,/)[0]||'')).filter(Boolean));
+ const add=(await allNames()).filter(n=>!have.has(phNorm(n)));
+ t.value=(t.value.trim()?t.value.replace(/\s+$/,'')+'\n':'')+add.map(n=>n+', ').join('\n');
+ m.textContent=add.length?'נוספו '+add.length+' שמות. הוסיפו טלפון אחרי כל פסיק.':'כל השמות מהסידורים כבר ברשימה.';
+}
+$('#phnames').addEventListener('click',fillNames);
 $('#phfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1255').decode(buf);$('#phtxt').value=t.replace(/^﻿/,'')});
 $('#phset').addEventListener('toggle',async()=>{if(!$('#phset').open)return;if(phDoc===undefined)await loadPhones();
- const m=$('#phmsg'); if(!phDoc){m.textContent='עדיין לא נשמרה רשימה.';return}
- if(phones&&!$('#phtxt').value.trim()){$('#phtxt').value=Object.entries(phones).map(([k,v])=>k+'\t0'+v.replace(/^972/,'')).join('\n');m.textContent='הרשימה השמורה ('+Object.keys(phones).length+') נטענה לעריכה.'}
+ const m=$('#phmsg'); if(!phDoc){if(!$('#phtxt').value.trim())await fillNames();m.textContent='עדיין לא נשמרה רשימה. השמות מהסידורים כבר ברשימה – הוסיפו טלפון אחרי כל שם.';return}
+ if(phones&&!$('#phtxt').value.trim()){$('#phtxt').value=Object.entries(phones).map(([k,v])=>k+', '+(v.startsWith('972')?'0'+v.slice(3):'+'+v)).join('\n');m.textContent='הרשימה השמורה ('+Object.keys(phones).length+') נטענה לעריכה.'}
  else if(!phones) m.textContent='קיימת רשימה שמורה. כדי לערוך אותה בטלפון הזה – פתחו כרטיס עובד והזינו את הקוד, או הדביקו רשימה חדשה.'});
 $('#phsave').addEventListener('click',async()=>{const m=$('#phmsg'),b=$('#phsave');const c1=$('#phcode').value,c2=$('#phcode2').value;
- const {out,bad}=phParse($('#phtxt').value); const n=Object.keys(out).length;
+ const {out,bad,empty}=phParse($('#phtxt').value); const n=Object.keys(out).length;
  if(!n){m.textContent='לא נמצאו שורות עם שם וטלפון.';return}
  if(c1.trim().length<8){m.textContent='הקוד קצר מדי – לפחות 8 תווים.';return}
  if(c1!==c2){m.textContent='שני הקודים אינם זהים.';return}
@@ -772,7 +786,7 @@ $('#phsave').addEventListener('click',async()=>{const m=$('#phmsg'),b=$('#phsave
   phDoc=doc;phones=out;try{localStorage.setItem(LSP,JSON.stringify({salt:doc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
   $('#phcode').value='';$('#phcode2').value='';
   const miss=model?[...new Set([...model.who.keys(),...model.away.keys()])].filter(x=>!out[phNorm(x)]):[];
-  m.textContent='נשמרו '+n+' מספרים.'+(bad.length?' שורות שלא זוהו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':'')+'.':'')+(miss.length?' בסידור הנוכחי אין מספר עבור: '+miss.join(', ')+'.':'')+' עכשיו שלחו לצוות את הקוד.';
+  m.textContent='נשמרו '+n+' מספרים.'+(empty?' '+empty+' שמות עדיין בלי מספר.':'')+(bad.length?' שורות שלא זוהו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':'')+'.':'')+(miss.length&&miss.length<=12?' בסידור הנוכחי אין מספר עבור: '+miss.join(', ')+'.':'')+' עכשיו שלחו לצוות את הקוד.';
  }catch(e){m.textContent='שגיאה: '+(e.message||e)}
  b.disabled=false});
 $('#phdel').addEventListener('click',async()=>{if(!confirm('למחוק את רשימת הטלפונים מהאתר?'))return;const m=$('#phmsg');
