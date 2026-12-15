@@ -6,7 +6,7 @@ const FS=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(def
 const {TITLE='סידור עבודה יומי',BODY='',URL:LINK=SITE,TAG='day',VAPID_PRIVATE,NOTIFIER_EMAIL,NOTIFIER_PASSWORD}=process.env;
 if(!LINK.startsWith(SITE)) throw new Error('link must point to the site');
 if(!VAPID_PRIVATE||!NOTIFIER_EMAIL||!NOTIFIER_PASSWORD) throw new Error('missing repository secrets');
-const login=await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:NOTIFIER_EMAIL,password:NOTIFIER_PASSWORD,returnSecureToken:true})})).json();
+const login=await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:NOTIFIER_EMAIL.trim(),password:NOTIFIER_PASSWORD.replace(/[\r\n]+$/,''),returnSecureToken:true})})).json();
 if(!login.idToken) throw new Error('notifier sign-in failed: '+JSON.stringify(login.error&&login.error.message));
 const H={Authorization:'Bearer '+login.idToken};
 const pubDoc=await (await fetch(`${FS}/public/push?key=${KEY}`)).json();
