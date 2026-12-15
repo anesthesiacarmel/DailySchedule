@@ -1,0 +1,27 @@
+name: notify
+on:
+  workflow_dispatch:
+    inputs:
+      title: {required: true, type: string}
+      body: {required: true, type: string}
+      url: {required: true, type: string}
+      tag: {required: false, type: string, default: day}
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3.6.7
+      - run: node notify.mjs
+        env:
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          URL: ${{ inputs.url }}
+          TAG: ${{ inputs.tag }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          NOTIFIER_EMAIL: ${{ secrets.NOTIFIER_EMAIL }}
+          NOTIFIER_PASSWORD: ${{ secrets.NOTIFIER_PASSWORD }}

@@ -73,6 +73,16 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #a2hs p{margin:0;flex:1;font-size:15px;line-height:1.4}
 #a2hs .btn{background:#fff;color:#14181b;border-color:#fff;padding:8px 14px}
 #a2hs .x{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+#pushbox{display:flex;justify-content:center;margin:6px 0 2px}
+#pushbtn{font-size:15px}#pushbtn.on{border-color:var(--teal);color:var(--teal)}
+#pushmsg{color:var(--mute);font-size:14px;text-align:center;margin:4px 0 0}
+.ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600}.ck input{width:20px;height:20px}
+#pset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+#pset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#pset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#pset input[type=password],#pset textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);direction:ltr;flex:1 1 240px}
+#pset textarea{width:100%;min-height:70px;font-family:monospace;font-size:14px}
+#pset p{margin:6px 0;color:var(--mute);font-size:14px}
 #loading{padding:40px 0;font-size:18px;color:var(--mute);text-align:center}
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none}
 #pubst{color:var(--mute);font-size:14px}
@@ -176,12 +186,14 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div class="sub"><span class="resp">אחראי · <b id="resp"></b></span></div>
  <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
  <div id="newlist" class="so" hidden></div>
+ <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao">
   <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
   <button class="btn ao" id="pdf" type="button">הורדת PDF ‏(A4)</button>
   <button class="btn ao" id="print" type="button" hidden>הדפסה</button>
   <button class="btn pri ao" id="pub" type="button" hidden>פרסום לצוות</button>
+  <label class="ck ao" id="nck" hidden><input type="checkbox" id="notify" checked> התראה לצוות</label>
   <button class="btn ao" id="asstaff" type="button">צפייה כעובד</button>
   <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
   <button class="btn ao" id="out" type="button">יציאה</button>
@@ -189,6 +201,13 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <span id="msg"></span>
   <span id="pubst"></span>
  </div>
+ <details class="ao" id="pset" hidden><summary>הגדרת התראות לצוות</summary>
+  <p id="pstate"></p>
+  <div class="pr"><button class="btn" id="pkeys" type="button">יצירת מפתחות התראה</button></div>
+  <div id="pkeyout" hidden><p>העתיקו את המפתח הפרטי ושמרו אותו ב-GitHub כסוד בשם VAPID_PRIVATE. הוא מוצג פעם אחת בלבד.</p><textarea id="ppriv" readonly></textarea><div class="pr"><button class="btn" id="pcopy" type="button">העתקה</button></div></div>
+  <div class="pr"><input type="password" id="ppat" placeholder="GitHub token" autocomplete="off" aria-label="GitHub token"><button class="btn" id="psave" type="button">שמירה</button></div>
+  <div class="pr"><button class="btn" id="ptest" type="button">שליחת התראת בדיקה</button><span id="pmsg"></span></div>
+ </details>
  <div class="kpis ao" id="kpis"></div>
  <div id="alerts" class="ao"></div>
 </header>
@@ -519,12 +538,12 @@ async function token(){
 function showStaff(){
  staff=true; document.documentElement.classList.remove('admin');
  const t=pub?tagOf(idx.find(x=>x.iso===cur)):''; $('#newtag').hidden=!t; $('#newtag').textContent=t;
- if(pub) markSeen(cur); drawNav(); hint();
+ if(pub) markSeen(cur); drawNav(); hint(); pushState();
  if(pub){ raw=pub.raw; pubNote=pub.note||''; cal=pub.cal&&pub.cal.events?pub.cal:CAL0; day=0; render(); $('#foot').textContent='עודכן: '+fmtT(pub.at) }
  else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
 }
 function startAdmin(){
- staff=false; document.documentElement.classList.add('admin');
+ staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#pset').hidden=false; pushState();
  $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
  try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=c&&c.events?c:CAL0}catch(_){cal=CAL0}
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
@@ -547,15 +566,92 @@ async function publish(){
  try{
   const iso=model.iso;
   const p={raw,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
-  const t=await token();
+  const t=await token(), existed=idx.some(x=>x.iso===iso);
   const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
   cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות');
+  if($('#notify').checked){ try{ await sendPush((existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date, SITE_URL+'#'+iso, iso); say('הסידור פורסם לצוות ונשלחה התראה') }catch(e){ say('הסידור פורסם, אך ההתראה לא נשלחה: '+(e.message||e),1) } }
  }catch(e){ say('הפרסום נכשל: '+(e.message||e),1) }
  b.disabled=false;
 }
 $('#pub').addEventListener('click',publish);
+/* ---------- push notifications ---------- */
+const PUBLIC_URL=DAYS_URL.replace(/\/days$/,'/public'), CONFIG_URL=DAYS_URL.replace(/\/days$/,'/config'), SUBS_URL=DAYS_URL.replace(/\/days$/,'/subs');
+const b64u=u8=>btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const REPO=(()=>{const o=location.hostname.split('.')[0], r=location.pathname.split('/').filter(Boolean)[0]||'';return {o,r}})();
+async function fsGet(url,auth){const r=await fetch(url+'?key='+FB.apiKey,{cache:'no-store',headers:auth?{Authorization:'Bearer '+await token()}:{}});if(r.status===404)return null;if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json()).fields||{}}
+async function fsPut(url,fields,auth){const r=await fetch(url+'?key='+FB.apiKey,{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},auth?{Authorization:'Bearer '+await token()}:{}),body:JSON.stringify({fields})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}}
+const str=v=>({stringValue:String(v)});
+let vapidPub=null;
+async function getVapid(){ if(vapidPub) return vapidPub; const f=await fsGet(PUBLIC_URL+'/push'); vapidPub=f&&f.vapid&&f.vapid.stringValue||''; return vapidPub }
+async function sendPush(body,url,tag){
+ const f=await fsGet(CONFIG_URL+'/notify',true), pat=f&&f.pat&&f.pat.stringValue;
+ if(!pat) throw new Error('ההתראות עדיין לא הוגדרו');
+ const r=await fetch('https://api.github.com/repos/'+REPO.o+'/'+REPO.r+'/actions/workflows/notify.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title:'סידור עבודה יומי',body,url,tag:String(tag||'day')}})});
+ if(r.status!==204){const j=await r.json().catch(()=>({}));throw new Error('GitHub '+r.status+(j.message?': '+j.message:''))}
+}
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iosNotInstalled=()=>(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!standalone();
+const subId=async ep=>b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep))).slice(0,40);
+function pmsg(t){const m=$('#pushmsg');m.hidden=!t;m.textContent=t||''}
+async function pushState(){
+ const b=$('#pushbtn'), box=$('#pushbox');
+ if(!staff){box.hidden=true;pmsg('');return}
+ if(iosNotInstalled()){box.hidden=false;b.className='btn';b.textContent='🔔 קבלת התראה על סידור חדש';b.dataset.s='ios';return}
+ if(!pushOK()||!(await getVapid().catch(()=>''))){box.hidden=true;return}
+ box.hidden=false;
+ let on=false; try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();on=!!sub&&Notification.permission==='granted'}catch(_){}
+ b.dataset.s=on?'on':'off'; b.className='btn'+(on?' on':''); b.textContent=on?'🔔 ההתראות פעילות · ביטול':'🔔 קבלת התראה על סידור חדש';
+}
+$('#pushbtn').addEventListener('click',async()=>{
+ const b=$('#pushbtn'), s=b.dataset.s;
+ if(s==='ios'){pmsg('באייפון התראות פועלות רק מהאפליקציה: הוסיפו את הסידור למסך הבית (שיתוף ← "הוספה למסך הבית"), פתחו אותו משם ולחצו כאן שוב.');return}
+ b.disabled=true;
+ try{
+  if(s==='on'){
+   const reg=await navigator.serviceWorker.getRegistration(), sub=reg&&await reg.pushManager.getSubscription();
+   if(sub){const id=await subId(sub.endpoint);await sub.unsubscribe();await fetch(SUBS_URL+'/'+id+'?key='+FB.apiKey,{method:'DELETE'}).catch(()=>{})}
+   pmsg('ההתראות בוטלו');
+  }else{
+   const perm=await Notification.requestPermission();
+   if(perm!=='granted') throw new Error(perm==='denied'?'ההתראות חסומות בהגדרות הדפדפן לאתר זה':'לא אושרו התראות');
+   const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+   const key=await getVapid(); if(!key) throw new Error('ההתראות עדיין לא הוגדרו');
+   let sub=await reg.pushManager.getSubscription();
+   if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(sub.options.applicationServerKey)!==key){await sub.unsubscribe();sub=null}
+   if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(key)});
+   const j=sub.toJSON();
+   await fsPut(SUBS_URL+'/'+await subId(j.endpoint),{endpoint:str(j.endpoint),p256dh:str(j.keys.p256dh),auth:str(j.keys.auth),at:{integerValue:String(Date.now())}});
+   pmsg('מעכשיו תקבלו התראה כשיתפרסם סידור חדש');
+  }
+ }catch(e){ pmsg(e.message||String(e)) }
+ b.disabled=false; pushState();
+});
+/* admin setup */
+async function psetState(){
+ try{
+  const k=await getVapid(), f=await fsGet(CONFIG_URL+'/notify',true), pat=!!(f&&f.pat&&f.pat.stringValue);
+  let n=0; try{const r=await fetch(SUBS_URL+'?key='+FB.apiKey+'&pageSize=300&mask.fieldPaths=at',{headers:{Authorization:'Bearer '+await token()}});if(r.ok)n=((await r.json()).documents||[]).length}catch(_){}
+  $('#pstate').textContent=(k?'✓ מפתחות קיימים':'✗ אין מפתחות')+' · '+(pat?'✓ GitHub token שמור':'✗ אין GitHub token')+' · טלפונים רשומים: '+n;
+  $('#pkeys').textContent=k?'יצירת מפתחות חדשים (יבטל את כל ההרשמות)':'יצירת מפתחות התראה';
+ }catch(e){ $('#pstate').textContent='לא ניתן לקרוא את הגדרות ההתראות: '+(e.message||e) }
+}
+$('#pset').addEventListener('toggle',()=>{if($('#pset').open)psetState()});
+$('#pkeys').addEventListener('click',async()=>{
+ if(vapidPub&&!confirmKeys()) return;
+ try{
+  const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+  const pubk=b64u(await crypto.subtle.exportKey('raw',kp.publicKey)), d=(await crypto.subtle.exportKey('jwk',kp.privateKey)).d;
+  await fsPut(PUBLIC_URL+'/push',{vapid:str(pubk)},true); vapidPub=pubk;
+  $('#ppriv').value=d; $('#pkeyout').hidden=false; psetState();
+ }catch(e){ $('#pmsg').textContent='שגיאה: '+(e.message||e) }
+});
+let keysArmed=0; function confirmKeys(){ if(Date.now()-keysArmed<8000) return true; keysArmed=Date.now(); $('#pmsg').textContent='לחצו שוב תוך 8 שניות כדי ליצור מפתחות חדשים'; return false }
+$('#pcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ppriv').value);$('#pmsg').textContent='הועתק'}catch(_){ $('#ppriv').select() }});
+$('#psave').addEventListener('click',async()=>{const v=$('#ppat').value.trim();if(!v)return;try{await fsPut(CONFIG_URL+'/notify',{pat:str(v)},true);$('#ppat').value='';$('#pmsg').textContent='נשמר';psetState()}catch(e){$('#pmsg').textContent='שגיאה: '+(e.message||e)}});
+$('#ptest').addEventListener('click',async()=>{const b=$('#ptest');b.disabled=true;$('#pmsg').textContent='שולח…';try{await sendPush('זוהי התראת בדיקה',SITE_URL,'test');$('#pmsg').textContent='נשלח. ההתראה תגיע בעוד כדקה.'}catch(e){$('#pmsg').textContent='שגיאה: '+(e.message||e)}b.disabled=false});
 const openLogin=()=>{$('#lerr').textContent='';$('#login').hidden=false;$('#lmail').focus()};
 $('#adm').addEventListener('click',openLogin);
 $('#lx').addEventListener('click',()=>{$('#login').hidden=true});
