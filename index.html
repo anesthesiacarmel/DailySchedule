@@ -94,6 +94,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #person .phc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #person .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 150px;min-width:0}
 #person .phe{color:var(--red);font-size:14px;margin-top:4px}
+.addp{border:1px dashed var(--line);background:none;color:var(--mute);border-radius:8px;min-height:36px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer}.addp:hover{color:var(--ink);border-color:var(--ink)}
+#person .addf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#person .addf input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 180px;min-width:0}
 #person li .rm,#person .st .rm{border:1px solid var(--line);background:var(--chip);color:var(--red);border-radius:8px;min-width:36px;min-height:36px;margin-inline-start:8px;cursor:pointer;font-size:16px;vertical-align:middle}
 #person .ed{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 #person .ed b{font-size:15px}
@@ -251,7 +253,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <main class="wrap">
  <div class="ctl">
   <input id="q" type="search" placeholder="חיפוש שם או שיבוץ…" autocomplete="off" list="names" aria-label="חיפוש">
-  <datalist id="names"></datalist>
+  <datalist id="names"></datalist><datalist id="allnames"></datalist>
   <div class="seg" role="group" aria-label="תצוגה"><button id="vb" type="button" aria-pressed="true">לוח</button><button id="vp" type="button" aria-pressed="false">תצוגת A4</button></div>
  </div>
  <div class="toggles" id="toggles" role="group" aria-label="הצגת מקטע"></div>
@@ -349,7 +351,7 @@ function build(r,d){
    const nm=L.replace(/^[.\s]+|[.\s]+$/g,''); const groups=[];let cur=null,pend=[];
    for(const p of ps){ if(isNum(p.c||'')){ const g=groups.find(g=>g.r===+p.c); if(g){g.p.push(p);cur=g}else{cur={r:+p.c,p:[...pend,p]};groups.push(cur)} pend=[] } else if(cur)cur.p.push(p); else pend.push(p) }
    if(pend.length&&groups.length) groups[0].p.push(...pend);
-   for(const g of groups) S.rooms.push({l:'חדר '+g.r+' · '+nm,p:g.p.map(p=>({...p,c:isNum(p.c||'')?'':p.c})),r:g.r,i:ri});
+   for(const g of groups) S.rooms.push({l:'חדר '+g.r+' · '+nm,p:g.p.filter(p=>p.n).map(p=>({...p,c:isNum(p.c||'')?'':p.c})),r:g.r,i:ri});
    continue}
   if(/^התאוששות( רנטגן)?$/.test(L)){S.recovery.push({l:L,p:ps,i:ri});continue}
   if(/^טיפול נמרץ/.test(L)){S.icu.push({l:L.replace(/\s*כללי\s*$/,''),p:ps,i:ri});continue}
@@ -385,14 +387,14 @@ function render(){
  if(noteFor!==M.iso){noteFor=M.iso;let v='';try{v=JSON.parse(localStorage.getItem(LSN)||'{}')[M.iso]||''}catch(_){}$('#note').value=v}
  showRem();
  $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||'—';
- const cnt=k=>M.S[k].length;
+ const cnt=k=>M.S[k].filter(r=>r.p.length).length;
  const working=M.who.size; const awayN=[...M.away.keys()].filter(n=>M.away.get(n).some(x=>AWAY.has(x))).length;
  $('#kpis').innerHTML=[[cnt('rooms'),'חדרי ניתוח פעילים'],[working,'אנשי צוות משובצים'],[cnt('duty')+' / '+cnt('oncall'),'תורנים / כוננים'],[awayN,'בהיעדרות או אחרי תורנות'],[M.bad.size,'שיבוצים לבדיקה',M.bad.size?'warn':'']]
   .map(([v,t,c])=>`<div class="kpi ${c||''}"><b>${esc(v)}</b><span>${t}</span></div>`).join('');
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}"><div class="lb">${esc(row.l)}</div><div class="nms">${names(row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}"><div class="lb">${esc(row.l)}</div><div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  const f=[raw.file&&('קובץ: '+raw.file),raw.created].filter(Boolean);
@@ -483,7 +485,26 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
-for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){addTo(a);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+function addBtn(s,row){ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
+ return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button>` }
+let allNamesList=null;
+async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
+ $('#allnames').innerHTML=allNamesList.map(n=>`<option value="${esc(n)}">`).join(''); return allNamesList }
+function addTo(a){
+ const el=$('#person'); el.hidden=false;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>הוספה: ${esc(a.dataset.l)}</h3>
+ <form class="addf"><input class="addn" list="allnames" placeholder="שם עובד – מקלידים או בוחרים מהרשימה" autocomplete="off" aria-label="שם עובד"><button class="btn pri" type="submit">הוספה</button></form><div class="phe addmsg" aria-live="polite"></div>`;
+ el._target=a.dataset.k?{k:a.dataset.k}:{i:+a.dataset.i,r:a.dataset.r===''?null:+a.dataset.r};
+ knownNames().catch(()=>{}); setTimeout(()=>el.querySelector('.addn').focus(),50);
+}
+$('#person').addEventListener('submit',e=>{const f=e.target.closest('.addf');if(!f||staff)return;e.preventDefault();
+ const el=$('#person'), n=clean(f.querySelector('.addn').value), m=el.querySelector('.addmsg');
+ if(!n){m.textContent='הקלידו או בחרו שם';return}
+ const known=(allNamesList||[]).some(x=>phNorm(x)===phNorm(n));
+ if(!known&&!f.dataset.ok){f.dataset.ok='1';m.textContent='השם „'+n+'” לא מופיע בסידורים. אם זה נכון – לחצו שוב ״הוספה״.';return}
+ snap(); edAdd(n,el._target); afterEdit(n); allNamesList=null;
+});
 $('#person').addEventListener('click',e=>{if(e.target.closest('.x'))$('#person').hidden=true});
 $('#person').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.closest('.phc');if(!f)return;const i=f.querySelector('input'),er=f.parentNode.querySelector('.phe'),bt=f.querySelector('button');bt.disabled=true;er.textContent='בודק…';
  const ok=await unlockPhones(i.value).catch(()=>false);bt.disabled=false;
@@ -774,7 +795,7 @@ function edRemove(n,a){
  if(a.k){ for(const row of raw.rows) if(STATUS[row.l]===a.k&&row.p[day]) row.p[day]=row.p[day].filter(p=>p.n!==n); return }
  const row=raw.rows[a.i], ps=row.p[day]||[];
  if(a.r!=null){ const g=roomGroups(ps); const j=ps.findIndex((p,k)=>p.n===n&&g[k]===a.r); if(j<0) return;
-  if(isNum(ps[j].c||'')){ let nx=ps.findIndex((p,k)=>k>j&&g[k]===a.r&&!isNum(p.c||''));if(nx<0)nx=ps.findIndex((p,k)=>k<j&&g[k]===a.r&&!isNum(p.c||'')); if(nx>=0) ps[nx]={...ps[nx],c:ps[j].c} }
+  if(isNum(ps[j].c||'')){ let nx=ps.findIndex((p,k)=>k>j&&g[k]===a.r&&!isNum(p.c||''));if(nx<0)nx=ps.findIndex((p,k)=>k<j&&g[k]===a.r&&!isNum(p.c||'')); if(nx>=0) ps[nx]={...ps[nx],c:ps[j].c}; else { ps[j]={n:'',c:ps[j].c}; return } }
   ps.splice(j,1); return }
  row.p[day]=ps.filter(p=>p.n!==n);
 }
