@@ -232,7 +232,9 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><button class="btn" id="pkeys" type="button">יצירת מפתחות התראה</button></div>
   <div id="pkeyout" hidden><p>העתיקו את המפתח הפרטי ושמרו אותו ב-GitHub כסוד בשם VAPID_PRIVATE. הוא מוצג פעם אחת בלבד.</p><textarea id="ppriv" readonly></textarea><div class="pr"><button class="btn" id="pcopy" type="button">העתקה</button></div></div>
   <div class="pr"><input type="password" id="ppat" placeholder="GitHub token" autocomplete="off" aria-label="GitHub token"><button class="btn" id="psave" type="button">שמירה</button></div>
-  <div class="pr"><button class="btn" id="ptest" type="button">שליחת התראת בדיקה</button><span id="pmsg"></span></div>
+  <div class="pr"><button class="btn" id="ptest" type="button">שליחת התראת בדיקה לכולם</button><span id="pmsg"></span></div>
+  <p id="pdev"></p>
+  <div class="pr"><button class="btn" id="ptestme" type="button">בדיקה רק בטלפון הזה</button><span id="pmsg2"></span></div>
  </details>
  <details class="ao" id="phset" hidden><summary>טלפוני צוות (מוצפנים בקוד)</summary>
   <p>שורה לכל עובד: שם בדיוק כמו בסידור, פסיק, טלפון. אפשר גם להדביק שתי עמודות מ-Excel. שורה בלי טלפון פשוט לא נשמרת.</p>
@@ -627,10 +629,10 @@ async function fsPut(url,fields,auth){const r=await fetch(url+'?key='+FB.apiKey,
 const str=v=>({stringValue:String(v)});
 let vapidPub=null;
 async function getVapid(){ if(vapidPub) return vapidPub; const f=await fsGet(PUBLIC_URL+'/push'); vapidPub=f&&f.vapid&&f.vapid.stringValue||''; return vapidPub }
-async function sendPush(body,url,tag,id){
+async function sendPush(body,url,tag,id,only){
  const f=await fsGet(CONFIG_URL+'/notify',true), pat=f&&f.pat&&f.pat.stringValue;
  if(!pat) throw new Error('ההתראות עדיין לא הוגדרו');
- const r=await fetch('https://api.github.com/repos/'+REPO.o+'/'+REPO.r+'/actions/workflows/notify.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title:'סידור עבודה יומי',body,url,tag:String(tag||'day'),id:String(id||'')}})});
+ const r=await fetch('https://api.github.com/repos/'+REPO.o+'/'+REPO.r+'/actions/workflows/notify.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title:'סידור עבודה יומי',body,url,tag:String(tag||'day'),id:String(id||''),only:String(only||'')}})});
  if(r.status!==204){const j=await r.json().catch(()=>({}));throw new Error('GitHub '+r.status+(j.message?': '+j.message:''))}
 }
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -692,6 +694,17 @@ $('#pkeys').addEventListener('click',async()=>{
 let keysArmed=0; function confirmKeys(){ if(Date.now()-keysArmed<8000) return true; keysArmed=Date.now(); $('#pmsg').textContent='לחצו שוב תוך 8 שניות כדי ליצור מפתחות חדשים'; return false }
 $('#pcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#ppriv').value);$('#pmsg').textContent='הועתק'}catch(_){ $('#ppriv').select() }});
 $('#psave').addEventListener('click',async()=>{const v=$('#ppat').value.trim();if(!v)return;try{await fsPut(CONFIG_URL+'/notify',{pat:str(v)},true);$('#ppat').value='';$('#pmsg').textContent='נשמר';psetState()}catch(e){$('#pmsg').textContent='שגיאה: '+(e.message||e)}});
+async function devSub(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();return sub&&Notification.permission==='granted'?sub:null}catch(_){return null}}
+$('#pset').addEventListener('toggle',async()=>{if(!$('#pset').open)return;const sub=await devSub();
+ $('#pdev').textContent=sub?'בטלפון/מחשב הזה ההתראות פעילות.':'בטלפון/מחשב הזה ההתראות לא פעילות. כדי להפעיל: ״צפייה כעובד״ ← 🔔 ״קבלת התראה על סידור חדש״.'});
+$('#ptestme').addEventListener('click',async()=>{const b=$('#ptestme'),m=$('#pmsg2');const sub=await devSub();
+ if(!sub){m.textContent='בטלפון הזה ההתראות לא פעילות. עברו ל״צפייה כעובד״ ולחצו על 🔔.';return}
+ b.disabled=true;m.textContent='שולח…';
+ try{const reg=await navigator.serviceWorker.getRegistration();await reg.showNotification('סידור עבודה יומי',{body:'בדיקה מקומית: הטלפון מציג התראות של הסידור',icon:'icon-192.png',tag:'sidur-local',lang:'he',dir:'rtl'});
+  await sendPush('התראת בדיקה לטלפון הזה בלבד',SITE_URL,'test','',await subId(sub.endpoint));
+  m.textContent='הופיעה התראה מקומית. התראה שנייה מהשרת תגיע בעוד כדקה – אם היא לא מגיעה, כתבו לי.'}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}
+ b.disabled=false});
 $('#ptest').addEventListener('click',async()=>{const b=$('#ptest');b.disabled=true;$('#pmsg').textContent='שולח…';try{await sendPush('זוהי התראת בדיקה',SITE_URL,'test');$('#pmsg').textContent='נשלח. ההתראה תגיע בעוד כדקה.'}catch(e){$('#pmsg').textContent='שגיאה: '+(e.message||e)}b.disabled=false});
 const openLogin=()=>{$('#lerr').textContent='';$('#login').hidden=false;$('#lmail').focus()};
 $('#adm').addEventListener('click',openLogin);

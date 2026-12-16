@@ -7,6 +7,7 @@ on:
       url: {required: true, type: string}
       tag: {required: false, type: string, default: day}
       id: {required: false, type: string, default: ''}
+      only: {required: false, type: string, default: ''}
   # Backup: picks up schedules whose notification could not be started from the browser
   schedule:
     - cron: '*/5 * * * *'
@@ -32,6 +33,7 @@ jobs:
           URL: ${{ inputs.url }}
           TAG: ${{ inputs.tag }}
           ID: ${{ inputs.id }}
+          ONLY: ${{ inputs.only }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}

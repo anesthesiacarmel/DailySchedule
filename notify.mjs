@@ -7,7 +7,7 @@ import webpush from 'web-push';
 const KEY='AIzaSyB3dWr4LEI273mok7j5XdOM3q3bvjBMqFU', PROJECT='daily-schedule-d0eca';
 const SITE='https://anesthesiacarmel.github.io/DailySchedule/';
 const FS=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const {TITLE='',BODY='',URL:LINK='',TAG='',ID='',GH_TOKEN,REPO,VAPID_PRIVATE,NOTIFIER_EMAIL,NOTIFIER_PASSWORD}=process.env;
+const {TITLE='',BODY='',URL:LINK='',TAG='',ID='',ONLY='',GH_TOKEN,REPO,VAPID_PRIVATE,NOTIFIER_EMAIL,NOTIFIER_PASSWORD}=process.env;
 const NAME='סידור עבודה יומי', STALE=24*3600e3;
 
 // ---- what was already sent (a small file on its own branch) ----
@@ -60,6 +60,7 @@ webpush.setVapidDetails(SITE,vapid,VAPID_PRIVATE.trim());
 const subs=[]; let tok='';
 do{ const r=await (await fetch(`${FS}/subs?pageSize=300&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
   if(r.error) throw new Error('reading subscriptions: '+r.error.status); subs.push(...(r.documents||[])); tok=r.nextPageToken||'' }while(tok);
+if(ONLY){ const k=subs.length; subs.splice(0,subs.length,...subs.filter(d=>d.name.endsWith('/'+ONLY))); console.log(`only this phone: ${subs.length?'found':'NOT FOUND'} (of ${k})`) }
 const dead=new Set();
 for(const j of todo){
   const payload=JSON.stringify({title:j.title,body:j.body,url:j.url,tag:j.tag});
