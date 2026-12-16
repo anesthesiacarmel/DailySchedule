@@ -94,6 +94,26 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #person .phc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #person .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 150px;min-width:0}
 #person .phe{color:var(--red);font-size:14px;margin-top:4px}
+#dirbox{margin-top:10px;display:flex;justify-content:center}#dirbox[hidden]{display:none}
+#dir{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));gap:10px;overflow:hidden}
+#dir[hidden]{display:none}
+#dir .dhd{display:flex;align-items:center;justify-content:space-between}#dir h2{margin:0;font-size:22px}
+#dir .x{min-width:44px;min-height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--ink)}
+#dirq{font:inherit;font-size:17px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink)}
+#dirlist{overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
+#dirlist h3{margin:0 0 6px;font-size:15px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
+#dirlist .de{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+#dirlist .de .w{flex:1;min-width:0}#dirlist .de b{display:block;font-size:17px}#dirlist .de span{display:block;font-size:14px;color:var(--mute)}
+#dirlist .de span.num{display:inline;direction:ltr;unicode-bidi:isolate}
+#dirlist .de a{min-width:48px;min-height:44px;justify-content:center;text-decoration:none;padding:0 10px}
+#dirlist .none{color:var(--mute);text-align:center;margin-top:30px}
+#dirlist .phc{display:flex;gap:8px;flex-wrap:wrap}#dirlist .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 160px}
+#dirset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+#dirset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#dirset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#dirset .pr[hidden]{display:none}
+#dirset input[type=password],#dirset textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 200px}
+#dirset textarea{width:100%;min-height:160px;font-size:15px;direction:rtl;box-sizing:border-box}
+#dirset p{margin:6px 0;color:var(--mute);font-size:14px}
 .addp{border:1px dashed var(--line);background:none;color:var(--mute);border-radius:8px;min-height:36px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer}.addp:hover{color:var(--ink);border-color:var(--ink)}
 #person .addf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#person .addf input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 180px;min-width:0}
 #person li .rm,#person .st .rm{border:1px solid var(--line);background:var(--chip);color:var(--red);border-radius:8px;min-width:36px;min-height:36px;margin-inline-start:8px;cursor:pointer;font-size:16px;vertical-align:middle}
@@ -211,6 +231,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div class="sub"><span class="resp">אחראי · <b id="resp"></b></span></div>
  <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
  <div id="newlist" class="so" hidden></div>
+ <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">📒 אלפון מחלקות</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao">
@@ -238,6 +259,13 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <p id="pdev"></p>
   <div class="pr"><button class="btn" id="ptestme" type="button">בדיקה רק במכשיר הזה (פתחו מהטלפון)</button><span id="pmsg2"></span></div>
  </details>
+ <details class="ao" id="dirset" hidden><summary>אלפון מחלקות אחרות (מוצפן באותו קוד)</summary>
+  <p>שורה לכל מספר: מחלקה, שם, תפקיד, טלפון. אפשר להדביק ארבע עמודות מ-Excel. תפקיד לא חובה. מספר פנימי קצר (שלוחה) גם מתקבל.</p>
+  <textarea id="dirtxt" placeholder="כירורגיה, ד״ר כהן, כונן, 050-1234567&#10;אורתופדיה, מיון אורתופדי, , 04-8250000" autocomplete="off" spellcheck="false"></textarea>
+  <div class="pr" id="dirlock" hidden><input type="password" id="dircode" placeholder="קוד המחלקה" autocomplete="current-password" aria-label="קוד המחלקה"><button class="btn" id="dirunlock" type="button">פתיחה</button></div>
+  <div class="pr"><button class="btn pri" id="dirsave" type="button">שמירת האלפון</button></div>
+  <p id="dirmsg" aria-live="polite"></p>
+ </details>
  <details class="ao" id="phset" hidden><summary>טלפוני צוות (מוצפנים בקוד)</summary>
   <p>שורה לכל עובד: שם בדיוק כמו בסידור, פסיק, טלפון. אפשר גם להדביק שתי עמודות מ-Excel. שורה בלי טלפון פשוט לא נשמרת.</p>
   <textarea id="phtxt" placeholder="בוריסובסקי, 050-1234567" autocomplete="off" spellcheck="false"></textarea>
@@ -250,6 +278,11 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div class="kpis ao" id="kpis"></div>
  <div id="alerts" class="ao"></div>
 </header>
+<div id="dir" hidden role="dialog" aria-modal="true" aria-label="אלפון מחלקות">
+ <div class="dhd"><h2>📒 אלפון מחלקות</h2><button class="x" id="dirx" type="button" aria-label="סגירה">×</button></div>
+ <input id="dirq" type="search" placeholder="חיפוש: מחלקה, שם, תפקיד…" autocomplete="off" aria-label="חיפוש באלפון">
+ <div id="dirlist"></div>
+</div>
 <main class="wrap">
  <div class="ctl">
   <input id="q" type="search" placeholder="חיפוש שם או שיבוץ…" autocomplete="off" list="names" aria-label="חיפוש">
@@ -606,7 +639,7 @@ function showStaff(){
  else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
 }
 function startAdmin(){
- staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#pset').hidden=false; $('#phset').hidden=false; pushState();
+ staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#pset').hidden=false; $('#phset').hidden=false; $('#dirset').hidden=false; pushState();
  $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
  try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=c&&c.events?c:CAL0}catch(_){cal=CAL0}
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
@@ -843,7 +876,7 @@ $('#edday').addEventListener('change',async e=>{const iso=e.target.value;e.targe
 
 /* ---------- staff phones (encrypted with a department code) ---------- */
 const PH_IT=310000, LSP='sidur.phk.v1';
-let phDoc, phones=null;
+let phDoc, phones=null, phKey=null;
 const phNorm=n=>clean(n).replace(/['"`׳״]/g,'').replace(/\s+/g,' ');
 function phIntl(v){let d=String(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='972'+d.slice(1);d=d.replace(/\D/g,'');return d.length>=9?d:''}
 async function phDerive(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code.trim()),'PBKDF2',false,['deriveKey']);
@@ -852,13 +885,13 @@ async function phOpen(key){const d=phDoc;const pt=await crypto.subtle.decrypt({n
 async function loadPhones(){
  try{const f=await fsGet(PUBLIC_URL+'/phones');const s=f&&f.data&&f.data.stringValue;phDoc=s?JSON.parse(s):null}catch(_){phDoc=null}
  phones=null; if(!phDoc) return;
- try{const c=JSON.parse(localStorage.getItem(LSP)||'null');if(c&&c.salt===phDoc.salt){const key=await crypto.subtle.importKey('jwk',c.k,{name:'AES-GCM'},true,['decrypt','encrypt']);phones=await phOpen(key)}}catch(_){phones=null}
+ try{const c=JSON.parse(localStorage.getItem(LSP)||'null');if(c&&c.salt===phDoc.salt){const key=await crypto.subtle.importKey('jwk',c.k,{name:'AES-GCM'},true,['decrypt','encrypt']);phones=await phOpen(key);phKey=key}}catch(_){phones=null}
 }
 async function unlockPhones(code){
  if(phDoc===undefined) await loadPhones(); if(!phDoc||!code||!code.trim()) return false;
  const key=await phDerive(code,unb64u(phDoc.salt)); let p; try{p=await phOpen(key)}catch(_){return false}
- phones=p; try{localStorage.setItem(LSP,JSON.stringify({salt:phDoc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
- return true;
+ phones=p; phKey=key; try{localStorage.setItem(LSP,JSON.stringify({salt:phDoc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
+ await loadDir(); return true;
 }
 function phoneBox(n){
  if(phDoc===undefined){loadPhones().then(()=>{const el=$('#person');if(!el.hidden&&$('#person h3')?.textContent===n&&(phDoc))person(n)});return ''}
@@ -867,6 +900,73 @@ function phoneBox(n){
  const t=phones[phNorm(n)]; if(!t) return '';
  return `<div class="ph"><a class="btn pri" href="tel:+${t}">📞 התקשרות</a><a class="btn wa" href="https://wa.me/${t}" target="_blank" rel="noopener">WhatsApp</a></div>`;
 }
+/* ---------- other departments' phone book (same key as the staff phones) ---------- */
+let dirDoc, dirData=null;
+async function loadDir(){
+ try{const f=await fsGet(PUBLIC_URL+'/directory');const s=f&&f.data&&f.data.stringValue;dirDoc=s?JSON.parse(s):null}catch(_){dirDoc=null}
+ dirData=null;
+ if(dirDoc&&phKey&&phDoc&&dirDoc.salt===phDoc.salt){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(dirDoc.iv)},phKey,unb64u(dirDoc.ct));dirData=JSON.parse(new TextDecoder().decode(pt))}catch(_){dirData=null}}
+ $('#dirbox').hidden=!dirDoc; if(!$('#dir').hidden) drawDir();
+}
+async function saveDir(list){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(list)));
+ const doc={v:1,salt:phDoc.salt,iv:b64u(iv),ct:b64u(ct)};
+ await fsPut(PUBLIC_URL+'/directory',{data:{stringValue:JSON.stringify(doc)},at:{integerValue:String(Date.now())}},true);
+ dirDoc=doc; dirData=list; $('#dirbox').hidden=false;
+}
+function dirParse(text){
+ const out=[], bad=[];
+ for(const line of String(text||'').split(/\r?\n/)){ if(!line.trim()) continue;
+  const cells=line.split(/\t|;|,/).map(c=>c.replace(/^"|"$/g,'').trim());
+  const pi=cells.findIndex(c=>/^[\d\s+()\-.*#]+$/.test(c)&&(c.match(/\d/g)||[]).length>=3);
+  if(pi<0){bad.push(line.trim());continue}
+  const rest=cells.filter((c,i)=>i!==pi);
+  while(rest.length&&!rest[rest.length-1]) rest.pop();
+  const [d,n,r]=rest.length>=2?rest:['כללי',rest[0]||''];
+  if(!n&&!d){bad.push(line.trim());continue}
+  out.push({d:d||'כללי',n:n||d,r:r||'',p:cells[pi]});
+ }
+ return {out,bad};
+}
+function dirTel(p){const i=phIntl(p);return i?'+'+i:String(p).replace(/[^\d*#+]/g,'')}
+function drawDir(){
+ const L=$('#dirlist');
+ if(!dirDoc){L.innerHTML='<div class="none">האלפון עדיין ריק.</div>';return}
+ if(!dirData){L.innerHTML=`<p>האלפון מוצפן. הזינו את קוד המחלקה (אותו קוד של טלפוני הצוות).</p><form class="phc" id="dirf"><input type="password" placeholder="קוד מחלקה" autocomplete="current-password" aria-label="קוד מחלקה"><button class="btn pri" type="submit">פתיחה</button></form><div class="phe" id="dirfe" aria-live="polite"></div>`;return}
+ const q=clean($('#dirq').value).toLowerCase(), qd=q.replace(/\D/g,'');
+ const hit=e=>!q||[e.d,e.n,e.r].some(x=>String(x).toLowerCase().includes(q))||(qd.length>=2&&String(e.p).replace(/\D/g,'').includes(qd));
+ const items=dirData.filter(hit), groups=[...new Set(items.map(e=>e.d))].sort((a,b)=>a.localeCompare(b,'he'));
+ if(!items.length){L.innerHTML='<div class="none">לא נמצא</div>';return}
+ L.innerHTML=groups.map(g=>`<section><h3>${esc(g)}</h3>${items.filter(e=>e.d===g).sort((a,b)=>a.n.localeCompare(b.n,'he')).map(e=>{const t=dirTel(e.p),i=phIntl(e.p),mob=/^9725/.test(i);
+  return `<div class="de"><div class="w"><b>${esc(e.n)}</b><span>${e.r?esc(e.r)+' · ':''}<span class="num">${esc(e.p)}</span></span></div><a class="btn pri" href="tel:${esc(t)}" aria-label="התקשרות ל${esc(e.n)}">📞</a>${mob?`<a class="btn wa" href="https://wa.me/${i}" target="_blank" rel="noopener" aria-label="WhatsApp ל${esc(e.n)}">WhatsApp</a>`:''}</div>`}).join('')}</section>`).join('');
+}
+$('#dirbtn').addEventListener('click',()=>{$('#dir').hidden=false;$('#dirq').value='';drawDir();if(dirData)setTimeout(()=>$('#dirq').focus(),50)});
+$('#dirx').addEventListener('click',()=>{$('#dir').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#dir').hidden=true});
+$('#dirq').addEventListener('input',drawDir);
+$('#dir').addEventListener('submit',async e=>{const f=e.target.closest('#dirf');if(!f)return;e.preventDefault();const i=f.querySelector('input'),er=$('#dirfe');er.textContent='בודק…';
+ const ok=await unlockPhones(i.value).catch(()=>false); if(!ok){er.textContent='הקוד שגוי';i.select();return} drawDir(); $('#dirq').focus()});
+$('#dirset').addEventListener('toggle',async()=>{if(!$('#dirset').open)return;const m=$('#dirmsg');
+ if(phDoc===undefined) await loadPhones(); if(dirDoc===undefined) await loadDir();
+ if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה – האלפון מוצפן באותו קוד.';$('#dirlock').hidden=true;return}
+ $('#dirlock').hidden=!!phKey;
+ if(!phKey){m.textContent='כדי לערוך, הזינו את קוד המחלקה.';return}
+ if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirData.map(e=>[e.d,e.n,e.r,e.p].join(', ')).join('\n');
+ m.textContent=dirData?'באלפון '+dirData.length+' מספרים.':'האלפון עדיין ריק.'});
+$('#dirunlock').addEventListener('click',async()=>{const m=$('#dirmsg');m.textContent='בודק…';const ok=await unlockPhones($('#dircode').value).catch(()=>false);
+ if(!ok){m.textContent='הקוד שגוי';return} $('#dircode').value='';$('#dirlock').hidden=true;
+ if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirData.map(e=>[e.d,e.n,e.r,e.p].join(', ')).join('\n');
+ m.textContent=dirData?'באלפון '+dirData.length+' מספרים.':'האלפון עדיין ריק.'});
+$('#dirsave').addEventListener('click',async()=>{const m=$('#dirmsg'),b=$('#dirsave');
+ if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.';return}
+ if(!phKey){$('#dirlock').hidden=false;m.textContent='כדי לשמור, הזינו קודם את קוד המחלקה.';return}
+ const {out,bad}=dirParse($('#dirtxt').value);
+ if(!out.length&&!confirm('האלפון ריק. לשמור אלפון ריק?'))return;
+ b.disabled=true;m.textContent='מצפין ושומר…';
+ try{await saveDir(out);m.textContent='נשמרו '+out.length+' מספרים.'+(bad.length?' שורות בלי מספר טלפון לא נשמרו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':''):'')}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}
+ b.disabled=false});
 function phParse(text){
  const out={}, bad=[]; let empty=0;
  for(const line of String(text||'').split(/\r?\n/)){ if(!line.trim()) continue;
@@ -906,7 +1006,8 @@ $('#phsave').addEventListener('click',async()=>{const m=$('#phmsg'),b=$('#phsave
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(out)));
   const doc={v:1,it:PH_IT,salt:b64u(salt),iv:b64u(iv),ct:b64u(ct)};
   await fsPut(PUBLIC_URL+'/phones',{data:{stringValue:JSON.stringify(doc)},at:{integerValue:String(Date.now())}},true);
-  phDoc=doc;phones=out;try{localStorage.setItem(LSP,JSON.stringify({salt:doc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
+  const oldDir=dirData; phDoc=doc;phones=out;phKey=key; if(oldDir) await saveDir(oldDir); else if(dirDoc) alert('האלפון של מחלקות אחרות הוצפן בקוד הקודם ולא נפתח במכשיר הזה. פתחו את ״אלפון מחלקות אחרות״ ושמרו אותו מחדש.');
+  try{localStorage.setItem(LSP,JSON.stringify({salt:doc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
   $('#phcode').value='';$('#phcode2').value='';
   const miss=model?[...new Set([...model.who.keys(),...model.away.keys()])].filter(x=>!out[phNorm(x)]):[];
   m.textContent='נשמרו '+n+' מספרים.'+(empty?' '+empty+' שמות עדיין בלי מספר.':'')+(bad.length?' שורות שלא זוהו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':'')+'.':'')+(miss.length&&miss.length<=12?' בסידור הנוכחי אין מספר עבור: '+miss.join(', ')+'.':'')+' עכשיו שלחו לצוות את הקוד.';
@@ -920,6 +1021,7 @@ $('#phdel').addEventListener('click',async()=>{if(!confirm('למחוק את רש
  if(firstVisit){ for(const x of idx) seen[x.iso]=x.at; saveSeen() }
  if(auth){ startAdmin(); return }
  cur=pickDefault(); if(cur) await go(cur); else showStaff();
+ loadPhones().then(loadDir).catch(()=>{});
 })();
 if(document.fonts) document.fonts.ready.then(()=>{if(view==='prev')preview()});
 }
