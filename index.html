@@ -606,12 +606,13 @@ async function publish(){
  try{
   const iso=model.iso;
   const p={raw,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
-  const t=await token(), existed=idx.some(x=>x.iso===iso);
-  const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}})});
+  const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
+  const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
+  const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
   cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות');
-  if($('#notify').checked){ try{ await sendPush((existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date, SITE_URL+'#'+iso, iso); say('הסידור פורסם לצוות ונשלחה התראה') }catch(e){ say('הסידור פורסם, אך ההתראה לא נשלחה: '+(e.message||e),1) } }
+  if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה') }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.') } }
  }catch(e){ say('הפרסום נכשל: '+(e.message||e),1) }
  b.disabled=false;
 }
@@ -626,10 +627,10 @@ async function fsPut(url,fields,auth){const r=await fetch(url+'?key='+FB.apiKey,
 const str=v=>({stringValue:String(v)});
 let vapidPub=null;
 async function getVapid(){ if(vapidPub) return vapidPub; const f=await fsGet(PUBLIC_URL+'/push'); vapidPub=f&&f.vapid&&f.vapid.stringValue||''; return vapidPub }
-async function sendPush(body,url,tag){
+async function sendPush(body,url,tag,id){
  const f=await fsGet(CONFIG_URL+'/notify',true), pat=f&&f.pat&&f.pat.stringValue;
  if(!pat) throw new Error('ההתראות עדיין לא הוגדרו');
- const r=await fetch('https://api.github.com/repos/'+REPO.o+'/'+REPO.r+'/actions/workflows/notify.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title:'סידור עבודה יומי',body,url,tag:String(tag||'day')}})});
+ const r=await fetch('https://api.github.com/repos/'+REPO.o+'/'+REPO.r+'/actions/workflows/notify.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{title:'סידור עבודה יומי',body,url,tag:String(tag||'day'),id:String(id||'')}})});
  if(r.status!==204){const j=await r.json().catch(()=>({}));throw new Error('GitHub '+r.status+(j.message?': '+j.message:''))}
 }
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
