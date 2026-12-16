@@ -1019,9 +1019,9 @@ $('#phdel').addEventListener('click',async()=>{if(!confirm('למחוק את רש
 (async()=>{
  try{ idx=await loadIndex() }catch(e){ $('#loading').textContent='לא ניתן לטעון את הסידור. בדקו את החיבור לאינטרנט ורעננו את הדף.'; if(auth) startAdmin(); return }
  if(firstVisit){ for(const x of idx) seen[x.iso]=x.at; saveSeen() }
+ loadPhones().then(loadDir).catch(()=>{});
  if(auth){ startAdmin(); return }
  cur=pickDefault(); if(cur) await go(cur); else showStaff();
- loadPhones().then(loadDir).catch(()=>{});
 })();
 if(document.fonts) document.fonts.ready.then(()=>{if(view==='prev')preview()});
 }
