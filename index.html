@@ -983,6 +983,12 @@ function autoT(g,M){
  const z=g.site.match(/מרכז מומחים (זבולון|לין)/); if(z) return (g.fr==='בוקר'?'services|':'sessions|')+z[1];
  return ''}
 const targetFor=(g,M)=>(opsMap&&opsMap[mapKey(g)])||autoT(g,M);
+/* department of a room in the file vs. on the board: both name the same thing in different words */
+const DEP_RE=[['כירא',/כירו?\S*\s*(כללית\s*)?א(?![א-ת])/],['כירב',/כירו?\S*\s*(כללית\s*)?ב(?![א-ת])/],['אורו',/אורולוג/],['אורת',/אורתופד/],['עיניים',/עיני/],['נשים',/נשים|גינקולוג/],
+ ['אאג',/א\.?\s*א\.?\s*ג|אף\s*אוזן/],['כלי דם',/כלי\s*דם/],['לב',/לב|חזה/],['פה',/פה\s*ו?לסת/],['פלסט',/פלסט/],['נוירו',/נוירו|מוח/],['ילדים',/ילדים/]];
+const depCode=v=>{v=String(v||'').replace(/[׳'"]/g,'');for(const [c,re] of DEP_RE)if(re.test(v))return c;return v.replace(/[^א-תa-z0-9]/gi,'')};
+function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.rooms.find(r=>'rooms|'+r.r===tg);if(!r)return '';
+ const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
 const gHead=g=>(g.dep||g.site)+' · חדר '+g.room+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
 function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;(t[tg]||(t[tg]=[])).push({h:gHead(g),o:g.o.map(({tm,...o})=>o)})}return t}
 function opsCounts(M){
@@ -1027,11 +1033,12 @@ function opsReview(){
  const box=$('#opsrev'),M=model; if(staff||!M||!opsPend[M.iso]){box.hidden=true;box.innerHTML='';return}
  const T=opsTargets(M),gs=opsPend[M.iso],pubd=idx.some(x=>x.iso===M.iso);
  const rows=gs.map((g,i)=>{const tg=targetFor(g,M),ok=tg==='skip'||T.some(x=>x.t===tg);
+  const cl=ok?depClash(g,tg,M):'';
   const opts=`<option value="">— בחרו שורה בסידור —</option><option value="skip"${tg==='skip'?' selected':''}>לא להציג</option>`+T.map(x=>`<option value="${esc(x.t)}"${x.t===tg?' selected':''}>${esc(x.l)}</option>`).join('');
-  return {need:!ok,h:`<div class="og${ok?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
+  return {need:!ok||!!cl,h:`<div class="og${ok&&!cl?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}${cl?'<div class="w">⚠ בסידור חדר '+esc(g.room)+' הוא '+esc(cl)+', ובקובץ – '+esc(g.dep)+'. בדקו את אחד הקבצים.</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
  const need=rows.filter(r=>r.need).length;
  box.hidden=false;
- box.innerHTML=`<h3>תוכנית ניתוחים · ${esc(M.date)}</h3><p>${esc(opsFileName)} · ${need?need+' קבוצות דורשות שיוך (מסומנות באדום). הבחירה נשמרת לפעמים הבאות.':'כל הקבוצות שויכו. אפשר לשנות כל שיוך.'}</p>`+
+ box.innerHTML=`<h3>תוכנית ניתוחים · ${esc(M.date)}</h3><p>${esc(opsFileName)} · ${need?need+' קבוצות דורשות בדיקה או שיוך (מסומנות באדום). הבחירה נשמרת לפעמים הבאות.':'כל הקבוצות שויכו. אפשר לשנות כל שיוך.'}</p>`+
   rows.filter(r=>r.need).concat(rows.filter(r=>!r.need)).map(r=>r.h).join('')+
   `<div class="pr">${phKey?'':'<input type="password" id="opscode" placeholder="קוד המחלקה" autocomplete="current-password" aria-label="קוד המחלקה">'}<button class="btn pri" id="opssave" type="button">${pubd?'שמירת הניתוחים לצוות':'שמירה – תפורסם עם הסידור'}</button><button class="btn" id="opsdrop" type="button">ביטול הקובץ</button></div><p id="opsmsg" aria-live="polite"></p>`;
 }
