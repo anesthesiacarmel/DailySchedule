@@ -975,15 +975,18 @@ const isMain=g=>g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר';
 /* main theatres in the morning: the schedule's room numbers win; the file's room is found by its department.
    A manual choice for them holds for that day only, as room numbers change from day to day. */
 const mapKey=g=>g.site+'|'+g.dep+'|'+(isMain(g)?'#'+g.room+'|'+(model&&model.iso):g.fr==='קצ"ת'?'v2':'')+'|'+g.fr;
-/* קצ"ת (afternoon lists) go to ססיות: same specialty; with two such rows, the one whose letter is the room (ב׳ = 2, ז׳ = 7) */
+/* קצ"ת (afternoon lists) go to ססיות of the same specialty. Rows that differ only by ב׳ (senior) / ז׳ (resident),
+   like לב ב׳ and לב ז׳, are the same list worked by two doctors: the operations go to both. */
+const baseOf=l=>String(l).replace(/\s+[בז]['׳’]$/,'');
 const famOf=v=>{v=String(v||'');return /לב|חזה/.test(v)?'לב':/כלי\s*דם/.test(v)?'כלי דם':/אורולוג|TURP/i.test(v)?'אורו':/אורתופד|HIP|Fusion|ברך|עמוד/i.test(v)?'אורת':/עיני|קטרקט/.test(v)?'עיניים':/נשים|גינק/.test(v)?'נשים':/פלסט/.test(v)?'פלסט':/א\.?\s*א\.?\s*ג|אף\s*אוזן/.test(v)?'אאג':/כירו/.test(v)?'כיר':''};
-const HEBN=['','א','ב','ג','ד','ה','ו','ז','ח','ט','י'];
 function sessFor(g,M){const f=famOf(g.dep);if(!f)return '';
  const c=M.S.sessions.filter(r=>!/זבולון|לין/.test(r.l)&&famOf(r.l)===f);
  if(c.length===1)return tgtOf('sessions',c[0]);
- const L=HEBN[+g.room]||'#', m=c.filter(r=>new RegExp('(^|\\s)'+L+"['׳’]").test(r.l));
- return m.length===1?tgtOf('sessions',m[0]):''}
-function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x=>x.k===k).t;for(const r of M.S[k]){if(/התאוששות/.test(r.l))continue;out.push({t:tgtOf(k,r),l:t+' · '+r.l})}}return out}
+ return c.length&&new Set(c.map(r=>baseOf(r.l))).size===1?c.map(r=>tgtOf('sessions',r)).join('||'):''}
+function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x=>x.k===k).t,rs=M.S[k].filter(r=>!/התאוששות/.test(r.l));
+ for(const r of rs)out.push({t:tgtOf(k,r),l:t+' · '+r.l});
+ const by={};for(const r of rs)if(baseOf(r.l)!==r.l)(by[baseOf(r.l)]||(by[baseOf(r.l)]=[])).push(r);
+ for(const b in by)if(by[b].length>1)out.push({t:by[b].map(r=>tgtOf(k,r)).join('||'),l:t+' · '+by[b].map(r=>r.l).join(' + ')})}return out}
 function autoT(g,M){
  const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
  if(isMain(g)) return mainRoom(g,M);
@@ -1011,7 +1014,8 @@ const depCode=v=>{v=String(v||'').replace(/[׳'"]/g,'');for(const [c,re] of DEP_
 function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.rooms.find(r=>'rooms|'+r.r===tg);if(!r)return '';
  const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
 const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.split('|')[1]:g.room)+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
-function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;(t[tg]||(t[tg]=[])).push({h:gHead(g,tg),o:g.o.map(({tm,...o})=>o)})}return t}
+function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;
+ for(const x of tg.split('||'))(t[x]||(t[x]=[])).push({h:gHead(g,x),o:g.o.map(({tm,...o})=>o)})}return t}
 function opsCounts(M){
  if(!M||!M.iso) return {};
  if(opsPend[M.iso]){const t=opsBuild(opsPend[M.iso],M),n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);return n}
