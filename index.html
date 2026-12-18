@@ -991,6 +991,7 @@ function autoT(g,M){
  const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
  if(isMain(g)) return mainRoom(g,M);
  if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
+ if(/אשפוז יום/.test(g.site)&&g.fr==='קצ"ת'&&/עיני/.test(g.dep)) return 'skip'; /* eye lists in the afternoon run without an anesthesiologist */
  const nz=v=>v.replace(/[׳'".\s]/g,'').replace(/כירורגיה/g,'כירורגית').replace(/יום$/,'');
  if(/אשפוז יום/.test(g.site)&&g.fr==='בוקר'){const r=M.S.day.find(r=>!/התאוששות/.test(r.l)&&nz(r.l)===nz(g.dep));if(r)return tgtOf('day',r)}
  if(g.site==='נשים') return find('services',/הפריה/)||'services|הפריה חוץ גופית (קומה 2)';
