@@ -159,6 +159,19 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .sec h2 small{font-weight:500;color:var(--mute);font-size:13px}
 .row{display:grid;grid-template-columns:minmax(0,14.5em) minmax(0,1fr);gap:4px 12px;padding:7px 4px;border-bottom:1px solid var(--line)}
 .row .lb{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row button.lb{font:inherit;font-weight:700;text-align:start;background:none;border:0;padding:0;color:var(--c,var(--ink));cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:30px}
+.row button.lb .opc{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c,#0b7a70);border-radius:9px;padding:0 6px;margin-inline-start:4px;text-decoration:none;vertical-align:1px}
+#person .opg{margin-top:10px}#person .opg>b{display:block;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:4px}
+#person ol{margin:0;padding:0 22px 0 0}#person ol li{padding:5px 0;border-bottom:1px dashed var(--line)}#person ol li:last-child{border-bottom:0}
+#person .opx{font-weight:700;font-size:14px;text-align:left;unicode-bidi:isolate;word-break:break-word}#person .opm{font-size:14px;color:var(--mute)}
+#person .opf{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#person .opf input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 150px;min-width:0}
+#opsrev{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px}#opsrev[hidden]{display:none}
+#opsrev h3{margin:0 0 6px;font-size:17px}#opsrev p{margin:6px 0;color:var(--mute);font-size:14px}
+#opsrev .og{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+#opsrev .og.need{background:color-mix(in srgb,var(--red) 10%,transparent)}#opsrev .og .w{color:var(--red);font-weight:700}
+#opsrev select,#opsrev input{font:inherit;font-size:15px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);max-width:100%}
+#opsrev .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+@media(max-width:600px){#opsrev .og{grid-template-columns:1fr}}
 .row.dim{display:none}
 .nms{display:flex;flex-wrap:wrap;gap:4px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
@@ -237,6 +250,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao">
   <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
+  <label class="btn ao" for="opsfile">טעינת תוכנית ניתוחים<input id="opsfile" type="file" accept=".csv,.xlsx,.xls,text/csv" class="vh"></label>
   <select class="btn ao" id="edday" aria-label="עריכת יום שפורסם"><option value="">עריכת יום שפורסם…</option></select>
   <button class="btn ao" id="undo" type="button" hidden>↶ ביטול שינוי</button>
   <button class="btn ao" id="pdf" type="button">הורדת PDF ‏(A4)</button>
@@ -276,6 +290,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><button class="btn pri" id="phsave" type="button">הצפנה ושמירה</button><button class="btn" id="phdel" type="button">מחיקת הרשימה</button></div>
   <p id="phmsg" aria-live="polite"></p>
  </details>
+ <section id="opsrev" class="ao" hidden aria-label="שיוך תוכנית הניתוחים"></section>
  <div class="kpis ao" id="kpis"></div>
  <div id="alerts" class="ao"></div>
 </header>
@@ -422,7 +437,7 @@ function names(row,cls){return row.p.map(p=>`<button type="button" class="nm${mo
 function notes(row){return row.p.filter(p=>p.c||p.h).map(p=>esc(p.n+' · '+[p.h,p.c].filter(Boolean).join(' '))).join('<br>')}
 function render(){
  $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
- model=build(raw,day); const M=model;
+ model=build(raw,day); const M=model; opsCnt=opsCounts(M);
  if(noteFor!==M.iso){noteFor=M.iso;let v='';try{v=JSON.parse(localStorage.getItem(LSN)||'{}')[M.iso]||''}catch(_){}$('#note').value=v}
  showRem();
  $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||'—';
@@ -435,14 +450,14 @@ function render(){
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}"><div class="lb">${esc(row.l)}</div><div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${lblOf(s.k,row)}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  const f=[raw.file&&('קובץ: '+raw.file),raw.created].filter(Boolean);
  $('#foot').innerHTML=esc(f.join(' · '));
  const ds=$('#daysel'); ds.hidden=raw.dates.length<2;
  if(raw.dates.length>1) ds.innerHTML=raw.dates.map((d,i)=>`<option value="${i}" ${i===day?'selected':''}>${d?d[2]+'/'+d[1]:i+1}</option>`).join('');
- filter(); if(view==='prev') preview();
+ filter(); if(view==='prev') preview(); if(!staff) opsReview();
 }
 function filter(){
  const q=clean($('#q').value).toLowerCase();
@@ -526,7 +541,7 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
-for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){addTo(a);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
 function addBtn(s,row){ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
  return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button>` }
 let allNamesList=null;
@@ -598,6 +613,7 @@ async function loadDay(iso){
  if(r.status===404) return null;
  if(!r.ok) throw new Error('HTTP '+r.status);
  const j=await r.json(), s=j.fields&&j.fields.data&&j.fields.data.stringValue;
+ opsEnc[iso]=j.fields&&j.fields.ops&&j.fields.ops.stringValue||'';
  const p=s?JSON.parse(s):null;
  return p&&p.raw&&Array.isArray(p.raw.rows)?(dayCache[iso]=p):null;
 }
@@ -672,10 +688,12 @@ async function publish(){
   const p={raw,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
+  let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
   const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
-  cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות');
+  if(fields.ops){opsEnc[iso]=fields.ops.stringValue; if(opsPend[iso]){opsPlain[iso]=opsBuild(opsPend[iso],model);delete opsPend[iso]} opsReview()}
+  cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
   if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה') }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.') } }
  }catch(e){ say('הפרסום נכשל: '+(e.message||e),1) }
  b.disabled=false;
@@ -908,6 +926,149 @@ function phoneBox(n){
  const t=phones[phNorm(n)]; if(!t) return '';
  return `<div class="ph"><a class="btn pri" href="tel:+${t}">📞 התקשרות</a><a class="btn wa" href="https://wa.me/${t}" target="_blank" rel="noopener">WhatsApp</a></div>`;
 }
+/* ---------- operating lists (from the theatre CSV/Excel, encrypted with the department code) ---------- */
+const OPS_SECS=['rooms','day','services','sessions'];
+const opsEnc={}, opsPlain={}, opsPend={};
+let opsCnt={}, opsMap=null, opsFileName='';
+const tgtOf=(k,row)=>k==='rooms'?'rooms|'+row.r:k+'|'+row.l;
+const fixHe=v=>clean(v);
+const frameOf=v=>{v=fixHe(v);return /קצ/.test(v)?'קצ"ת':/משמרת/.test(v)?'משמרת שניה':/בוקר/.test(v)?'בוקר':v};
+const ageT=a=>{const v=parseFloat(String(a).replace(',','.'));return isFinite(v)?(v<1?Math.round(v*12)+' חודשים':'גיל '+Math.floor(v)):''};
+function csvRows(t,d){const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true; else if(c===d){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}
+  else f+=c}
+ if(f||row.length){row.push(f);out.push(row)} return out}
+function opsDate(v){v=String(v||'').trim();let m=v.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+ if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+ m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0];
+ if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return d.toISOString().slice(0,10)}
+ return ''}
+const tmKey=v=>{const m=String(v||'').match(/(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:'99:99'};
+function opsParse(rows){
+ const hi=rows.findIndex(r=>r.some(c=>fixHe(c)==='אתר')&&r.some(c=>fixHe(c)==='חדר'));
+ if(hi<0) throw new Error('לא נמצאה שורת הכותרות (אתר, מחלקה, חדר…). אם במקום עברית מופיעים סימני שאלה – שמרו את הקובץ מחדש כ-Excel או כ-CSV UTF-8.');
+ const H=rows[hi].map(fixHe), col=re=>H.findIndex(h=>re.test(h));
+ const C={site:col(/^אתר$/),dep:col(/^מחלקה$/),room:col(/^חדר$/),date:col(/תאריך/),time:col(/^שעה/),fr:col(/מסגרת/),age:col(/^גיל/),sex:col(/^מין/),op:col(/תאור|מלל|פעולה/),an:col(/הרדמה/),sg:col(/איש צוות/)};
+ const miss=[['אתר','site'],['חדר','room'],['תאריך','date'],['תאור פעולה','op']].filter(([,k])=>C[k]<0).map(([h])=>h);
+ if(miss.length) throw new Error('חסרות עמודות בקובץ: '+miss.join(', '));
+ const by={};
+ for(const r of rows.slice(hi+1)){const g=i=>i<0?'':fixHe(r[i]);const site=g(C.site),op=g(C.op),iso=opsDate(g(C.date));if(!site||!op||!iso)continue;
+  const room=g(C.room),fr=frameOf(g(C.fr)),dep=g(C.dep),key=site+'|'+dep+'|'+room+'|'+fr;
+  const D=by[iso]||(by[iso]={}); (D[key]||(D[key]={site,dep,room,fr,o:[]})).o.push({tm:tmKey(g(C.time)),x:op,a:g(C.age),s:g(C.sex),an:g(C.an),sg:g(C.sg)})}
+ const out={};
+ for(const iso in by){const gs=Object.values(by[iso]);for(const g of gs){g.o.sort((a,b)=>a.tm<b.tm?-1:a.tm>b.tm?1:0);g.t0=g.o[0].tm}
+  gs.sort((a,b)=>a.site.localeCompare(b.site,'he')||(+a.room||0)-(+b.room||0)||(a.t0<b.t0?-1:1)); out[iso]=gs}
+ return out}
+async function opsRead(f){
+ const buf=await f.arrayBuffer(),u8=new Uint8Array(buf);let rows;
+ if((u8[0]===0x50&&u8[1]===0x4B)||(u8[0]===0xD0&&u8[1]===0xCF)){
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const wb=XLSX.read(u8,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]]; rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''})}
+ else{let t=new TextDecoder('utf-8').decode(buf); if(t.includes('\uFFFD')) t=new TextDecoder('windows-1255').decode(buf); t=t.replace(/^\uFEFF/,'');
+  const head=t.split(/\r?\n/).slice(0,6).join('\n'), d=[',',';','\t'].sort((a,b)=>head.split(b).length-head.split(a).length)[0]; rows=csvRows(t,d)}
+ return opsParse(rows)}
+/* where a group of operations goes on the board */
+const mapKey=g=>g.site+'|'+(g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר'?'#'+g.room:g.dep)+'|'+g.fr;
+function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x=>x.k===k).t;for(const r of M.S[k]){if(/התאוששות/.test(r.l))continue;out.push({t:tgtOf(k,r),l:t+' · '+r.l})}}return out}
+function autoT(g,M){
+ const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
+ if(g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר') return 'rooms|'+(+g.room);
+ if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
+ const nz=v=>v.replace(/[׳'".\s]/g,'').replace(/כירורגיה/g,'כירורגית').replace(/יום$/,'');
+ if(/אשפוז יום/.test(g.site)&&g.fr==='בוקר'){const r=M.S.day.find(r=>!/התאוששות/.test(r.l)&&nz(r.l)===nz(g.dep));if(r)return tgtOf('day',r)}
+ if(g.site==='נשים') return find('services',/הפריה/)||'services|הפריה חוץ גופית (קומה 2)';
+ const z=g.site.match(/מרכז מומחים (זבולון|לין)/); if(z) return (g.fr==='בוקר'?'services|':'sessions|')+z[1];
+ return ''}
+const targetFor=(g,M)=>(opsMap&&opsMap[mapKey(g)])||autoT(g,M);
+const gHead=g=>(g.dep||g.site)+' · חדר '+g.room+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
+function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;(t[tg]||(t[tg]=[])).push({h:gHead(g),o:g.o.map(({tm,...o})=>o)})}return t}
+function opsCounts(M){
+ if(!M||!M.iso) return {};
+ if(opsPend[M.iso]){const t=opsBuild(opsPend[M.iso],M),n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);return n}
+ if(opsEnc[M.iso]===undefined&&idx.some(x=>x.iso===M.iso)){const iso=M.iso;opsEnc[iso]='';
+  fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&mask.fieldPaths=ops',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{const v=j.fields&&j.fields.ops&&j.fields.ops.stringValue;if(v){opsEnc[iso]=v;if(model&&model.iso===iso)render()}}).catch(()=>{})}
+ try{return opsEnc[M.iso]?JSON.parse(opsEnc[M.iso]).n||{}:{}}catch(_){return {}}}
+function lblOf(k,row){const tg=tgtOf(k,row),n=OPS_SECS.includes(k)&&opsCnt[tg];
+ return n?`<button type="button" class="lb opb" data-t="${esc(tg)}" title="תוכנית ניתוחים" aria-label="${esc(row.l)}: ${n} ניתוחים">${esc(row.l)}<span class="opc">${n}</span></button>`:`<div class="lb">${esc(row.l)}</div>`}
+async function opsSeal(t,key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(t)));
+ const n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);
+ return JSON.stringify({v:1,salt,iv:b64u(iv),ct:b64u(ct),n})}
+async function opsDec(enc,key){const d=JSON.parse(enc);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},key,unb64u(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function opsOpen(iso){if(opsPlain[iso])return opsPlain[iso];const e=opsEnc[iso];if(!e||!phKey)return null;
+ try{if(phDoc&&JSON.parse(e).salt!==phDoc.salt)return null;return opsPlain[iso]=await opsDec(e,phKey)}catch(_){return null}}
+async function showOps(tg){
+ const M=model,iso=M.iso,el=$('#person'),row=opsTargets(M).find(x=>x.t===tg),title=row?row.l:tg;
+ el.hidden=false; el.dataset.ops=tg;
+ const head=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(title)}</h3>`;
+ let t=opsPend[iso]?opsBuild(opsPend[iso],M):await opsOpen(iso);
+ if(!t&&phDoc===undefined){await loadPhones();t=await opsOpen(iso)}
+ if(!t){el.innerHTML=head+`<p>תוכנית הניתוחים מוצפנת. הזינו את קוד המחלקה (אותו קוד של טלפוני הצוות).</p><form class="opf"><input type="password" placeholder="קוד מחלקה" autocomplete="current-password" aria-label="קוד מחלקה"><button class="btn pri" type="submit">פתיחה</button></form><div class="phe" aria-live="polite"></div>`;return}
+ const gs=t[tg]||[];
+ el.innerHTML=head+(gs.length?gs.map(g=>`<div class="opg"><b>${esc(g.h)}</b><ol>${g.o.map(o=>`<li><div class="opx" dir="ltr">${esc(o.x)}</div><div class="opm">${esc([o.s,ageT(o.a),o.an&&('הרדמה '+o.an)].filter(Boolean).join(' · '))}${o.sg?'<br>מנתח/ת: '+esc(o.sg):''}</div></li>`).join('')}</ol></div>`).join(''):'<p>אין ניתוחים בחדר הזה.</p>');
+}
+$('#person').addEventListener('submit',async e=>{const f=e.target.closest('.opf');if(!f)return;e.preventDefault();
+ const i=f.querySelector('input'),er=f.parentNode.querySelector('.phe');er.textContent='בודק…';
+ const ok=await unlockPhones(i.value).catch(()=>false); if(!ok){er.textContent='הקוד שגוי';i.select();return}
+ showOps($('#person').dataset.ops)});
+/* admin: load the file, review where each room goes, save */
+async function loadOpsMap(){if(opsMap)return opsMap;try{const f=await fsGet(CONFIG_URL+'/opsmap',true);opsMap=f&&f.m&&f.m.stringValue?JSON.parse(f.m.stringValue):{}}catch(_){opsMap={}}return opsMap}
+$('#opsfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const by=await opsRead(f);const ds=Object.keys(by).sort();if(!ds.length)throw new Error('לא נמצאו ניתוחים בקובץ');
+  await loadOpsMap(); for(const iso of ds) opsPend[iso]=by[iso]; opsFileName=f.name;
+  const fm=iso=>iso.slice(8,10)+'/'+iso.slice(5,7);
+  say('נטענה תוכנית ניתוחים: '+ds.map(d=>fm(d)+' ('+by[d].reduce((a,g)=>a+g.o.length,0)+')').join(', ')+(model&&!by[model.iso]?' – אין בה ניתוחים לתאריך של הסידור הפתוח ('+model.date+')':''));
+  if(raw)render(); opsReview()}
+ catch(err){say(err.message||String(err),1)}});
+function opsReview(){
+ const box=$('#opsrev'),M=model; if(staff||!M||!opsPend[M.iso]){box.hidden=true;box.innerHTML='';return}
+ const T=opsTargets(M),gs=opsPend[M.iso],pubd=idx.some(x=>x.iso===M.iso);
+ const rows=gs.map((g,i)=>{const tg=targetFor(g,M),ok=tg==='skip'||T.some(x=>x.t===tg);
+  const opts=`<option value="">— בחרו שורה בסידור —</option><option value="skip"${tg==='skip'?' selected':''}>לא להציג</option>`+T.map(x=>`<option value="${esc(x.t)}"${x.t===tg?' selected':''}>${esc(x.l)}</option>`).join('');
+  return {need:!ok,h:`<div class="og${ok?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
+ const need=rows.filter(r=>r.need).length;
+ box.hidden=false;
+ box.innerHTML=`<h3>תוכנית ניתוחים · ${esc(M.date)}</h3><p>${esc(opsFileName)} · ${need?need+' קבוצות דורשות שיוך (מסומנות באדום). הבחירה נשמרת לפעמים הבאות.':'כל הקבוצות שויכו. אפשר לשנות כל שיוך.'}</p>`+
+  rows.filter(r=>r.need).concat(rows.filter(r=>!r.need)).map(r=>r.h).join('')+
+  `<div class="pr">${phKey?'':'<input type="password" id="opscode" placeholder="קוד המחלקה" autocomplete="current-password" aria-label="קוד המחלקה">'}<button class="btn pri" id="opssave" type="button">${pubd?'שמירת הניתוחים לצוות':'שמירה – תפורסם עם הסידור'}</button><button class="btn" id="opsdrop" type="button">ביטול הקובץ</button></div><p id="opsmsg" aria-live="polite"></p>`;
+}
+$('#opsrev').addEventListener('change',async e=>{const sel=e.target.closest('select[data-i]');if(!sel)return;const M=model,g=opsPend[M.iso][+sel.dataset.i];
+ await loadOpsMap(); if(sel.value) opsMap[mapKey(g)]=sel.value; else delete opsMap[mapKey(g)];
+ try{await fsPut(CONFIG_URL+'/opsmap',{m:str(JSON.stringify(opsMap))},true)}catch(_){}
+ render(); opsReview()});
+$('#opsrev').addEventListener('click',async e=>{
+ if(e.target.closest('#opsdrop')){delete opsPend[model.iso];render();opsReview();say('קובץ הניתוחים בוטל');return}
+ if(!e.target.closest('#opssave'))return;
+ const m=$('#opsmsg'),M=model,iso=M.iso;
+ if(!phKey){const c=$('#opscode')&&$('#opscode').value;if(phDoc===undefined)await loadPhones();if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה – הניתוחים מוצפנים באותו קוד.';return}
+  if(!c||!await unlockPhones(c).catch(()=>false)){m.textContent='הזינו את קוד המחלקה הנכון';return}}
+ if(!idx.some(x=>x.iso===iso)){m.textContent='התוכנית תישמר ותוצפן בלחיצה על ״פרסום לצוות״.';return}
+ m.textContent='מצפין ושומר…';
+ try{const t=opsBuild(opsPend[iso],M),enc=await opsSeal(t,phKey,phDoc.salt);
+  const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&updateMask.fieldPaths=ops',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{ops:{stringValue:enc}}})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  opsEnc[iso]=enc;opsPlain[iso]=t;delete opsPend[iso];render();opsReview();say('תוכנית הניתוחים נשמרה – הצוות רואה אותה בלחיצה על שם החדר')}
+ catch(err){m.textContent='שגיאה: '+(err.message||err)}});
+async function opsForPublish(iso,existed,fields){
+ if(opsPend[iso]){
+  if(!phKey){if(phDoc===undefined)await loadPhones()}
+  if(!phKey||!phDoc) return ' – תוכנית הניתוחים לא נשמרה: הזינו קוד מחלקה למטה ולחצו ״שמירת הניתוחים לצוות״';
+  fields.ops={stringValue:await opsSeal(opsBuild(opsPend[iso],model),phKey,phDoc.salt)}; return ' עם תוכנית הניתוחים'}
+ if(opsEnc[iso]===undefined&&existed){const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&mask.fieldPaths=ops',{cache:'no-store'});if(r.ok){const j=await r.json();opsEnc[iso]=j.fields&&j.fields.ops&&j.fields.ops.stringValue||''}}
+ if(opsEnc[iso]) fields.ops={stringValue:opsEnc[iso]};
+ return ''}
+/* when the department code changes: re-encrypt today's and future operating lists */
+async function opsRekey(oldKey,newKey,salt){
+ const today=new Date(Date.now()-864e5).toISOString().slice(0,10);let n=0;
+ for(const {iso} of idx.filter(x=>x.iso>=today)){
+  try{if(opsEnc[iso]===undefined){const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&mask.fieldPaths=ops',{cache:'no-store'});const j=r.ok?await r.json():{};opsEnc[iso]=j.fields&&j.fields.ops&&j.fields.ops.stringValue||''}
+   if(!opsEnc[iso])continue; const t=await opsDec(opsEnc[iso],oldKey), enc=await opsSeal(t,newKey,salt);
+   const r=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&updateMask.fieldPaths=ops',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{ops:{stringValue:enc}}})});
+   if(r.ok){opsEnc[iso]=enc;opsPlain[iso]=t;n++}}catch(_){}}
+ return n}
 /* ---------- other departments' phone book (same key as the staff phones) ---------- */
 let dirDoc, dirData=null;
 async function loadDir(){
@@ -1014,6 +1175,7 @@ $('#phsave').addEventListener('click',async()=>{const m=$('#phmsg'),b=$('#phsave
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(out)));
   const doc={v:1,it:PH_IT,salt:b64u(salt),iv:b64u(iv),ct:b64u(ct)};
   await fsPut(PUBLIC_URL+'/phones',{data:{stringValue:JSON.stringify(doc)},at:{integerValue:String(Date.now())}},true);
+  const oldKey=phKey; if(oldKey) await opsRekey(oldKey,key,doc.salt).catch(()=>0);
   const oldDir=dirData; phDoc=doc;phones=out;phKey=key; if(oldDir) await saveDir(oldDir); else if(dirDoc) alert('ספר הטלפונים הוצפן בקוד הקודם ולא נפתח במכשיר הזה. פתחו את ״ספר טלפונים – מחלקות אחרות״ ושמרו אותו מחדש.');
   try{localStorage.setItem(LSP,JSON.stringify({salt:doc.salt,k:await crypto.subtle.exportKey('jwk',key)}))}catch(_){}
   $('#phcode').value='';$('#phcode2').value='';
