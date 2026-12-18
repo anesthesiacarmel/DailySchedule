@@ -978,7 +978,7 @@ const mapKey=g=>g.site+'|'+g.dep+'|'+(isMain(g)?'#'+g.room+'|'+(model&&model.iso
 /* קצ"ת (afternoon lists) go to ססיות of the same specialty. Rows that differ only by ב׳ (senior) / ז׳ (resident),
    like לב ב׳ and לב ז׳, are the same list worked by two doctors: the operations go to both. */
 const baseOf=l=>String(l).replace(/\s+[בז]['׳’]$/,'');
-const famOf=v=>{v=String(v||'');return /לב|חזה/.test(v)?'לב':/כלי\s*דם/.test(v)?'כלי דם':/אורולוג|TURP/i.test(v)?'אורו':/אורתופד|HIP|Fusion|ברך|עמוד/i.test(v)?'אורת':/עיני|קטרקט/.test(v)?'עיניים':/נשים|גינק/.test(v)?'נשים':/פלסט/.test(v)?'פלסט':/א\.?\s*א\.?\s*ג|אף\s*אוזן/.test(v)?'אאג':/כירו/.test(v)?'כיר':''};
+const famOf=v=>{v=String(v||'');return /לב|חזה/.test(v)?'לב':/כלי\s*דם/.test(v)?'כלי דם':/אורולוג|TURP/i.test(v)?'אורו':/אורתופד|HIP|ברך|עמוד/i.test(v)?'אורת':/עיני|קטרקט/.test(v)?'עיניים':/נשים|גינק/.test(v)?'נשים':/פלסט/.test(v)?'פלסט':/א\.?\s*א\.?\s*ג|אף\s*אוזן/.test(v)?'אאג':/כירו/.test(v)?'כיר':''};
 function sessFor(g,M){const f=famOf(g.dep);if(!f)return '';
  const c=M.S.sessions.filter(r=>!/זבולון|לין/.test(r.l)&&famOf(r.l)===f);
  if(c.length===1)return tgtOf('sessions',c[0]);
@@ -1014,8 +1014,15 @@ const depCode=v=>{v=String(v||'').replace(/[׳'"]/g,'');for(const [c,re] of DEP_
 function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.rooms.find(r=>'rooms|'+r.r===tg);if(!r)return '';
  const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
 const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.split('|')[1]:g.room)+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
-function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;
- for(const x of tg.split('||'))(t[x]||(t[x]=[])).push({h:gHead(g,x),o:g.o.map(({tm,...o})=>o)})}return t}
+/* operation-level rules for קצ"ת: prostate biopsies are the Fusion session */
+const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i}];
+function opSplit(g,M){const out=[];let rest=g.o;
+ if(g.fr==='קצ"ת') for(const R of OP_RULES){const r=M.S.sessions.find(r=>R.row.test(r.l));if(!r)continue;const hit=rest.filter(o=>R.re.test(o.x));
+  if(hit.length){out.push({tg:tgtOf('sessions',r),o:hit});rest=rest.filter(o=>!R.re.test(o.x))}}
+ return {out,rest}}
+function opsBuild(groups,M){const t={},put=(x,g,o)=>{if(o.length)(t[x]||(t[x]=[])).push({h:gHead(g,x),o:o.map(({tm,...o})=>o)})};
+ for(const g of groups){const {out,rest}=opSplit(g,M);for(const p of out)put(p.tg,g,p.o);
+  const tg=targetFor(g,M);if(!tg||tg==='skip')continue;for(const x of tg.split('||'))put(x,g,rest)}return t}
 function opsCounts(M){
  if(!M||!M.iso) return {};
  if(opsPend[M.iso]){const t=opsBuild(opsPend[M.iso],M),n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);return n}
@@ -1057,10 +1064,11 @@ $('#opsfile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
 function opsReview(){
  const box=$('#opsrev'),M=model; if(staff||!M||!opsPend[M.iso]){box.hidden=true;box.innerHTML='';return}
  const T=opsTargets(M),gs=opsPend[M.iso],pubd=idx.some(x=>x.iso===M.iso);
- const rows=gs.map((g,i)=>{const tg=targetFor(g,M),ok=tg==='skip'||T.some(x=>x.t===tg);
+ const rows=gs.map((g,i)=>{const tg=targetFor(g,M),sp=opSplit(g,M),ok=tg==='skip'||!sp.rest.length||T.some(x=>x.t===tg);
+  const spn=sp.out.map(p=>p.o.length+' ← '+esc((T.find(y=>y.t===p.tg)||{l:p.tg}).l)).join(', ');
   const cl=ok?depClash(g,tg,M):'';
   const opts=`<option value="">— בחרו שורה בסידור —</option><option value="skip"${tg==='skip'?' selected':''}>לא להציג</option>`+T.map(x=>`<option value="${esc(x.t)}"${x.t===tg?' selected':''}>${esc(x.l)}</option>`).join('');
-  return {need:!ok||!!cl,h:`<div class="og${ok&&!cl?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}${ok&&isMain(g)&&/^rooms\|/.test(tg)&&tg.split('|')[1]!==String(+g.room)?'<div>בקובץ חדר '+esc(g.room)+' ← בסידור חדר '+esc(tg.split('|')[1])+'</div>':''}${!ok&&isMain(g)&&!tg?'<div class="w">אין בסידור חדר של '+esc(g.dep)+'</div>':''}${cl?'<div class="w">⚠ בסידור חדר '+esc(g.room)+' הוא '+esc(cl)+', ובקובץ – '+esc(g.dep)+'. בדקו את אחד הקבצים.</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
+  return {need:!ok||!!cl,h:`<div class="og${ok&&!cl?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${spn?'<div>'+spn+(sp.rest.length?' · השאר לפי הבחירה':'')+'</div>':''}${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}${ok&&isMain(g)&&/^rooms\|/.test(tg)&&tg.split('|')[1]!==String(+g.room)?'<div>בקובץ חדר '+esc(g.room)+' ← בסידור חדר '+esc(tg.split('|')[1])+'</div>':''}${!ok&&isMain(g)&&!tg?'<div class="w">אין בסידור חדר של '+esc(g.dep)+'</div>':''}${cl?'<div class="w">⚠ בסידור חדר '+esc(g.room)+' הוא '+esc(cl)+', ובקובץ – '+esc(g.dep)+'. בדקו את אחד הקבצים.</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
  const need=rows.filter(r=>r.need).length;
  box.hidden=false;
  box.innerHTML=`<h3>תוכנית ניתוחים · ${esc(M.date)}</h3><p>${esc(opsFileName)} · ${need?need+' קבוצות דורשות בדיקה או שיוך (מסומנות באדום). הבחירה נשמרת לפעמים הבאות.':'כל הקבוצות שויכו. אפשר לשנות כל שיוך.'}</p>`+
