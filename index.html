@@ -971,17 +971,29 @@ async function opsRead(f){
   const head=t.split(/\r?\n/).slice(0,6).join('\n'), d=[',',';','\t'].sort((a,b)=>head.split(b).length-head.split(a).length)[0]; rows=csvRows(t,d)}
  return opsParse(rows)}
 /* where a group of operations goes on the board */
-const mapKey=g=>g.site+'|'+(g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר'?'#'+g.room:g.dep)+'|'+g.fr;
+const isMain=g=>g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר';
+/* main theatres in the morning: the schedule's room numbers win; the file's room is found by its department.
+   A manual choice for them holds for that day only, as room numbers change from day to day. */
+const mapKey=g=>g.site+'|'+g.dep+'|'+(isMain(g)?'#'+g.room+'|'+(model&&model.iso):'')+'|'+g.fr;
 function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x=>x.k===k).t;for(const r of M.S[k]){if(/התאוששות/.test(r.l))continue;out.push({t:tgtOf(k,r),l:t+' · '+r.l})}}return out}
 function autoT(g,M){
  const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
- if(g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר') return 'rooms|'+(+g.room);
+ if(isMain(g)) return mainRoom(g,M);
  if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
  const nz=v=>v.replace(/[׳'".\s]/g,'').replace(/כירורגיה/g,'כירורגית').replace(/יום$/,'');
  if(/אשפוז יום/.test(g.site)&&g.fr==='בוקר'){const r=M.S.day.find(r=>!/התאוששות/.test(r.l)&&nz(r.l)===nz(g.dep));if(r)return tgtOf('day',r)}
  if(g.site==='נשים') return find('services',/הפריה/)||'services|הפריה חוץ גופית (קומה 2)';
  const z=g.site.match(/מרכז מומחים (זבולון|לין)/); if(z) return (g.fr==='בוקר'?'services|':'sessions|')+z[1];
  return ''}
+function mainRoom(g,M){
+ const bd=r=>r.l.split(' · ').slice(1).join(' · '), c=depCode(g.dep);
+ const cand=M.S.rooms.filter(r=>depCode(bd(r))===c).sort((a,b)=>a.r-b.r);
+ if(!cand.length) return '';
+ if(cand.length===1) return 'rooms|'+cand[0].r;
+ const same=(opsPend[M.iso]||[]).filter(x=>isMain(x)&&depCode(x.dep)===c).sort((a,b)=>(+a.room)-(+b.room));
+ const left=cand.filter(r=>!same.some(x=>+x.room===r.r)), rest=same.filter(x=>!cand.some(r=>r.r===+x.room));
+ if(cand.some(r=>r.r===+g.room)) return 'rooms|'+(+g.room);
+ const i=rest.indexOf(g); return i>=0&&left[i]?'rooms|'+left[i].r:''}
 const targetFor=(g,M)=>(opsMap&&opsMap[mapKey(g)])||autoT(g,M);
 /* department of a room in the file vs. on the board: both name the same thing in different words */
 const DEP_RE=[['כירא',/כירו?\S*\s*(כללית\s*)?א(?![א-ת])/],['כירב',/כירו?\S*\s*(כללית\s*)?ב(?![א-ת])/],['אורו',/אורולוג/],['אורת',/אורתופד/],['עיניים',/עיני/],['נשים',/נשים|גינקולוג/],
@@ -989,8 +1001,8 @@ const DEP_RE=[['כירא',/כירו?\S*\s*(כללית\s*)?א(?![א-ת])/],['כי
 const depCode=v=>{v=String(v||'').replace(/[׳'"]/g,'');for(const [c,re] of DEP_RE)if(re.test(v))return c;return v.replace(/[^א-תa-z0-9]/gi,'')};
 function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.rooms.find(r=>'rooms|'+r.r===tg);if(!r)return '';
  const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
-const gHead=g=>(g.dep||g.site)+' · חדר '+g.room+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
-function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;(t[tg]||(t[tg]=[])).push({h:gHead(g),o:g.o.map(({tm,...o})=>o)})}return t}
+const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.split('|')[1]:g.room)+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
+function opsBuild(groups,M){const t={};for(const g of groups){const tg=targetFor(g,M);if(!tg||tg==='skip')continue;(t[tg]||(t[tg]=[])).push({h:gHead(g,tg),o:g.o.map(({tm,...o})=>o)})}return t}
 function opsCounts(M){
  if(!M||!M.iso) return {};
  if(opsPend[M.iso]){const t=opsBuild(opsPend[M.iso],M),n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);return n}
@@ -1035,7 +1047,7 @@ function opsReview(){
  const rows=gs.map((g,i)=>{const tg=targetFor(g,M),ok=tg==='skip'||T.some(x=>x.t===tg);
   const cl=ok?depClash(g,tg,M):'';
   const opts=`<option value="">— בחרו שורה בסידור —</option><option value="skip"${tg==='skip'?' selected':''}>לא להציג</option>`+T.map(x=>`<option value="${esc(x.t)}"${x.t===tg?' selected':''}>${esc(x.l)}</option>`).join('');
-  return {need:!ok||!!cl,h:`<div class="og${ok&&!cl?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}${cl?'<div class="w">⚠ בסידור חדר '+esc(g.room)+' הוא '+esc(cl)+', ובקובץ – '+esc(g.dep)+'. בדקו את אחד הקבצים.</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
+  return {need:!ok||!!cl,h:`<div class="og${ok&&!cl?'':' need'}"><div><b>${esc(g.site)}</b> · ${esc(gHead(g))} · ${g.o.length} ניתוחים${!ok&&tg?'<div class="w">השורה '+esc(tg.split('|')[1])+' לא קיימת בסידור של היום</div>':''}${ok&&isMain(g)&&/^rooms\|/.test(tg)&&tg.split('|')[1]!==String(+g.room)?'<div>בקובץ חדר '+esc(g.room)+' ← בסידור חדר '+esc(tg.split('|')[1])+'</div>':''}${!ok&&isMain(g)&&!tg?'<div class="w">אין בסידור חדר של '+esc(g.dep)+'</div>':''}${cl?'<div class="w">⚠ בסידור חדר '+esc(g.room)+' הוא '+esc(cl)+', ובקובץ – '+esc(g.dep)+'. בדקו את אחד הקבצים.</div>':''}</div><select data-i="${i}" aria-label="לאן לשייך">${opts}</select></div>`}});
  const need=rows.filter(r=>r.need).length;
  box.hidden=false;
  box.innerHTML=`<h3>תוכנית ניתוחים · ${esc(M.date)}</h3><p>${esc(opsFileName)} · ${need?need+' קבוצות דורשות בדיקה או שיוך (מסומנות באדום). הבחירה נשמרת לפעמים הבאות.':'כל הקבוצות שויכו. אפשר לשנות כל שיוך.'}</p>`+
