@@ -134,6 +134,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .kpi b{display:block;font-size:clamp(30px,4vw,42px);line-height:1.05;font-weight:800}
 .kpi span{color:var(--mute);font-size:14px}
 .kpi.warn b{color:var(--red)}
+.kpi em{display:block;font-style:normal;font-weight:700;font-size:15px;margin-top:4px}
 .alerts{background:var(--redbg);border-radius:10px;padding:12px 16px;margin-top:16px}
 .alerts h2{font-size:16px;margin:0 0 6px;color:var(--red)}
 .alerts ul{margin:0;padding:0 18px 0 0}
@@ -327,6 +328,7 @@ const STATUS={'לימודים':'לימודים','חופש':'חופש','מחלה'
  'כנס/ השתלמות':'כנס/ השתלמות','כנס':'כנס/ השתלמות','השתלמות':'כנס/ השתלמות','פקולטה':'כנס/ השתלמות',
  'חלקיות משרה':'חלקיות משרה','רוטציה':'רוטציה','לאחר תורנות':'לאחר תורנות','אחרי תורנות':'לאחר תורנות'};
 const ST_ORDER=['חופש','מחלה','מילואים','לימודים','חופשת לידה','ימי אפס','כנס/ השתלמות','חלקיות משרה','רוטציה','לאחר תורנות'];
+const OC_OK=new Set(['חופש','כנס/ השתלמות','לאחר תורנות']);
 const AWAY=new Set(['חופש','מחלה','מילואים','חופשת לידה','ימי אפס','כנס/ השתלמות','לאחר תורנות']);
 const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const $=s=>document.querySelector(s);
@@ -405,7 +407,11 @@ function build(r,d){
  const teach=(cal?.events||[]).filter(e=>e.d===iso).map(e=>({l:e.p,t:e.t,x:!!e.x,p:(e.n||[]).map(n=>({n:clean(n).replace(/'/g,'׳')}))}));
  for(const e of teach) if(!e.x) for(const p of e.p){ if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:'לימודים',l:e.l}) }
  const bad=new Map();
- for(const [n,ls] of away){const a=ls.filter(x=>AWAY.has(x)); if(a.length&&who.has(n)) bad.set(n,{away:a,at:who.get(n)})}
+ for(const [n,ls] of away){const a=ls.filter(x=>AWAY.has(x)); if(!a.length||!who.has(n)) continue;
+  /* כונן 3 ומעלה עם חופש / כנס / לאחר תורנות: זה תקין, לא לבדיקה */
+  const okAway=a.every(x=>OC_OK.has(x));
+  const at=who.get(n).filter(x=>!(okAway&&x.sec==='כוננים'&&+((x.l.match(/\d+/)||[])[0]||0)>=3));
+  if(at.length) bad.set(n,{away:a,at})}
  let date='',dn='';
  if(dt){const [y,m,dd]=dt;date=String(dd).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;dn='יום '+DAYS[new Date(y,m-1,dd).getDay()];}
  return {S,resp,who,away,bad,date,dn,teach,iso:iso||'schedule'};
@@ -422,8 +428,10 @@ function render(){
  $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||'—';
  const cnt=k=>M.S[k].filter(r=>r.p.length).length;
  const working=M.who.size; const awayN=[...M.away.keys()].filter(n=>M.away.get(n).some(x=>AWAY.has(x))).length;
- $('#kpis').innerHTML=[[cnt('rooms'),'חדרי ניתוח פעילים'],[working,'אנשי צוות משובצים'],[cnt('duty')+' / '+cnt('oncall'),'תורנים / כוננים'],[awayN,'בהיעדרות או אחרי תורנות'],[M.bad.size,'שיבוצים לבדיקה',M.bad.size?'warn':'']]
-  .map(([v,t,c])=>`<div class="kpi ${c||''}"><b>${esc(v)}</b><span>${t}</span></div>`).join('');
+ const vacN=[...M.away.keys()].filter(n=>M.away.get(n).includes('חופש')).length;
+ const orN=cnt('rooms')+M.S.day.filter(r=>r.p.length&&!/התאוששות/.test(r.l)).length;
+ $('#kpis').innerHTML=[[orN,'חדרי ניתוח פעילים (כולל אשפוז יום)'],[working,'אנשי צוות משובצים'],[cnt('services'),'אתרי חוץ פעילים'],[awayN,'בהיעדרות או אחרי תורנות','','מתוכם בחופש: '+vacN]]
+  .map(([v,t,c,x])=>`<div class="kpi ${c||''}"><b>${esc(v)}</b><span>${t}</span>${x?`<em>${esc(x)}</em>`:''}</div>`).join('');
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
