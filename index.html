@@ -105,6 +105,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .ovl .x{min-width:44px;min-height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--ink)}
 .fbh{margin:0;color:var(--mute)}
 #fbbody{max-width:560px;width:100%}
+.fbhint{margin:2px 0 8px;font-size:.85em;color:var(--mut,#667)}
 .fbf{display:flex;flex-direction:column;gap:12px}.fbf label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 .fbf input,.fbf textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}
 .fbr{display:flex;gap:10px;flex-wrap:wrap}.fbr label{flex:1 1 140px}
@@ -1171,12 +1172,13 @@ async function fbDraw(sent){
  const nm=localStorage.getItem(LSF)||'';
  L.innerHTML=`<form id="fbf" class="fbf">
  <label>שם<input id="fbn" list="fbnames" value="${esc(nm)}" required autocomplete="off"></label><datalist id="fbnames">${fbNamesList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
- <div class="fbr"><label>מתאריך<input type="date" id="fbd1" value="${today}" min="${today}" required></label><label>עד תאריך (לא חובה)<input type="date" id="fbd2" min="${today}"></label></div>
+ <div class="fbr"><label>מתאריך<input type="date" id="fbd1" value="${today}" min="${today}" required></label><label>עד תאריך<input type="date" id="fbd2" value="${today}" min="${today}"></label></div><p class="fbhint">יום אחד בלבד – אותו תאריך בשני השדות.</p>
  <fieldset><legend>סיבה</legend>${FB_WHY.map((w,i)=>`<label class="fbw"><input type="radio" name="fbr" value="${w}"${i?'':' checked'}> ${w}</label>`).join('')}</fieldset>
  <label>הערה (לא חובה)<textarea id="fbc" maxlength="400" rows="3"></textarea></label>
  <button class="btn pri" type="submit">שליחה למנהלים</button><p class="phe" id="fberr" aria-live="polite"></p></form>`;
 }
 $('#fbbtn').addEventListener('click',()=>{$('#fb').hidden=false;fbDraw()});
+$('#fbbody').addEventListener('change',e=>{if(e.target.id!=='fbd1')return;const d1=e.target.value,d2=$('#fbd2');if(!d1)return;d2.min=d1;if(!d2.value||d2.value<d1)d2.value=d1});
 $('#fbx').addEventListener('click',()=>{$('#fb').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#fb').hidden=true});
 $('#fb').addEventListener('click',e=>{if(e.target.closest('#fbnew'))fbDraw();const a=e.target.closest('.fbwa a');if(a)setTimeout(()=>{a.classList.add('done');a.textContent='✓ '+a.textContent.replace(/^📲 /,'')},300)});
