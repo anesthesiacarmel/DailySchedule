@@ -2,6 +2,8 @@
 // - started from the site when a schedule is published (inputs: title, body, url, tag, id), or
 // - every few minutes as a backup: sends for any day published with "התראה לצוות" whose
 //   notification has not gone out yet (the browser could not start the run, e.g. a blocked network).
+// - also every few minutes: a staff message to the admins ("הודעה למנהל") gets a push on the admins' own phones only
+//   (the devices listed in config/adminsubs). The message itself stays encrypted; the push only says one arrived.
 // What was already sent is kept in sent.json on the notify-state branch, so nothing goes out twice.
 import webpush from 'web-push';
 const KEY='AIzaSyB3dWr4LEI273mok7j5XdOM3q3bvjBMqFU', PROJECT='daily-schedule-d0eca';
@@ -44,15 +46,27 @@ if(BODY){
       if(nt&&nb&&Date.now()-nt<STALE) jobs.push({id:iso+':'+nt,title:NAME,body:nb,url:SITE+'#'+iso,tag:iso}) }
     tok=r.nextPageToken||'' }while(tok);
 }
+if(!VAPID_PRIVATE||!NOTIFIER_EMAIL||!NOTIFIER_PASSWORD) throw new Error('missing repository secrets');
+const login=await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:NOTIFIER_EMAIL.trim(),password:NOTIFIER_PASSWORD.replace(/[\r\n]+$/,''),returnSecureToken:true})})).json();
+if(!login.idToken) throw new Error('notifier sign-in failed: '+JSON.stringify(login.error&&login.error.message));
+const H={Authorization:'Bearer '+login.idToken};
+if(!BODY){
+  try{
+    const a=await (await fetch(`${FS}/config/adminsubs?key=${KEY}`,{headers:H})).json();
+    const to=a.fields&&a.fields.ids&&a.fields.ids.stringValue?JSON.parse(a.fields.ids.stringValue):[];
+    let tok='';
+    do{ const r=await (await fetch(`${FS}/reports?pageSize=300&mask.fieldPaths=at&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
+      if(r.error) throw new Error(r.error.status);
+      for(const d of r.documents||[]){ const at=+(d.fields&&d.fields.at&&d.fields.at.integerValue||0), id=d.name.split('/').pop();
+        if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
+      tok=r.nextPageToken||'' }while(tok);
+  }catch(e){ console.log('staff messages not checked:',e.message) }
+}
 const st=await readState();
 const todo=jobs.filter(j=>!j.id||!st.sent.includes(j.id));
 if(!todo.length){ console.log('nothing to send'); process.exit(0) }
 
 // ---- send ----
-if(!VAPID_PRIVATE||!NOTIFIER_EMAIL||!NOTIFIER_PASSWORD) throw new Error('missing repository secrets');
-const login=await (await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:NOTIFIER_EMAIL.trim(),password:NOTIFIER_PASSWORD.replace(/[\r\n]+$/,''),returnSecureToken:true})})).json();
-if(!login.idToken) throw new Error('notifier sign-in failed: '+JSON.stringify(login.error&&login.error.message));
-const H={Authorization:'Bearer '+login.idToken};
 const pubDoc=await (await fetch(`${FS}/public/push?key=${KEY}`)).json();
 const vapid=pubDoc.fields&&pubDoc.fields.vapid&&pubDoc.fields.vapid.stringValue;
 if(!vapid) throw new Error('no public key: create keys on the site first');
@@ -65,7 +79,7 @@ const dead=new Set();
 for(const j of todo){
   const payload=JSON.stringify({title:j.title,body:j.body,url:j.url,tag:j.tag});
   let ok=0,fail=0;
-  await Promise.all(subs.filter(d=>!dead.has(d.name)).map(async d=>{
+  await Promise.all(subs.filter(d=>!dead.has(d.name)&&(!j.to||j.to.includes(d.name.split('/').pop()))).map(async d=>{
     const f=d.fields||{}, s=k=>f[k]&&f[k].stringValue;
     try{ await webpush.sendNotification({endpoint:s('endpoint'),keys:{p256dh:s('p256dh'),auth:s('auth')}},payload,{TTL:86400,urgency:'high'}); ok++ }
     catch(e){ if(e.statusCode===404||e.statusCode===410){ dead.add(d.name); await fetch(`https://firestore.googleapis.com/v1/${d.name}?key=${KEY}`,{method:'DELETE',headers:H}) } else { fail++; console.log('failed',e.statusCode||'',String(e.body||e.message).slice(0,200)) } }
