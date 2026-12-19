@@ -1369,6 +1369,15 @@ $('#phdel').addEventListener('click',async()=>{if(!confirm('למחוק את רש
 })();
 if(document.fonts) document.fonts.ready.then(()=>{if(view==='prev')preview()});
 }
+
+/* self-update: an installed app can keep an old copy of the page; reload once when the site has a newer one */
+(()=>{const me=document.scripts[document.scripts.length-1].textContent;let last=0;
+ const check=async()=>{if(Date.now()-last<6e4)return;last=Date.now();
+  try{const r=await fetch(location.pathname+location.search,{cache:'reload'});if(!r.ok)return;const t=await r.text();
+   if(t.includes('</html>')&&!t.includes(me)){const k='sidur.upd';if(sessionStorage.getItem(k)===String(t.length))return;
+    if(document.querySelector('.ovl:not([hidden]) input:focus,.ovl:not([hidden]) textarea:focus')){last=0;return}
+    sessionStorage.setItem(k,String(t.length));location.reload()}}catch(_){}};
+ check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 </script>
 </body>
 </html>
