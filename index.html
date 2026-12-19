@@ -76,6 +76,10 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #pushbox{display:flex;justify-content:center;margin:6px 0 2px}
 #pushbtn{font-size:15px}#pushbtn.on{border-color:var(--teal);color:var(--teal)}
 #pushmsg{color:var(--mute);font-size:14px;text-align:center;margin:4px 0 0}
+#devcode{color:var(--mute);font-size:12px;text-align:center;margin:2px 0 0;direction:ltr;unicode-bidi:isolate}#devcode[hidden]{display:none}
+.fbwa{display:flex;flex-wrap:wrap;gap:8px}.fbwa a.done{opacity:.55}
+.fbck{display:flex;flex-wrap:wrap;gap:4px 14px}.fbck .ck{min-height:40px;display:flex;align-items:center;gap:6px}
+#fbset input:not([type]){font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 120px}
 .ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600}.ck input{width:20px;height:20px}
 #pset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
 #pset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -267,7 +271,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
  <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button></div>
- <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div>
+ <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao">
   <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
@@ -298,8 +302,11 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <details class="ao" id="fbset" hidden><summary id="fbsum">הודעות מהצוות</summary>
   <div class="pr"><label class="ck"><input type="checkbox" id="fball"> הצגת הודעות שטופלו</label><button class="btn" id="fbref" type="button">רענון</button></div>
   <div id="fblist"></div><p id="fbmsg" aria-live="polite"></p>
-  <p><b>WhatsApp:</b> אחרי השליחה העובד/ת יכול/ה לשלוח את ההודעה גם ב-WhatsApp אל:</p><select id="fbwa" aria-label="נמען WhatsApp"></select>
-  <p id="fbdev"></p><p id="fbcnt"></p><div class="pr"><button class="btn" id="fbme" type="button" hidden></button></div>
+  <p><b>WhatsApp:</b> אחרי השליחה העובד/ת יכול/ה לשלוח את ההודעה גם ב-WhatsApp אל (מתוך טלפוני הצוות):</p><div id="fbwa" class="fbck"></div>
+  <p><b>התראות על הודעה חדשה</b> מגיעות לטלפונים שברשימה:</p><div id="fbdevs"></div>
+  <p id="fbdev"></p><div class="pr"><button class="btn" id="fbme" type="button" hidden></button></div>
+  <p>טלפון של מי שאינו מנהל/ת (למשל מזכירת המחלקה): בטלפון שלו/ה – לפתוח את הסידור, להפעיל 🔔, ולהקריא לכם את ״קוד המכשיר״ שמופיע מתחת. כאן:</p>
+  <div class="pr"><input id="fbcode1" placeholder="קוד מכשיר" aria-label="קוד מכשיר" autocomplete="off"><input id="fbcode2" placeholder="שם" aria-label="שם" autocomplete="off"><button class="btn" id="fbadd" type="button">הוספה</button></div>
  </details>
  <details class="ao" id="dirset" hidden><summary>ספר טלפונים – מחלקות אחרות (מוצפן באותו קוד)</summary>
   <p>שורה לכל מספר: מחלקה, שם, תפקיד, טלפון. אפשר להדביק ארבע עמודות מ-Excel. תפקיד לא חובה. מספר פנימי קצר (שלוחה) גם מתקבל.</p>
@@ -759,6 +766,7 @@ async function pushState(){
  box.hidden=false;
  let on=false; try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();on=!!sub&&Notification.permission==='granted'}catch(_){}
  b.dataset.s=on?'on':'off'; b.className='btn'+(on?' on':''); b.textContent=on?'🔔 ההתראות פעילות · ביטול':'🔔 קבלת התראה על סידור חדש';
+ try{const reg=await navigator.serviceWorker.getRegistration(),sub=on&&reg&&await reg.pushManager.getSubscription();$('#devcode').hidden=!sub;if(sub)$('#devcode').textContent='קוד מכשיר: '+(await subId(sub.endpoint)).slice(0,6)}catch(_){}
 }
 $('#pushbtn').addEventListener('click',async()=>{
  const b=$('#pushbtn'), s=b.dataset.s;
@@ -1149,15 +1157,17 @@ let fbCfg=null, fbList=null, fbOpen=new Map();
 const fmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';
 const fbDates=m=>m.d2&&m.d2!==m.d1?fmtD(m.d1)+'–'+fmtD(m.d2):fmtD(m.d1);
 const fbText=m=>'הודעה למנהל · '+m.n+': לא אגיע '+(m.d2&&m.d2!==m.d1?'מ-'+fmtD(m.d1)+' עד '+fmtD(m.d2):'ב-'+fmtD(m.d1))+' ('+m.r+')'+(m.c?'. '+m.c:'');
-async function loadFbCfg(){if(fbCfg)return fbCfg;try{const f=await fsGet(PUBLIC_URL+'/fbcfg');fbCfg={wa:f&&f.wa&&f.wa.stringValue||''}}catch(_){fbCfg={wa:''}}return fbCfg}
+async function loadFbCfg(){if(fbCfg)return fbCfg;let w='';try{const f=await fsGet(PUBLIC_URL+'/fbcfg');w=f&&f.wa&&f.wa.stringValue||''}catch(_){}
+ let wa=[];try{wa=w.startsWith('[')?JSON.parse(w):w?[w]:[]}catch(_){} fbCfg={wa};return fbCfg}
 function fbNamesList(){const s=new Set();if(model)for(const n of [...model.who.keys(),...model.away.keys()])s.add(n);if(phones)for(const k of Object.keys(phones))s.add(k);return [...s].filter(n=>n&&!/^\d+$/.test(n)).sort((a,b)=>a.localeCompare(b,'he'))}
 async function fbDraw(sent){
  const L=$('#fbbody'), today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  if(phDoc===undefined) await loadPhones();
  if(!phDoc){L.innerHTML='<p>הטופס עדיין לא פעיל. פנו למנהל/ת הסידור.</p>';return}
  if(!phKey){L.innerHTML=`<p>כדי לשלוח הודעה, הזינו את קוד המחלקה (אותו קוד של טלפוני הצוות).</p><form class="phc" id="fbcode"><input type="password" placeholder="קוד מחלקה" autocomplete="current-password" aria-label="קוד מחלקה"><button class="btn pri" type="submit">פתיחה</button></form><div class="phe" aria-live="polite"></div>`;return}
- if(sent){await loadFbCfg();const wn=fbCfg.wa&&phones&&phones[phNorm(fbCfg.wa)],wi=wn&&phIntl(wn);
-  L.innerHTML=`<div class="fbok">✓ ההודעה נשלחה למנהלים.</div>`+(wi?`<p>כדי שיראו אותה מיד, שלחו אותה גם ב-WhatsApp:</p><a class="btn wa" href="https://wa.me/${wi}?text=${encodeURIComponent(fbText(sent))}" target="_blank" rel="noopener">📲 שליחה גם ב-WhatsApp</a>`:'')+`<p><button class="btn" type="button" id="fbnew">הודעה נוספת</button></p>`;return}
+ if(sent){await loadFbCfg();const tx=encodeURIComponent(fbText(sent));
+  const to=fbCfg.wa.map(n=>({n,i:phones&&phIntl(phones[phNorm(n)]||'')})).filter(x=>x.i);
+  L.innerHTML=`<div class="fbok">✓ ההודעה נשלחה למנהלים.</div>`+(to.length?`<p>כדי שיראו אותה מיד, שלחו אותה גם ב-WhatsApp – לחצו על כל שם (ההודעה כבר כתובה, נשאר ללחוץ ״שליחה״ ולחזור לכאן):</p><div class="fbwa">${to.map(x=>`<a class="btn wa" href="https://wa.me/${x.i}?text=${tx}" target="_blank" rel="noopener">📲 ${esc(x.n)}</a>`).join('')}</div>`:'')+`<p><button class="btn" type="button" id="fbnew">הודעה נוספת</button></p>`;return}
  const nm=localStorage.getItem(LSF)||'';
  L.innerHTML=`<form id="fbf" class="fbf">
  <label>שם<input id="fbn" list="fbnames" value="${esc(nm)}" required autocomplete="off"></label><datalist id="fbnames">${fbNamesList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
@@ -1169,7 +1179,7 @@ async function fbDraw(sent){
 $('#fbbtn').addEventListener('click',()=>{$('#fb').hidden=false;fbDraw()});
 $('#fbx').addEventListener('click',()=>{$('#fb').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#fb').hidden=true});
-$('#fb').addEventListener('click',e=>{if(e.target.closest('#fbnew'))fbDraw()});
+$('#fb').addEventListener('click',e=>{if(e.target.closest('#fbnew'))fbDraw();const a=e.target.closest('.fbwa a');if(a)setTimeout(()=>{a.classList.add('done');a.textContent='✓ '+a.textContent.replace(/^📲 /,'')},300)});
 $('#fb').addEventListener('submit',async e=>{e.preventDefault();
  const c=e.target.closest('#fbcode');
  if(c){const i=c.querySelector('input'),er=c.parentNode.querySelector('.phe');er.textContent='בודק…';const ok=await unlockPhones(i.value).catch(()=>false);if(!ok){er.textContent='הקוד שגוי';i.select();return}fbDraw();return}
@@ -1202,23 +1212,35 @@ function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
  L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
 async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();fbRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e)}}
 $('#fbset').addEventListener('toggle',async()=>{if(!$('#fbset').open)return;await fbRefresh();await loadFbCfg();
- const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[];
- $('#fbwa').innerHTML='<option value="">— בלי WhatsApp —</option>'+ns.map(n=>`<option${phNorm(fbCfg.wa)===n?' selected':''}>${esc(n)}</option>`).join('');fbDev()});
+ const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[], sel=new Set(fbCfg.wa.map(phNorm));
+ $('#fbwa').innerHTML=ns.length?ns.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"${sel.has(n)?' checked':''}> ${esc(n)}</label>`).join(''):'<p>קודם פתחו את ״טלפוני צוות״ עם קוד המחלקה.</p>';fbDev()});
 $('#fball').addEventListener('change',fbRender);
 $('#fbref').addEventListener('click',fbRefresh);
 $('#fblist').addEventListener('click',async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');if(!d&&!x)return;
  try{if(d)await fetch(REPORTS_URL+'/'+d.dataset.done+'?key='+FB.apiKey+'&updateMask.fieldPaths=done',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{done:{integerValue:String(Date.now())}}})});
   else{if(!confirm('למחוק את ההודעה?'))return;await fetch(REPORTS_URL+'/'+x.dataset.del+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}
   await fbRefresh()}catch(err){$('#fbmsg').textContent='שגיאה: '+(err.message||err)}});
-$('#fbwa').addEventListener('change',async()=>{const v=$('#fbwa').value;try{await fsPut(PUBLIC_URL+'/fbcfg',{wa:str(v)},true);fbCfg={wa:v};$('#fbmsg').textContent=v?'הודעות WhatsApp יישלחו ל'+v:'בלי WhatsApp'}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
+$('#fbwa').addEventListener('change',async()=>{const v=[...document.querySelectorAll('#fbwa input:checked')].map(i=>i.value);
+ try{await fsPut(PUBLIC_URL+'/fbcfg',{wa:str(JSON.stringify(v))},true);fbCfg={wa:v};$('#fbmsg').textContent=v.length?'WhatsApp: '+v.join(', '):'בלי WhatsApp'}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
 /* which phones get a push when a message arrives: the admins' own devices */
-async function fbAdm(){try{const f=await fsGet(CONFIG_URL+'/adminsubs',true);return f&&f.ids&&f.ids.stringValue?JSON.parse(f.ids.stringValue):[]}catch(_){return []}}
+let fbLab={};
+async function fbAdm(){try{const f=await fsGet(CONFIG_URL+'/adminsubs',true);fbLab=f&&f.labels&&f.labels.stringValue?JSON.parse(f.labels.stringValue):{};return f&&f.ids&&f.ids.stringValue?JSON.parse(f.ids.stringValue):[]}catch(_){return []}}
+const fbSave=ids=>fsPut(CONFIG_URL+'/adminsubs',{ids:str(JSON.stringify(ids)),labels:str(JSON.stringify(Object.fromEntries(Object.entries(fbLab).filter(([k])=>ids.includes(k)))))},true);
 async function fbDev(){const sub=await devSub(),ids=await fbAdm(),me=sub&&await subId(sub.endpoint),on=me&&ids.includes(me);
+ $('#fbdevs').innerHTML=ids.length?ids.map(i=>`<div class="fbi"><div><b>${esc(fbLab[i]||'מכשיר')}</b> · קוד ${esc(i.slice(0,6))}${i===me?' (הטלפון הזה)':''}</div><button class="btn" type="button" data-rmdev="${esc(i)}">הסרה</button></div>`).join(''):'<p>עדיין אין טלפונים ברשימה.</p>';
  $('#fbdev').textContent=!sub?'בטלפון הזה ההתראות לא פעילות. כדי לקבל התראה על הודעה חדשה: פתחו את האתר בטלפון, ״צפייה כעובד״ ← 🔔, וחזרו לכאן.':on?'✓ הטלפון הזה מקבל התראה על כל הודעה חדשה.':'הטלפון הזה לא מקבל התראות על הודעות.';
- $('#fbme').hidden=!sub;$('#fbme').textContent=on?'הפסקת ההתראות בטלפון הזה':'קבלת התראות על הודעות בטלפון הזה';$('#fbme').dataset.on=on?'1':'';$('#fbcnt').textContent='מכשירים שמקבלים התראות: '+ids.length}
+ $('#fbme').hidden=!sub;$('#fbme').textContent=on?'הפסקת ההתראות בטלפון הזה':'קבלת התראות על הודעות בטלפון הזה';$('#fbme').dataset.on=on?'1':''}
 $('#fbme').addEventListener('click',async()=>{const sub=await devSub();if(!sub)return;const me=await subId(sub.endpoint);let ids=await fbAdm();
- ids=$('#fbme').dataset.on?ids.filter(x=>x!==me):[...new Set([...ids,me])];
- try{await fsPut(CONFIG_URL+'/adminsubs',{ids:str(JSON.stringify(ids))},true);fbDev()}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
+ if($('#fbme').dataset.on)ids=ids.filter(x=>x!==me);else{ids=[...new Set([...ids,me])];fbLab[me]=fbLab[me]||'מנהל/ת'}
+ try{await fbSave(ids);fbDev()}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
+$('#fbdevs').addEventListener('click',async e=>{const b=e.target.closest('[data-rmdev]');if(!b)return;let ids=await fbAdm();ids=ids.filter(x=>x!==b.dataset.rmdev);try{await fbSave(ids);fbDev()}catch(err){$('#fbmsg').textContent='שגיאה: '+(err.message||err)}});
+$('#fbadd').addEventListener('click',async()=>{const c=clean($('#fbcode1').value).replace(/\s/g,''),n=clean($('#fbcode2').value),m=$('#fbmsg');
+ if(c.length<6){m.textContent='קוד המכשיר הוא 6 תווים';return}
+ try{const r=await fetch(SUBS_URL+'?key='+FB.apiKey+'&pageSize=300&mask.fieldPaths=at',{headers:{Authorization:'Bearer '+await token()}});const j=await r.json();
+  const hit=(j.documents||[]).map(d=>d.name.split('/').pop()).filter(i=>i.slice(0,6).toLowerCase()===c.slice(0,6).toLowerCase());
+  if(hit.length!==1){m.textContent=hit.length?'יותר ממכשיר אחד עם הקוד הזה – בקשו להפעיל את 🔔 מחדש':'לא נמצא מכשיר עם הקוד הזה. ודאו שב-🔔 כתוב ״ההתראות פעילות״.';return}
+  let ids=await fbAdm();ids=[...new Set([...ids,hit[0]])];fbLab[hit[0]]=n||'מכשיר';await fbSave(ids);$('#fbcode1').value='';$('#fbcode2').value='';m.textContent='נוסף: '+(n||c);fbDev()}
+ catch(err){m.textContent='שגיאה: '+(err.message||err)}});
 /* ---------- other departments' phone book (same key as the staff phones) ---------- */
 let dirDoc, dirData=null;
 async function loadDir(){
