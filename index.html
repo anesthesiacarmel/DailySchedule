@@ -1152,7 +1152,7 @@ async function opsRekey(oldKey,newKey,salt){
  return n}
 /* ---------- messages from staff to the admins (encrypted with the department code) ---------- */
 const REPORTS_URL=DAYS_URL.replace(/\/days$/,'/reports'), LSF='sidur.fbname.v1';
-const FB_WHY=['מחלה','מילואים','סיבה משפחתית','אחר'];
+const FB_WHY=['מחלה','מחלת ילד','סיבה משפחתית','אחר'];
 let fbCfg=null, fbList=null, fbOpen=new Map();
 const fmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';
 const fbDates=m=>m.d2&&m.d2!==m.d1?fmtD(m.d1)+'–'+fmtD(m.d2):fmtD(m.d1);
