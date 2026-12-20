@@ -446,6 +446,12 @@ function build(r,d){
   if(/^התאוששות( רנטגן)?$/.test(L)){S.recovery.push({l:L,p:ps,i:ri});continue}
   if(/^טיפול נמרץ/.test(L)){S.icu.push({l:L.replace(/\s*כללי\s*$/,''),p:ps,i:ri});continue}
   if(/^(מרפאות זבולון ערב|הרדמה לין ערב)$/.test(L)){extra.push({l:L,p:ps,sec:'אתרי חוץ',i:ri});continue}
+  if(!(/חדרים/.test(row.t)||!row.t)&&ps.some(p=>isNum(p.c||''))){
+   const nm=L.replace(/^[.\s]+|[.\s]+$/g,''); const groups=[];let cur=null,pend=[];
+   for(const p of ps){ if(isNum(p.c||'')){ const g=groups.find(g=>g.r===+p.c); if(g){g.p.push(p);cur=g}else{cur={r:+p.c,p:[...pend,p]};groups.push(cur)} pend=[] } else if(cur)cur.p.push(p); else pend.push(p) }
+   if(pend.length&&groups.length) groups[0].p.push(...pend);
+   for(const g of groups) S.day.push({l:'חדר '+g.r+' · '+nm,k:groups.length===1?nm:'',d:nm,p:g.p.map(p=>({...p,c:isNum(p.c||'')?'':p.c})),r:g.r,i:ri});
+   continue}
   (/חדרים/.test(row.t)||!row.t?S.services:S.day).push({l:({'מרפאות זבולון בוקר':'זבולון','הרדמה לין בוקר':'לין'})[L]||L,p:ps,i:ri});
  }
  S.rooms.sort((a,b)=>a.r-b.r);
@@ -971,7 +977,7 @@ function phoneBox(n){
 const OPS_SECS=['rooms','day','services','sessions'];
 const opsEnc={}, opsPlain={}, opsPend={};
 let opsCnt={}, opsMap=null, opsFileName='';
-const tgtOf=(k,row)=>k==='rooms'?'rooms|'+row.r:k+'|'+row.l;
+const tgtOf=(k,row)=>k==='rooms'?'rooms|'+row.r:k+'|'+(row.k||row.l);
 const fixHe=v=>clean(v);
 const frameOf=v=>{v=fixHe(v);return /קצ/.test(v)?'קצ"ת':/משמרת/.test(v)?'משמרת שניה':/בוקר/.test(v)?'בוקר':v};
 const ageT=a=>{const v=parseFloat(String(a).replace(',','.'));return isFinite(v)?(v<1?Math.round(v*12)+' חודשים':'גיל '+Math.floor(v)):''};
@@ -1034,7 +1040,8 @@ function autoT(g,M){
  if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
  if(/אשפוז יום/.test(g.site)&&g.fr==='קצ"ת'&&/עיני/.test(g.dep)) return 'skip'; /* eye lists in the afternoon run without an anesthesiologist */
  const nz=v=>v.replace(/[׳'".\s]/g,'').replace(/כירורגיה/g,'כירורגית').replace(/יום$/,'');
- if(/אשפוז יום/.test(g.site)&&g.fr==='בוקר'){const r=M.S.day.find(r=>!/התאוששות/.test(r.l)&&nz(r.l)===nz(g.dep));if(r)return tgtOf('day',r)}
+ if(/אשפוז יום/.test(g.site)&&g.fr==='בוקר'){const dd=r=>r.d||r.l,c=M.S.day.filter(r=>!/התאוששות/.test(r.l)&&(nz(dd(r))===nz(g.dep)||depCode(dd(r))===depCode(g.dep)));
+  const r=c.find(r=>r.r===+g.room)||c[0];if(r)return tgtOf('day',r)}
  if(g.site==='נשים') return find('services',/הפריה/)||'services|הפריה חוץ גופית (קומה 2)';
  const z=g.site.match(/מרכז מומחים (זבולון|לין)/); if(z) return (g.fr==='בוקר'?'services|':'sessions|')+z[1];
  if(g.fr==='קצ"ת') return sessFor(g,M);
@@ -1062,7 +1069,7 @@ function opSplit(g,M){const out=[];let rest=g.o;
  if(g.fr==='קצ"ת') for(const R of OP_RULES){const r=M.S.sessions.find(r=>R.row.test(r.l));if(!r)continue;const hit=rest.filter(o=>R.re.test(o.x));
   if(hit.length){out.push({tg:tgtOf('sessions',r),o:hit});rest=rest.filter(o=>!R.re.test(o.x))}}
  return {out,rest}}
-function opsBuild(groups,M){const t={},put=(x,g,o)=>{if(o.length)(t[x]||(t[x]=[])).push({h:gHead(g,x),o:o.map(({tm,...o})=>o)})};
+function opsBuild(groups,M){const dayR=x=>{const r=/^day\|/.test(x)&&M.S.day.find(r=>tgtOf('day',r)===x);return r&&r.r?'rooms|'+r.r:x},t={},put=(x,g,o)=>{if(o.length)(t[x]||(t[x]=[])).push({h:gHead(g,dayR(x)),o:o.map(({tm,...o})=>o)})};
  for(const g of groups){const {out,rest}=opSplit(g,M);for(const p of out)put(p.tg,g,p.o);
   const tg=targetFor(g,M);if(!tg||tg==='skip')continue;for(const x of tg.split('||'))put(x,g,rest)}return t}
 function opsCounts(M){
