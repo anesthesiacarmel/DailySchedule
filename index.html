@@ -1018,7 +1018,8 @@ async function opsRead(f){
   const head=t.split(/\r?\n/).slice(0,6).join('\n'), d=[',',';','\t'].sort((a,b)=>head.split(b).length-head.split(a).length)[0]; rows=csvRows(t,d)}
  return opsParse(rows)}
 /* where a group of operations goes on the board */
-const isMain=g=>g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר';
+const CS_RE=/קיסרי/, isCs=g=>CS_RE.test([g.site,g.dep,g.room,g.fr].join(' '));
+const isMain=g=>g.site==='חדרי ניתוח כלליים'&&g.fr==='בוקר'&&!isCs(g);
 /* main theatres in the morning: the schedule's room numbers win; the file's room is found by its department.
    A manual choice for them holds for that day only, as room numbers change from day to day. */
 const mapKey=g=>g.site+'|'+g.dep+'|'+(isMain(g)?'#'+g.room+'|'+(model&&model.iso):g.fr==='קצ"ת'?'v2':'')+'|'+g.fr;
@@ -1036,6 +1037,7 @@ function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x
  for(const b in by)if(by[b].length>1)out.push({t:by[b].map(r=>tgtOf(k,r)).join('||'),l:t+' · '+by[b].map(r=>r.l).join(' + ')})}return out}
 function autoT(g,M){
  const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
+ if(isCs(g)) return find('services',CS_RE)||'services|קיסרי'; /* urgent caesareans: the קיסרי room in אתרי חוץ */
  if(isMain(g)) return mainRoom(g,M);
  if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
  if(/אשפוז יום/.test(g.site)&&g.fr==='קצ"ת'&&/עיני/.test(g.dep)) return 'skip'; /* eye lists in the afternoon run without an anesthesiologist */
@@ -1066,6 +1068,8 @@ const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.sp
 /* operation-level rules for קצ"ת: prostate biopsies are the Fusion session */
 const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i}];
 function opSplit(g,M){const out=[];let rest=g.o;
+ if(!isCs(g)){const r=M.S.services.find(r=>CS_RE.test(r.l)),re=/קיסרי\s*דחוף/;const hit=r?rest.filter(o=>re.test(o.x)):[];
+  if(hit.length){out.push({tg:tgtOf('services',r),o:hit});rest=rest.filter(o=>!re.test(o.x))}}
  if(g.fr==='קצ"ת') for(const R of OP_RULES){const r=M.S.sessions.find(r=>R.row.test(r.l));if(!r)continue;const hit=rest.filter(o=>R.re.test(o.x));
   if(hit.length){out.push({tg:tgtOf('sessions',r),o:hit});rest=rest.filter(o=>!R.re.test(o.x))}}
  return {out,rest}}
