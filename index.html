@@ -137,6 +137,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #dirset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 #dirset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#dirset .pr[hidden]{display:none}
 #dirset input[type=password],#dirset textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 200px}
+#dirset textarea.dirsm{min-height:90px}
 #dirset textarea{width:100%;min-height:160px;font-size:15px;direction:rtl;box-sizing:border-box}
 #dirset p{margin:6px 0;color:var(--mute);font-size:14px}
 .addp{border:1px dashed var(--line);background:none;color:var(--mute);border-radius:8px;min-height:36px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer}.addp:hover{color:var(--ink);border-color:var(--ink)}
@@ -311,9 +312,13 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  </details>
  <details class="ao" id="dirset" hidden><summary>ספר טלפונים – מחלקות אחרות (מוצפן באותו קוד)</summary>
   <p>שורה לכל מספר: מחלקה, שם, תפקיד, טלפון. אפשר להדביק ארבע עמודות מ-Excel. תפקיד לא חובה. מספר פנימי קצר (שלוחה) גם מתקבל.</p>
+  <p><b>הוספת מספרים חדשים</b> – הם מתווספים לספר, הקיימים נשארים. אותה מחלקה ואותו שם – המספר מתעדכן.</p>
+  <textarea id="diradd" class="dirsm" placeholder="ילדים, ד״ר לוי, , 050-1234567" autocomplete="off" spellcheck="false"></textarea>
+  <div class="pr"><button class="btn pri" id="diraddbtn" type="button">הוספה לספר הטלפונים</button></div>
+  <p><b>כל הרשימה</b> – לעריכה ולמחיקה. השמירה כאן מחליפה את כל הספר.</p>
   <textarea id="dirtxt" placeholder="כירורגיה, ד״ר כהן, כונן, 050-1234567&#10;אורתופדיה, מיון אורתופדי, , 04-8250000" autocomplete="off" spellcheck="false"></textarea>
   <div class="pr" id="dirlock" hidden><input type="password" id="dircode" placeholder="קוד המחלקה" autocomplete="current-password" aria-label="קוד המחלקה"><button class="btn" id="dirunlock" type="button">פתיחה</button></div>
-  <div class="pr"><button class="btn pri" id="dirsave" type="button">שמירת ספר הטלפונים</button></div>
+  <div class="pr"><button class="btn" id="dirsave" type="button">שמירת כל הרשימה</button></div>
   <p id="dirmsg" aria-live="polite"></p>
  </details>
  <details class="ao" id="phset" hidden><summary>טלפוני צוות (מוצפנים בקוד)</summary>
@@ -1326,11 +1331,11 @@ $('#dirset').addEventListener('toggle',async()=>{if(!$('#dirset').open)return;co
  if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה – ספר הטלפונים מוצפן באותו קוד.';$('#dirlock').hidden=true;return}
  $('#dirlock').hidden=!!phKey;
  if(!phKey){m.textContent='כדי לערוך, הזינו את קוד המחלקה.';return}
- if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirData.map(e=>[e.d,e.n,e.r,e.p].join(', ')).join('\n');
+ if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirText(dirData);
  m.textContent=dirData?'בספר הטלפונים '+dirData.length+' מספרים.':'ספר הטלפונים עדיין ריק.'});
 $('#dirunlock').addEventListener('click',async()=>{const m=$('#dirmsg');m.textContent='בודק…';const ok=await unlockPhones($('#dircode').value).catch(()=>false);
  if(!ok){m.textContent='הקוד שגוי';return} $('#dircode').value='';$('#dirlock').hidden=true;
- if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirData.map(e=>[e.d,e.n,e.r,e.p].join(', ')).join('\n');
+ if(dirData&&!$('#dirtxt').value.trim()) $('#dirtxt').value=dirText(dirData);
  m.textContent=dirData?'בספר הטלפונים '+dirData.length+' מספרים.':'ספר הטלפונים עדיין ריק.'});
 $('#dirsave').addEventListener('click',async()=>{const m=$('#dirmsg'),b=$('#dirsave');
  if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.';return}
@@ -1338,7 +1343,22 @@ $('#dirsave').addEventListener('click',async()=>{const m=$('#dirmsg'),b=$('#dirs
  const {out,bad}=dirParse($('#dirtxt').value);
  if(!out.length&&!confirm('ספר הטלפונים ריק. לשמור אותו ריק?'))return;
  b.disabled=true;m.textContent='מצפין ושומר…';
- try{await saveDir(out);m.textContent='נשמרו '+out.length+' מספרים.'+(bad.length?' שורות בלי מספר טלפון לא נשמרו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':''):'')}
+ try{await saveDir(out);$('#dirtxt').value=dirText(out);m.textContent='נשמרו '+out.length+' מספרים – הרשימה הוחלפה.'+(bad.length?' שורות בלי מספר טלפון לא נשמרו: '+bad.slice(0,5).join(' | ')+(bad.length>5?' …':''):'')}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}
+ b.disabled=false});
+const dirText=l=>l.map(e=>[e.d,e.n,e.r,e.p].join(', ')).join('\n');
+$('#diraddbtn').addEventListener('click',async()=>{const m=$('#dirmsg'),b=$('#diraddbtn');
+ if(!phDoc){m.textContent='קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.';return}
+ if(!phKey){$('#dirlock').hidden=false;m.textContent='כדי לשמור, הזינו קודם את קוד המחלקה.';return}
+ if(dirDoc===undefined) await loadDir();
+ if(dirDoc&&!dirData){m.textContent='לא הצלחתי לפתוח את ספר הטלפונים הקיים – לא נשמר כלום.';return}
+ const {out,bad}=dirParse($('#diradd').value);if(!out.length){m.textContent='לא נמצאו מספרים להוספה.'+(bad.length?' שורות בלי מספר: '+bad.slice(0,5).join(' | '):'');return}
+ const k=e=>(e.d+'|'+e.n).replace(/[\s"'״׳]/g,''),list=(dirData||[]).map(e=>({...e}));let add=0,upd=0,same=0;
+ for(const e of out){const o=list.find(x=>k(x)===k(e));if(!o){list.push(e);add++}else if(o.p!==e.p||(e.r&&o.r!==e.r)){o.p=e.p;if(e.r)o.r=e.r;upd++}else same++}
+ if(!add&&!upd){m.textContent='כל המספרים כבר נמצאים בספר.';return}
+ b.disabled=true;m.textContent='מצפין ושומר…';
+ try{await saveDir(list);$('#diradd').value='';$('#dirtxt').value=dirText(list);
+  m.textContent='נוספו '+add+(upd?', עודכנו '+upd:'')+(same?', כבר היו '+same:'')+'. בספר הטלפונים '+list.length+' מספרים.'+(bad.length?' שורות בלי מספר טלפון לא נשמרו: '+bad.slice(0,5).join(' | '):'')}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}
  b.disabled=false});
 function phParse(text){
