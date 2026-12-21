@@ -1274,13 +1274,17 @@ function dirParse(text){
  const out=[], bad=[];
  for(const line of String(text||'').split(/\r?\n/)){ if(!line.trim()) continue;
   const cells=line.split(/\t|;|,/).map(c=>c.replace(/^"|"$/g,'').trim());
-  const pi=cells.findIndex(c=>/^[\d\s+()\-.*#]+$/.test(c)&&(c.match(/\d/g)||[]).length>=3);
+  let pi=cells.findIndex(c=>/^[\d\s+()\-.*#]+$/.test(c)&&(c.match(/\d/g)||[]).length>=3);
+  if(pi<0&&cells.length===1){ /* only spaces between the parts: "ילדים באסל בדארנה ד"ר 052-5626393" – first word is the department */
+   const m=cells[0].match(/^(.*?)\s*(\+?\d[\d\s\-().]{1,}\d|\*\d+)\s*$/)||cells[0].match(/^\s*(\+?\d[\d\-().]{1,}\d|\*\d+)\s+(.*)$/);
+   if(m&&(m[0].match(/\d/g)||[]).length>=3){const ph=/^\s*[+\d*]/.test(cells[0])?m[1]:m[2],tx=(/^\s*[+\d*]/.test(cells[0])?m[2]:m[1]).trim(),w=tx.split(/\s+/);
+    cells.splice(0,1,w.length>1?w[0]:'',w.length>1?w.slice(1).join(' '):tx,'',ph.trim());pi=3;}}
   if(pi<0){bad.push(line.trim());continue}
   const rest=cells.filter((c,i)=>i!==pi);
   while(rest.length&&!rest[rest.length-1]) rest.pop();
   const [d,n,r]=rest.length>=2?rest:['כללי',rest[0]||''];
   if(!n&&!d){bad.push(line.trim());continue}
-  out.push({d:d||'כללי',n:n||d,r:r||'',p:cells[pi]});
+  const e={d:d||'כללי',n:n||d,r:r||'',p:cells[pi]};if(!out.some(x=>x.d===e.d&&x.n===e.n&&x.p===e.p))out.push(e);
  }
  return {out,bad};
 }
