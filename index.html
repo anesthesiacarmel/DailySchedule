@@ -1272,17 +1272,28 @@ async function saveDir(list){
 }
 function dirParse(text){
  const out=[], bad=[];
- for(const line of String(text||'').split(/\r?\n/)){ if(!line.trim()) continue;
-  const cells=line.split(/\t|;|,/).map(c=>c.replace(/^"|"$/g,'').trim());
+ /* Excel puts a cell with a line break in quotes: glue such lines back together */
+ const lines=[];let acc=null;
+ for(const l of String(text||'').split(/\r?\n/)){const t=acc===null?l:acc+' '+l,odd=(t.match(/"/g)||[]).length%2===1;
+  if(odd&&(acc!==null||/(^|\t)"/.test(t))){acc=t;continue}acc=null;lines.push(t)}
+ if(acc!==null)lines.push(acc);
+ for(const line of lines){ if(!line.trim()) continue;
+  /* text copied from Word/WhatsApp/Excel can carry invisible direction marks, odd dashes and spaces */
+  const cells=line.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u00a0\u2000-\u200a\u202f\u3000]/g,' ')
+   .split(/\t|;|,/).map(c=>c.replace(/^"|"$/g,'').replace(/""/g,'"').trim());
   let pi=cells.findIndex(c=>/^[\d\s+()\-.*#]+$/.test(c)&&(c.match(/\d/g)||[]).length>=3);
   if(pi<0&&cells.length>1){ /* the number shares a cell with text: "ילדים<Tab>לילך שמר מאירי<Tab>ד"ר 052-8689790" */
-   for(let i=cells.length-1;i>=0&&pi<0;i--){const m=cells[i].match(/^(.*?)\s+(\+?\d[\d\s\-().]{1,}\d|\*\d+)$/)||cells[i].match(/^(\+?\d[\d\-().]{1,}\d|\*\d+)\s+(.*)$/);
+   for(let i=cells.length-1;i>=0&&pi<0;i--){const m=cells[i].match(/^(.*?)\s*(\+?\d[\d\s\-().]{1,}\d|\*\d+)$/)||cells[i].match(/^(\+?\d[\d\-().]{1,}\d|\*\d+)\s+(.*)$/);
     if(m&&(m[0].match(/\d/g)||[]).length>=3){const lead=/^[+\d*]/.test(cells[i]),ph=(lead?m[1]:m[2]).trim(),tx=(lead?m[2]:m[1]).trim();cells.splice(i,1,tx,ph);pi=i+1}}
    if(pi>=0){const t=cells.filter((c,i)=>i!==pi&&c),ph=cells[pi];cells.length=0;cells.push(t[0]||'',t.slice(1,-1).join(' ')||t[1]||'',t.length>2?t[t.length-1]:'',ph);pi=3}}
   if(pi<0&&cells.length===1){ /* only spaces between the parts: "ילדים באסל בדארנה ד"ר 052-5626393" – first word is the department */
    const m=cells[0].match(/^(.*?)\s*(\+?\d[\d\s\-().]{1,}\d|\*\d+)\s*$/)||cells[0].match(/^\s*(\+?\d[\d\-().]{1,}\d|\*\d+)\s+(.*)$/);
    if(m&&(m[0].match(/\d/g)||[]).length>=3){const ph=/^\s*[+\d*]/.test(cells[0])?m[1]:m[2],tx=(/^\s*[+\d*]/.test(cells[0])?m[2]:m[1]).trim(),w=tx.split(/\s+/);
     cells.splice(0,1,w.length>1?w[0]:'',w.length>1?w.slice(1).join(' '):tx,'',ph.trim());pi=3;}}
+  if(pi<0){ /* last resort: any run of 7+ digits anywhere in the line is the number */
+   const j=cells.join('\t'),m=j.match(/\+?\(?\d[\d\-() ]{5,}\d/);
+   if(m&&(m[0].match(/\d/g)||[]).length>=7){const t=(j.slice(0,m.index)+'\t'+j.slice(m.index+m[0].length)).split('\t').map(c=>c.replace(/^"+|"+$/g,'').trim()).filter(c=>c&&/[^\W\d_]|[א-ת]/.test(c));
+    const w=t.length===1?t[0].split(/\s+/):t;cells.length=0;cells.push(w[0]||'',(t.length===1?w.slice(1).join(' '):t.length>2?t.slice(1,-1).join(' '):t[1])||'',t.length>2?t[t.length-1]:'',m[0].trim());pi=3}}
   if(pi<0){bad.push(line.trim());continue}
   const rest=cells.filter((c,i)=>i!==pi);
   while(rest.length&&!rest[rest.length-1]) rest.pop();
