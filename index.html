@@ -1049,6 +1049,7 @@ function opsTargets(M){const out=[];for(const k of OPS_SECS){const t=SECS.find(x
  for(const b in by)if(by[b].length>1)out.push({t:by[b].map(r=>tgtOf(k,r)).join('||'),l:t+' · '+by[b].map(r=>r.l).join(' + ')})}return out}
 function autoT(g,M){
  const find=(k,re)=>{const r=M.S[k].find(r=>re.test(r.l));return r?tgtOf(k,r):''};
+ if(/צנתור/.test(g.dep)) return 'skip'; /* catheterizations are done in the cath lab, not in an operating room */
  if(isCs(g)) return find('services',CS_RE)||'services|קיסרי'; /* urgent caesareans: the קיסרי room in אתרי חוץ */
  if(isMain(g)) return mainRoom(g,M);
  if(/אשפוז יום/.test(g.site)&&+g.room>=4) return 'skip';
@@ -1069,7 +1070,7 @@ function mainRoom(g,M){
  const left=cand.filter(r=>!same.some(x=>+x.room===r.r)), rest=same.filter(x=>!cand.some(r=>r.r===+x.room));
  if(cand.some(r=>r.r===+g.room)) return 'rooms|'+(+g.room);
  const i=rest.indexOf(g); return i>=0&&left[i]?'rooms|'+left[i].r:''}
-const targetFor=(g,M)=>(opsMap&&opsMap[mapKey(g)])||autoT(g,M);
+const targetFor=(g,M)=>/צנתור/.test(g.dep)?'skip':(opsMap&&opsMap[mapKey(g)])||autoT(g,M);
 /* department of a room in the file vs. on the board: both name the same thing in different words */
 const DEP_RE=[['כירא',/כירו?\S*\s*(כללית\s*)?א(?![א-ת])/],['כירב',/כירו?\S*\s*(כללית\s*)?ב(?![א-ת])/],['אורו',/אורולוג/],['אורת',/אורתופד/],['עיניים',/עיני/],['נשים',/נשים|גינקולוג/],
  ['אאג',/א\.?\s*א\.?\s*ג|אף\s*אוזן/],['כלי דם',/כלי\s*דם/],['לב',/לב|חזה/],['פה',/פה\s*ו?לסת/],['פלסט',/פלסט/],['נוירו',/נוירו|מוח/],['ילדים',/ילדים/]];
@@ -1078,7 +1079,7 @@ function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.
  const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
 const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.split('|')[1]:g.room)+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
 /* operation-level rules for קצ"ת: prostate biopsies are the Fusion session */
-const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i},{re:/SEGMENTAL RESECTION OF LUNG/i,row:/^ריאות/}];
+const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i},{re:/SEGMENTAL RESECTION OF LUNG/i,row:/^ריאות/},{re:/BIOPSY OF MEDIASTINUM/i,row:/^ריאות/}];
 function opSplit(g,M){const out=[];let rest=g.o;
  if(!isCs(g)){const r=M.S.services.find(r=>CS_RE.test(r.l)),re=/קיסרי\s*דחוף/;const hit=r?rest.filter(o=>re.test(o.x)):[];
   if(hit.length){out.push({tg:tgtOf('services',r),o:hit});rest=rest.filter(o=>!re.test(o.x))}}
