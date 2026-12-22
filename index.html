@@ -746,7 +746,9 @@ async function publish(){
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
   if(fields.ops){opsEnc[iso]=fields.ops.stringValue; if(opsPend[iso]){opsPlain[iso]=opsBuild(opsPend[iso],model);delete opsPend[iso]} opsReview()}
   cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
-  if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה') }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.') } }
+  if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה'+opsNote) }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.'+opsNote) } }
+  if(opsPend[iso]){ /* the operations were not saved with the schedule: keep the warning next to the save button */
+   opsReview();const om=$('#opsmsg');if(om){om.textContent='⚠ הסידור פורסם, אבל תוכנית הניתוחים עדיין לא נשמרה. הזינו את קוד המחלקה ולחצו ״שמירת הניתוחים לצוות״.';$('#opsrev').scrollIntoView({block:'center'});const c=$('#opscode');if(c)c.focus()}}
  }catch(e){ say('הפרסום נכשל: '+(e.message||e),1) }
  b.disabled=false;
 }
