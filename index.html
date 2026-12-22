@@ -432,11 +432,15 @@ function parse(text,fname){
 }
 
 /* ---------- turn rows into dashboard sections ---------- */
+/* the rostering program adds "X הוחלף ב: Y בתאריך: … על ידי: …" to a cell when someone is swapped – not for the board */
+const SWAP_RE=/(^|\s)(\d+\s+)?[^\d\s][^]*?הוחלף ב:[^]*?(על ידי:\s*[^\s.]+\.?|$)\s*/;
+function noSwap(p){if(!p.c||!/הוחלף ב:/.test(p.c))return p;const m=p.c.match(/^\s*(\d+)(?=\s)/),rest=p.c.replace(SWAP_RE,' ').trim();
+ const c=[m?m[1]:'',rest].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' ').trim();const q={...p};if(c)q.c=c;else delete q.c;return q}
 function build(r,d){
  const S=Object.fromEntries(SECS.map(s=>[s.k,[]])); const st=new Map(); let resp=[]; const extra=[];
  const addSt=(lab,ps)=>{const k=STATUS[lab];if(!st.has(k))st.set(k,[]);const a=st.get(k);for(const p of ps)if(!a.some(x=>x.n===p.n))a.push(p)};
  for(let ri=0;ri<r.rows.length;ri++){const row=r.rows[ri];
-  const ps=(row.p[d]||[]); const L=row.l;
+  const ps=(row.p[d]||[]).map(noSwap); const L=row.l;
   if(!row.s&&L==='אחראי'){resp=ps.map(p=>p.n);continue}
   if(!ps.length) continue;
   if(STATUS[L]){addSt(L,ps);continue}
