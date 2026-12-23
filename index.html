@@ -140,7 +140,9 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #vacsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}#vacset p{margin:6px 0;font-size:14px}
 .vn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri,#0f6b62);color:#fff;font-size:13px;margin-inline:8px}
 .rp{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);margin-inline:4px}.rp.m{background:#e3eefc;color:#1d4f91}.rp.t{background:#f1e6fb;color:#6a2c91}
-.vov{font-size:13px;color:var(--mute)}.vov.x{color:var(--red);font-weight:700}
+.vov{font-size:13px;color:var(--mute)}.vbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:2px 0}.vbal small{color:var(--mute)}
+.vpart{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px;padding:8px;border-radius:8px;background:var(--chip)}.vpart[hidden]{display:none}.vpart label{display:flex;flex-direction:column;font-size:13px}.vpart input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.fba{display:flex;gap:6px;flex-wrap:wrap}.vnews{max-width:560px;margin:8px auto 0;background:#eef7f5;border:1px solid #9fd0c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.vnews[hidden]{display:none}.vov.x{color:var(--red);font-weight:700}
 .vsum{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:15px}.vsum b{font-size:18px}
 #rolelist .rr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 #rolelist .rr span{display:flex;gap:2px}#rolelist label{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px}
@@ -304,6 +306,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
+ <div id="vacnews" class="vnews" hidden aria-live="polite"></div>
  <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="vacbtn" type="button">🏖️ בקשת חופשה</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
@@ -493,11 +496,15 @@ function parse(text,fname){
 const SWAP_RE=/(^|\s)(\d+\s+)?[^\d\s][^]*?הוחלף ב:[^]*?(על ידי:\s*[^\s.]+\.?|$)\s*/;
 function noSwap(p){if(!p.c||!/הוחלף ב:/.test(p.c))return p;const m=p.c.match(/^\s*(\d+)(?=\s)/),rest=p.c.replace(SWAP_RE,' ').trim();
  const c=[m?m[1]:'',rest].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' ').trim();const q={...p};if(c)q.c=c;else delete q.c;return q}
+/* two names in one place of work: the specialist (מומחה) goes first */
+function mFirst(ps){const ix=ps.map((p,i)=>p.n?i:-1).filter(i=>i>=0);if(ix.length!==2||!roles)return ps;const [i,j]=ix;
+ if(roleOf(ps[j].n)!=='m'||roleOf(ps[i].n)==='m')return ps;const o=ps.slice();[o[i],o[j]]=[o[j],o[i]];return o}
+function rawFirst(r){if(!r||!r.rows||!Object.keys(roles||{}).length)return r;return {...r,rows:r.rows.map(row=>row.p?{...row,p:row.p.map(a=>Array.isArray(a)?mFirst(a):a)}:row)}}
 function build(r,d){
  const S=Object.fromEntries(SECS.map(s=>[s.k,[]])); const st=new Map(); let resp=[]; const extra=[];
  const addSt=(lab,ps)=>{const k=STATUS[lab];if(!st.has(k))st.set(k,[]);const a=st.get(k);for(const p of ps)if(!a.some(x=>x.n===p.n))a.push(p)};
  for(let ri=0;ri<r.rows.length;ri++){const row=r.rows[ri];
-  const ps=(row.p[d]||[]).map(noSwap); const L=row.l;
+  const ps=mFirst((row.p[d]||[]).map(noSwap)); const L=row.l;
   if(!row.s&&L==='אחראי'){resp=ps.map(p=>p.n);continue}
   if(!ps.length) continue;
   if(STATUS[L]){addSt(L,ps);continue}
@@ -798,7 +805,7 @@ async function publish(){
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
-  const p={raw,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const p={raw:rawFirst(raw),note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
   let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
@@ -1269,13 +1276,14 @@ $('#fb').addEventListener('submit',async e=>{e.preventDefault();
  const c=e.target.closest('#fbcode');
  if(c){const i=c.querySelector('input'),er=c.parentNode.querySelector('.phe');er.textContent='בודק…';const ok=await unlockPhones(i.value).catch(()=>false);if(!ok){er.textContent='הקוד שגוי';i.select();return}fbDraw();return}
  const f=e.target.closest('#fbf')||e.target.closest('#vacf');if(!f)return;const er=$('#fberr'),b=f.querySelector('button[type=submit]'),vac=f.id==='vacf';
- const m=vac?{k:'vac',n:clean($('#fbn').value),d1:$('#vd1').value,d2:$('#vd2').value||$('#vd1').value,c:clean($('#fbc').value).slice(0,400),at:Date.now()}:{n:clean($('#fbn').value),d1:$('#fbd1').value,d2:$('#fbd2').value||'',r:(f.querySelector('input[name=fbr]:checked')||{}).value||'אחר',c:clean($('#fbc').value).slice(0,400),at:Date.now()};
+ const m=vac?{k:'vac',dev:await myDev(),n:clean($('#fbn').value),d1:$('#vd1').value,d2:$('#vd2').value||$('#vd1').value,c:clean($('#fbc').value).slice(0,400),at:Date.now()}:{n:clean($('#fbn').value),d1:$('#fbd1').value,d2:$('#fbd2').value||'',r:(f.querySelector('input[name=fbr]:checked')||{}).value||'אחר',c:clean($('#fbc').value).slice(0,400),at:Date.now()};
  if(vac){m.r='חופשה';m.days=vacCount(m.d1,m.d2).n;if(m.d1&&!m.days){er.textContent='בתאריכים האלה אין ימי עבודה';return}}
  if(!m.n){er.textContent='חסר שם';return} if(!m.d1){er.textContent='חסר תאריך';return} if(m.d2&&m.d2<m.d1){er.textContent='תאריך הסיום לפני תאריך ההתחלה';return}
  b.disabled=true;er.textContent='שולח…';
  try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(m)));
   const r=await fetch(REPORTS_URL+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{v:{integerValue:vac?'2':'1'},salt:str(phDoc.salt),iv:str(b64u(iv)),ct:str(b64u(ct)),at:{integerValue:String(m.at)}}})});
   if(!r.ok)throw new Error(r.status===403?'השליחה עדיין לא הופעלה במערכת. פנו למנהל/ת.':'HTTP '+r.status);
+  if(vac){try{const j=await r.json();const L=myVacs();L.push({id:j.name.split('/').pop(),n:m.n,d1:m.d1,d2:m.d2,days:m.days,at:m.at});localStorage.setItem(LSV,JSON.stringify(L.slice(-30)))}catch(_){}}
   try{localStorage.setItem(LSF,m.n)}catch(_){} fbDraw(m)}
  catch(err){er.textContent='השליחה נכשלה: '+(err.message||err)+'. אפשר להתקשר למנהל/ת.';b.disabled=false}});
 
@@ -1292,24 +1300,40 @@ async function encGet(doc){const f=await fsGet(PUBLIC_URL+'/'+doc);const s=f&&f.
  if(!phKey||!phDoc||d.salt!==phDoc.salt)return undefined;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},phKey,unb64u(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
 async function encPut(doc,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(obj)));
  await fsPut(PUBLIC_URL+'/'+doc,{data:{stringValue:JSON.stringify({v:1,salt:phDoc.salt,iv:b64u(iv),ct:b64u(ct)})},at:{integerValue:String(Date.now())}},true)}
-let roles={}, vacs=[];
+var roles={}, vacs=[];
 async function loadVac(){if(phDoc===undefined)await loadPhones();if(!phKey)return false;
  try{roles=fixKeys(await encGet('roles')||{})}catch(_){roles={}} try{vacs=await encGet('vac')||[]}catch(_){vacs=[]} return true}
 const roleOf=n=>roles[phNorm(n)]||'';
 const rolePill=n=>{const r=roleOf(n);return r?`<span class="rp ${r}">${ROLE[r]}</span>`:''};
-function vacWho(d1,d2,not){const g={m:[],t:[],'':[]};for(const v of vacs)if(v.d1<=(d2||d1)&&d1<=(v.d2||v.d1)&&phNorm(v.n)!==phNorm(not||''))g[roleOf(v.n)].push(v.n);return g}
+const LSV='sidur.myvac.v1';
+const myVacs=()=>{try{return JSON.parse(localStorage.getItem(LSV)||'[]')}catch(_){return []}};
+async function myDev(){try{const sub=await devSub();return sub?await subId(sub.endpoint):''}catch(_){return ''}}
+const vOn=v=>v.st!=='x';
+const ST={a:'אושרה',p:'אושרה חלקית',x:'לא אושרה'};
+function vacWho(d1,d2,not){const g={m:[],t:[],'':[]};for(const v of vacs)if(vOn(v)&&v.d1<=(d2||d1)&&d1<=(v.d2||v.d1)&&phNorm(v.n)!==phNorm(not||''))g[roleOf(v.n)].push(v.n);return g}
+/* days already approved this year for one person */
+const vacTaken=(n,y,not)=>vacs.filter(v=>vOn(v)&&v.id!==not&&phNorm(v.n)===phNorm(n)&&v.d1.slice(0,4)===String(y)).reduce((a,v)=>a+(v.d1.slice(0,4)===v.d2.slice(0,4)?v.days:vacCount(v.d1,y+'-12-31').n),0);
+/* the employee's own requests and what was decided */
+function myVacHtml(n){const L=myVacs().filter(x=>!n||phNorm(x.n)===phNorm(n)).slice(-8).reverse();if(!L.length)return '';
+ return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+fbDates(v)+' ('+vacN(v.days)+')':ST[v.st||'a'];return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
+/* when the app opens: show the answer to the employee's own requests once */
+async function vacNews(){const L=myVacs();if(!L.length||!phKey)return;await loadVac();let seen={};try{seen=JSON.parse(localStorage.getItem(LSV+'.seen')||'{}')}catch(_){}
+ const news=L.map(x=>[x,vacs.find(v=>v.id===x.id)]).filter(([x,v])=>v&&seen[x.id]!==(v.st||'a')+v.d1+v.d2);if(!news.length)return;
+ const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(fbDates(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
+ $('#vacnewsok').onclick=()=>{for(const [x,v] of news)seen[x.id]=(v.st||'a')+v.d1+v.d2;try{localStorage.setItem(LSV+'.seen',JSON.stringify(seen))}catch(_){}box.hidden=true}}
+
 const vacWhoTxt=g=>[['m','מומחים'],['t','מתמחים'],['','ללא שיוך']].filter(([k])=>g[k].length).map(([k,l])=>l+' '+g[k].length+': '+[...new Set(g[k])].join(', ')).join(' · ');
 const vacText=m=>'בקשת חופשה · '+m.n+': '+(m.d2&&m.d2!==m.d1?'מ-'+fmtD(m.d1)+' עד '+fmtD(m.d2):'ב-'+fmtD(m.d1))+' ('+vacN(m.days)+' ימים)'+(m.c?'. '+m.c:'');
 let fbMode='msg';
 function vacSum(){const d1=$('#vd1').value,d2=$('#vd2').value,{n,hs}=vacCount(d1,d2),g=vacWho(d1,d2,$('#fbn').value);
- const mine=vacs.filter(v=>phNorm(v.n)===phNorm($('#fbn').value)&&v.d2>=d1.slice(0,4)+'-01-01');
+ const mine=vacs.filter(v=>vOn(v)&&phNorm(v.n)===phNorm($('#fbn').value)&&v.d2>=d1.slice(0,4)+'-01-01');
  $('#vsum').innerHTML=`<b>${vacN(n)}</b> ימי חופשה`+(hs.length?`<div class="vov">${esc(hs.join(' · '))}</div>`:'')+
   `<div class="vov">${vacWhoTxt(g)?'באותם ימים כבר בחופשה מאושרת: '+esc(vacWhoTxt(g)):'אין עוד חופשות מאושרות באותם ימים.'}</div>`+
-  (mine.length?`<div class="vov">החופשות המאושרות שלך: ${mine.map(v=>esc(fbDates(v))+' ('+vacN(v.days)+')').join(', ')}</div>`:'')}
+  (mine.length?`<div class="vov">החופשות המאושרות שלך: ${mine.map(v=>esc(fbDates(v))+' ('+vacN(v.days)+')').join(', ')}</div>`:'')+myVacHtml($('#fbn').value)}
 async function vacForm(sent){const L=$('#fbbody'), today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  await loadVac();
  if(sent){await loadFbCfg();const tx=encodeURIComponent(vacText(sent));const to=fbCfg.wa.map(n=>({n,i:phones&&phIntl(phones[phNorm(n)]||'')})).filter(x=>x.i);
-  L.innerHTML=`<div class="fbok">✓ בקשת החופשה נשלחה למנהלים.</div><p>כשהבקשה תאושר היא תופיע כאן ברשימת ״החופשות המאושרות שלך״.</p>`+(to.length?`<p>אפשר לשלוח אותה גם ב-WhatsApp – לחצו על כל שם:</p><div class="fbwa">${to.map(x=>`<a class="btn wa" href="https://wa.me/${x.i}?text=${tx}" target="_blank" rel="noopener">📲 ${esc(x.n)}</a>`).join('')}</div>`:'')+`<p><button class="btn" type="button" id="fbnew">בקשה נוספת</button></p>`;return}
+  L.innerHTML=`<div class="fbok">✓ בקשת החופשה נשלחה למנהלים.</div><p>כשתתקבל תשובה – תופיע הודעה באפליקציה (ואם ההתראות 🔔 פעילות בטלפון הזה – גם התראה).</p>`+(to.length?`<p>אפשר לשלוח אותה גם ב-WhatsApp – לחצו על כל שם:</p><div class="fbwa">${to.map(x=>`<a class="btn wa" href="https://wa.me/${x.i}?text=${tx}" target="_blank" rel="noopener">📲 ${esc(x.n)}</a>`).join('')}</div>`:'')+`<p><button class="btn" type="button" id="fbnew">בקשה נוספת</button></p>`;return}
  const nm=localStorage.getItem(LSF)||'';
  L.innerHTML=`<form id="vacf" class="fbf">
  <label>שם<input id="fbn" list="fbnames" value="${esc(nm)}" required autocomplete="off"></label><datalist id="fbnames">${fbNamesList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
@@ -1319,29 +1343,45 @@ async function vacForm(sent){const L=$('#fbbody'), today=new Date(Date.now()-new
  <button class="btn pri" type="submit">שליחת בקשת חופשה</button><p class="phe" id="fberr" aria-live="polite"></p></form>`;vacSum()}
 $('#fbbody').addEventListener('input',e=>{if(!$('#vacf'))return;if(e.target.id==='vd1'){const d2=$('#vd2');d2.min=e.target.value;if(!d2.value||d2.value<e.target.value)d2.value=e.target.value}if(/^(vd1|vd2|fbn)$/.test(e.target.id))vacSum()});
 function fbHead(){const v=fbMode==='vac';$('#fbh2').textContent=v?'🏖️ בקשת חופשה':'✉️ הודעה למנהל';$('#fbhp').textContent=v?'הבקשה מגיעה למנהלי הסידור לאישור.':'לא תוכלו להגיע לעבודה? כתבו כאן – ההודעה מגיעה למנהלי הסידור בכל שעה.'}
+setTimeout(()=>{if(phDoc===undefined)loadPhones().then(vacNews);else vacNews()},1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)vacNews()});
 $('#vacbtn').addEventListener('click',()=>{fbMode='vac';fbHead();$('#fb').hidden=false;fbDraw()});
 /* admin: requests waiting for approval */
 const isVac=x=>x.m&&x.m.k==='vac';
 function vacRender(){const L=$('#vaclist');if(staff||!fbList)return;const pend=fbList.filter(x=>isVac(x)&&!x.done);
  $('#vacsum').innerHTML='🏖️ בקשות חופשה'+(pend.length?`<span class="vn">${pend.length}</span><small>${esc(pend.slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)).join('  |  '))}</small>`:'');
  $('#vacset').classList.toggle('hot',pend.length>0);$('#vacset').hidden=!pend.length&&!vacShow;
- L.innerHTML=pend.length?pend.map(x=>{const m=x.m,g=vacWho(m.d1,m.d2,m.n),o=fbList.filter(y=>y!==x&&isVac(y)&&!y.done&&y.m.d1<=m.d2&&m.d1<=y.m.d2).map(y=>y.m.n);
-  return `<div class="fbi"><div><b>${esc(m.n)}</b>${rolePill(m.n)} · ${esc(fbDates(m))} · <b>${vacN(m.days)}</b> ימים${m.c?`<div>${esc(m.c)}</div>`:''}
-  <div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}${o.length?' · ממתינים גם: '+esc(o.join(', ')):''}</div><small>נשלחה ${esc(fmtT(x.at))}</small></div>
-  <div class="fba"><button class="btn pri" type="button" data-vok="${x.id}">אישור</button><button class="btn" type="button" data-vno="${x.id}">דחייה</button></div></div>`}).join(''):'<p>אין בקשות ממתינות.</p>'}
+ L.innerHTML=pend.length?pend.map(x=>{const m=x.m,g=vacWho(m.d1,m.d2,m.n),o=fbList.filter(y=>y!==x&&isVac(y)&&!y.done&&y.m.d1<=m.d2&&m.d1<=y.m.d2).map(y=>y.m.n),y=m.d1.slice(0,4),tk=vacTaken(m.n,y,x.id);
+  return `<div class="fbi vreq" data-id="${x.id}"><div><b>${esc(m.n)}</b>${rolePill(m.n)} · ${esc(fbDates(m))} · <b>${vacN(m.days)}</b> ימים${m.c?`<div>${esc(m.c)}</div>`:''}
+  <div class="vbal"><span>נוצלו ב-${y}: <b>${vacN(tk)}</b> ימים</span><span>יתרה שלא נוצלה: <b>—</b> <small>(תופיע אחרי טעינת נתוני משאבי אנוש)</small></span></div>
+  <div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}${o.length?' · ממתינים גם: '+esc(o.join(', ')):''}</div><small>נשלחה ${esc(fmtT(x.at))}</small>
+  <div class="vpart" hidden><label>מתאריך<input type="date" class="vp1" value="${m.d1}" min="${m.d1}" max="${m.d2}"></label><label>עד תאריך<input type="date" class="vp2" value="${m.d2}" min="${m.d1}" max="${m.d2}"></label><button class="btn pri" type="button" data-vpok="${x.id}">אישור ${vacN(m.days)} ימים</button></div></div>
+  <div class="fba"><button class="btn pri" type="button" data-vok="${x.id}">אישור</button><button class="btn" type="button" data-vpart="${x.id}">אישור חלקית</button><button class="btn" type="button" data-vno="${x.id}">דחייה</button></div></div>`}).join(''):'<p>אין בקשות ממתינות.</p>'}
 let vacShow=false;
-async function vacDecide(id,ok){const x=fbList.find(y=>y.id===id);if(!x)return;const m=$('#vacmsg');m.textContent='שומר…';
+async function vacDecide(id,ok,part){const x=fbList.find(y=>y.id===id);if(!x)return;const m=$('#vacmsg');m.textContent='שומר…';
+ const st=!ok?'x':part?'p':'a',d1=part?part[0]:x.m.d1,d2=part?part[1]:(x.m.d2||x.m.d1),days=part?vacCount(d1,d2).n:x.m.days;
  try{await loadVac();
-  if(ok){vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1:x.m.d1,d2:x.m.d2||x.m.d1,days:x.m.days,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs)}
-  await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=done&updateMask.fieldPaths=st',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{done:{integerValue:String(Date.now())},st:{stringValue:ok?'a':'x'}}})});
-  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+(x.m.d2&&x.m.d2!==x.m.d1?'מ-'+fmtD(x.m.d1)+' עד '+fmtD(x.m.d2):'ב-'+fmtD(x.m.d1))+(ok?' אושרה ✓':' לא אושרה'));
-  vacShow=true;await fbRefresh();m.innerHTML=(ok?'✓ אושרה: ':'נדחתה: ')+esc(x.m.n)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
+  vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1,d2,days:ok?days:0,st,rd1:x.m.d1,rd2:x.m.d2||x.m.d1,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
+  const dev=x.m.dev||'',F={done:{integerValue:String(Date.now())},st:{stringValue:st}};if(dev)F.dev={stringValue:dev};
+  await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=done&updateMask.fieldPaths=st'+(dev?'&updateMask.fieldPaths=dev':''),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:F})});
+  let pushed='';if(dev){try{await sendPush(VAC_ANS,SITE_URL,'vac-'+id,'d:'+id,dev);pushed=' · נשלחה התראה לטלפון של העובד/ת'}catch(_){pushed=' · ההתראה לעובד/ת תישלח אוטומטית תוך כשעה'}}else pushed=' · לעובד/ת אין התראות פעילות – התשובה תופיע כשיפתח/תפתח את האפליקציה';
+  const rng=(a,b)=>a!==b?'מ-'+fmtD(a)+' עד '+fmtD(b):'ב-'+fmtD(a);
+  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+rng(x.m.d1,x.m.d2||x.m.d1)+(st==='a'?' אושרה ✓':st==='p'?' אושרה חלקית: '+rng(d1,d2)+' ('+vacN(days)+' ימים)':' לא אושרה'));
+  vacShow=true;await fbRefresh();m.innerHTML=esc((st==='a'?'✓ אושרה: ':st==='p'?'✓ אושרה חלקית ('+fbDates({d1,d2})+'): ':'נדחתה: ')+x.m.n+pushed)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}}
-$('#vaclist').addEventListener('click',e=>{const a=e.target.closest('[data-vok]'),b=e.target.closest('[data-vno]');if(a)vacDecide(a.dataset.vok,true);else if(b&&confirm('לדחות את הבקשה?'))vacDecide(b.dataset.vno,false)});
+const VAC_ANS='🏖️ התקבלה תשובה לבקשת החופשה שלך';
+$('#vaclist').addEventListener('click',e=>{const a=e.target.closest('[data-vok]'),b=e.target.closest('[data-vno]'),c=e.target.closest('[data-vpart]'),d=e.target.closest('[data-vpok]');
+ if(a)vacDecide(a.dataset.vok,true);else if(b&&confirm('לדחות את הבקשה?'))vacDecide(b.dataset.vno,false);
+ else if(c){const p=c.closest('.vreq').querySelector('.vpart');p.hidden=!p.hidden}
+ else if(d){const r=d.closest('.vreq'),p1=r.querySelector('.vp1').value,p2=r.querySelector('.vp2').value,x=fbList.find(y=>y.id===d.dataset.vpok);
+  if(!p1||!p2||p2<p1||p1<x.m.d1||p2>(x.m.d2||x.m.d1)){alert('בחרו תאריכים בתוך הבקשה');return} if(!vacCount(p1,p2).n){alert('בתאריכים האלה אין ימי עבודה');return}
+  vacDecide(d.dataset.vpok,true,[p1,p2])}});
+$('#vaclist').addEventListener('input',e=>{const r=e.target.closest('.vreq');if(!r||!e.target.matches('.vp1,.vp2'))return;const p1=r.querySelector('.vp1'),p2=r.querySelector('.vp2');if(e.target===p1&&p2.value<p1.value)p2.value=p1.value;
+ r.querySelector('[data-vpok]').textContent='אישור '+vacN(vacCount(p1.value,p2.value).n)+' ימים'});
 /* settings: approved list and holidays */
 function vacTab(){const y=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
- const up=vacs.filter(v=>(v.d2||v.d1)>=today);
- $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(fbDates(v))} · ${vacN(v.days)} ימים</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
+ const up=vacs.filter(v=>vOn(v)&&(v.d2||v.d1)>=today);
+ $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(fbDates(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
  const all=Object.entries(HOL.h).map(([d,n])=>[d,n,'']).concat(Object.entries(HOL.e).map(([d,n])=>[d,n,'e'])).filter(([d])=>d>=y+'-01-01'&&d<=(y+1)+'-12-31').sort();
  $('#vachol').innerHTML=all.map(([d,n,e])=>`<div class="${e}">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(d+'T00:00Z').getUTCDay()]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} · ${esc(n)}${e?' (½)':''}</div>`).join('')}
 $('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab()});
@@ -1355,7 +1395,7 @@ async function roleTab(){const L=$('#rolelist'),m=$('#rolemsg');if(!(await loadV
 $('#roleset').addEventListener('toggle',()=>{if($('#roleset').open)roleTab()});
 $('#rolesave').addEventListener('click',async()=>{const m=$('#rolemsg');if(!phKey){m.textContent='חסר קוד המחלקה';return}
  const r={};for(const row of document.querySelectorAll('#rolelist .rr')){const v=(row.querySelector('input:checked')||{}).value;if(v)r[row.dataset.n]=v}
- try{m.textContent='שומר…';await encPut('roles',r);roles=r;const c=Object.values(r);m.textContent='✓ נשמר · מומחים '+c.filter(x=>x==='m').length+' · מתמחים '+c.filter(x=>x==='t').length}catch(e){m.textContent='שגיאה: '+(e.message||e)}});
+ try{m.textContent='שומר…';await encPut('roles',r);roles=r;if(model)render();const c=Object.values(r);m.textContent='✓ נשמר · מומחים '+c.filter(x=>x==='m').length+' · מתמחים '+c.filter(x=>x==='t').length}catch(e){m.textContent='שגיאה: '+(e.message||e)}});
 /* admin: the log */
 async function fbLoad(){
  const out=[];let tok='';

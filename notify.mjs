@@ -55,9 +55,12 @@ if(!BODY){
     const a=await (await fetch(`${FS}/config/adminsubs?key=${KEY}`,{headers:H})).json();
     const to=a.fields&&a.fields.ids&&a.fields.ids.stringValue?JSON.parse(a.fields.ids.stringValue):[];
     let tok='';
-    do{ const r=await (await fetch(`${FS}/reports?pageSize=300&mask.fieldPaths=at&mask.fieldPaths=v&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
+    do{ const r=await (await fetch(`${FS}/reports?pageSize=300&mask.fieldPaths=at&mask.fieldPaths=v&mask.fieldPaths=done&mask.fieldPaths=st&mask.fieldPaths=dev&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
       if(r.error) throw new Error(r.error.status);
       for(const d of r.documents||[]){ const at=+(d.fields&&d.fields.at&&d.fields.at.integerValue||0), id=d.name.split('/').pop(); const vac=d.fields&&d.fields.v&&d.fields.v.integerValue==='2';
+        const done=+(d.fields&&d.fields.done&&d.fields.done.integerValue||0), dev=d.fields&&d.fields.dev&&d.fields.dev.stringValue;
+        // the answer to a vacation request goes to the employee's own phone (the request carried its device code)
+        if(vac&&dev&&done&&Date.now()-done<STALE) jobs.push({id:'d:'+id,title:NAME,body:'🏖️ התקבלה תשובה לבקשת החופשה שלך',url:SITE,tag:'vac-'+id,to:[dev]});
         if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:vac?'🏖️ התקבלה בקשת חופשה חדשה':'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
       tok=r.nextPageToken||'' }while(tok);
   }catch(e){ console.log('staff messages not checked:',e.message) }
