@@ -120,6 +120,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #person .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 150px;min-width:0}
 #person .phe{color:var(--red);font-size:14px;margin-top:4px}
 #dirbox{margin-top:10px;display:flex;justify-content:center}#dirbox[hidden]{display:none}
+#vacbtn:disabled{opacity:.45;cursor:not-allowed}
 #fbbox{margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .ovl{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));gap:10px;overflow:auto}
 .ovl[hidden]{display:none}.ovl .dhd{display:flex;align-items:center;justify-content:space-between}.ovl h2{margin:0;font-size:22px}
@@ -312,7 +313,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
  <div id="vacnews" class="vnews" hidden aria-live="polite"></div>
- <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="vacbtn" type="button">🏖️ בקשת חופשה</button></div>
+ <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="vacbtn" type="button" disabled title="יופעל בקרוב">🏖️ בקשת חופשה · בקרוב</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao" id="abar">
@@ -1367,7 +1368,9 @@ $('#fbbody').addEventListener('input',e=>{if(!$('#vacf'))return;if(e.target.id==
 function fbHead(){const v=fbMode==='vac';$('#fbh2').textContent=v?'🏖️ בקשת חופשה':'✉️ הודעה למנהל';$('#fbhp').textContent=v?'הבקשה מגיעה למנהלי הסידור לאישור.':'לא תוכלו להגיע לעבודה? כתבו כאן – ההודעה מגיעה למנהלי הסידור בכל שעה.'}
 setTimeout(()=>{if(phDoc===undefined)loadPhones().then(vacNews);else vacNews()},1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)vacNews()});
-$('#vacbtn').addEventListener('click',()=>{fbMode='vac';fbHead();$('#fb').hidden=false;fbDraw()});
+/* staff vacation requests are switched off until the HR data is in (stage 2): set to true to turn them back on */
+const VAC_REQ_ON=false;if(VAC_REQ_ON){$('#vacbtn').disabled=false;$('#vacbtn').removeAttribute('title');$('#vacbtn').textContent='🏖️ בקשת חופשה'}
+$('#vacbtn').addEventListener('click',()=>{if(!VAC_REQ_ON)return;fbMode='vac';fbHead();$('#fb').hidden=false;fbDraw()});
 /* admin: requests waiting for approval */
 const isVac=x=>x.m&&x.m.k==='vac';
 function vacRender(){const L=$('#vaclist');if(staff||!fbList)return;const pend=fbList.filter(x=>isVac(x)&&!x.done);
