@@ -6,7 +6,7 @@ self.addEventListener('push',e=>{
   try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
   const url=new URL(d.url||'./',self.registration.scope).href;
   e.waitUntil(self.registration.showNotification(d.title||'סידור עבודה יומי',{
-    body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',lang:'he',dir:'rtl',tag:'sidur-'+(d.tag||'day'),renotify:true,data:{url}
+    body:d.body||'',icon:'icon-192.png',badge:'badge-96.png',lang:'he',dir:'rtl',tag:'sidur-'+(d.tag||'day'),renotify:true,data:{url}
   }));
 });
 self.addEventListener('notificationclick',e=>{

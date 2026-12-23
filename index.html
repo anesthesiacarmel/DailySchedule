@@ -783,7 +783,7 @@ async function pushState(){
  if(iosNotInstalled()){box.hidden=false;b.className='btn';b.textContent='🔔 קבלת התראה על סידור חדש';b.dataset.s='ios';return}
  if(!pushOK()||!(await getVapid().catch(()=>''))){box.hidden=true;return}
  box.hidden=false;
- let on=false; try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();on=!!sub&&Notification.permission==='granted'}catch(_){}
+ let on=false; try{const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{}); /* pick up a new sw.js (e.g. the notification badge) */const sub=reg&&await reg.pushManager.getSubscription();on=!!sub&&Notification.permission==='granted'}catch(_){}
  b.dataset.s=on?'on':'off'; b.className='btn'+(on?' on':''); b.textContent=on?'🔔 ההתראות פעילות · ביטול':'🔔 קבלת התראה על סידור חדש';
  try{const reg=await navigator.serviceWorker.getRegistration(),sub=on&&reg&&await reg.pushManager.getSubscription();$('#devcode').hidden=!sub;if(sub)$('#devcode').textContent='קוד מכשיר: '+(await subId(sub.endpoint)).slice(0,6)}catch(_){}
 }
@@ -839,7 +839,7 @@ $('#pset').addEventListener('toggle',async()=>{if(!$('#pset').open)return;const 
 $('#ptestme').addEventListener('click',async()=>{const b=$('#ptestme'),m=$('#pmsg2');const sub=await devSub();
  if(!sub){m.textContent='בטלפון הזה ההתראות לא פעילות. עברו ל״צפייה כעובד״ ולחצו על 🔔.';return}
  b.disabled=true;m.textContent='שולח…';
- try{const reg=await navigator.serviceWorker.getRegistration();await reg.showNotification('סידור עבודה יומי',{body:'בדיקה מקומית: הטלפון מציג התראות של הסידור',icon:'icon-192.png',tag:'sidur-local',lang:'he',dir:'rtl'});
+ try{const reg=await navigator.serviceWorker.getRegistration();await reg.showNotification('סידור עבודה יומי',{body:'בדיקה מקומית: הטלפון מציג התראות של הסידור',icon:'icon-192.png',badge:'badge-96.png',tag:'sidur-local',lang:'he',dir:'rtl'});
   await sendPush('התראת בדיקה לטלפון הזה בלבד',SITE_URL,'test','',await subId(sub.endpoint));
   m.textContent='הופיעה התראה מקומית. התראה שנייה מהשרת תגיע בעוד כדקה – אם היא לא מגיעה, כתבו לי.'}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}
