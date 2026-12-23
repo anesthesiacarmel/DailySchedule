@@ -140,7 +140,9 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #vacsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}#vacset p{margin:6px 0;font-size:14px}
 .vn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri,#0f6b62);color:#fff;font-size:13px;margin-inline:8px}
 .rp{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);margin-inline:4px}.rp.m{background:color-mix(in srgb,#3b7dd8 22%,var(--bg));color:var(--ink)}.rp.t{background:color-mix(in srgb,#9b4fd0 22%,var(--bg));color:var(--ink)}
-.vov{font-size:13px;color:var(--mute)}.vbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:2px 0}.vbal small{color:var(--mute)}
+.vov{font-size:13px;color:var(--mute)}.vnote{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute);margin-top:6px}.vnote textarea{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--chip);color:var(--ink);width:100%;box-sizing:border-box}
+.vnt{margin:2px 0 0;padding-inline-start:22px;color:var(--ink);opacity:.85}
+.vbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:2px 0}.vbal small{color:var(--mute)}
 .vph{flex-basis:100%;font-size:13px;color:var(--mute)}.vdays{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%}.vd{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer}.vd:has(input:checked){border-color:#2a8a7c;background:color-mix(in srgb,#2a8a7c 20%,var(--bg))}.vd.off{color:var(--mute);border-style:dashed}.vd small{font-size:11px;color:var(--mute)}.vpart label.vd{flex-direction:row;font-size:14px}
 .vpart{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px;padding:8px;border-radius:8px;background:var(--chip)}.vpart[hidden]{display:none}.vpart label{display:flex;flex-direction:column;font-size:13px}.vpart input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
 .fba{display:flex;gap:6px;flex-wrap:wrap}.vnews{max-width:560px;margin:8px auto 0;background:color-mix(in srgb,#2a8a7c 16%,var(--bg));color:var(--ink);border:1px solid color-mix(in srgb,#2a8a7c 55%,var(--bg));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.vnews[hidden]{display:none}.vov.x{color:var(--red);font-weight:700}
@@ -1327,12 +1329,12 @@ function vacWho(d1,d2,not,days){const want=new Set(days||dRange(d1,d2||d1)),g={m
 const vacTaken=(n,y,not)=>vacs.filter(v=>vOn(v)&&v.id!==not&&phNorm(v.n)===phNorm(n)).reduce((a,v)=>a+dsCount(vDays(v).filter(d=>d.slice(0,4)===String(y))),0);
 /* the employee's own requests and what was decided */
 function myVacHtml(n){const L=myVacs().filter(x=>!n||phNorm(x.n)===phNorm(n)).slice(-8).reverse();if(!L.length)return '';
- return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+vTxt(v)+' ('+vacN(v.days)+')':ST[v.st||'a'];return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
+ return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=(!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+vTxt(v)+' ('+vacN(v.days)+')':ST[v.st||'a'])+(v&&v.note?' – 💬 '+v.note:'');return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
 /* when the app opens: show the answer to the employee's own requests once */
 async function vacNews(){const L=myVacs();if(!L.length||!phKey)return;await loadVac();let seen={};try{seen=JSON.parse(localStorage.getItem(LSV+'.seen')||'{}')}catch(_){}
- const news=L.map(x=>[x,vacs.find(v=>v.id===x.id)]).filter(([x,v])=>v&&seen[x.id]!==(v.st||'a')+v.d1+v.d2);if(!news.length)return;
- const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(vTxt(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
- $('#vacnewsok').onclick=()=>{for(const [x,v] of news)seen[x.id]=(v.st||'a')+v.d1+v.d2;try{localStorage.setItem(LSV+'.seen',JSON.stringify(seen))}catch(_){}box.hidden=true}}
+ const news=L.map(x=>[x,vacs.find(v=>v.id===x.id)]).filter(([x,v])=>v&&seen[x.id]!==(v.st||'a')+v.d1+v.d2+(v.note||''));if(!news.length)return;
+ const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(vTxt(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}${v.note?`<div class="vnt">💬 ${esc(v.note)}</div>`:''}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
+ $('#vacnewsok').onclick=()=>{for(const [x,v] of news)seen[x.id]=(v.st||'a')+v.d1+v.d2+(v.note||'');try{localStorage.setItem(LSV+'.seen',JSON.stringify(seen))}catch(_){}box.hidden=true}}
 
 const vacWhoTxt=g=>[['m','מומחים'],['t','מתמחים'],['','ללא שיוך']].filter(([k])=>g[k].length).map(([k,l])=>l+' '+g[k].length+': '+[...new Set(g[k])].join(', ')).join(' · ');
 const vacText=m=>'בקשת חופשה · '+m.n+': '+(m.d2&&m.d2!==m.d1?'מ-'+fmtD(m.d1)+' עד '+fmtD(m.d2):'ב-'+fmtD(m.d1))+' ('+vacN(m.days)+' ימים)'+(m.c?'. '+m.c:'');
@@ -1367,18 +1369,19 @@ function vacRender(){const L=$('#vaclist');if(staff||!fbList)return;const pend=f
   return `<div class="fbi vreq" data-id="${x.id}"><div><b>${esc(m.n)}</b>${rolePill(m.n)} · ${esc(fbDates(m))} · <b>${vacN(m.days)}</b> ימים${m.c?`<div>${esc(m.c)}</div>`:''}
   <div class="vbal"><span>נוצלו ב-${y}: <b>${vacN(tk)}</b> ימים</span><span>יתרה שלא נוצלה: <b>—</b> <small>(תופיע אחרי טעינת נתוני משאבי אנוש)</small></span></div>
   <div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}${o.length?' · ממתינים גם: '+esc(o.join(', ')):''}</div><small>נשלחה ${esc(fmtT(x.at))}</small>
-  <div class="vpart" hidden><div class="vph">סמנו את הימים שמאושרים (שישי, שבת וחג – לא נספרים, אבל נכנסים ללוח):</div><div class="vdays">${dRange(m.d1,m.d2||m.d1).map(d=>{const v=dayVal(d),wd=new Date(d+'T00:00Z').getUTCDay();return `<label class="vd${v?'':' off'}"><input type="checkbox" value="${d}" checked><b>${'אבגדהוש'[wd]}׳</b> ${fmtD(d)}${v===.5?' ½':''}${HOL.h[d]?`<small>${esc(HOL.h[d])}</small>`:HOL.e[d]?`<small>${esc(HOL.e[d])}</small>`:''}</label>`}).join('')}</div><button class="btn pri" type="button" data-vpok="${x.id}">אישור ${vacN(m.days)} ימים</button></div></div>
+  <div class="vpart" hidden><div class="vph">סמנו את הימים שמאושרים (שישי, שבת וחג – לא נספרים, אבל נכנסים ללוח):</div><div class="vdays">${dRange(m.d1,m.d2||m.d1).map(d=>{const v=dayVal(d),wd=new Date(d+'T00:00Z').getUTCDay();return `<label class="vd${v?'':' off'}"><input type="checkbox" value="${d}" checked><b>${'אבגדהוש'[wd]}׳</b> ${fmtD(d)}${v===.5?' ½':''}${HOL.h[d]?`<small>${esc(HOL.h[d])}</small>`:HOL.e[d]?`<small>${esc(HOL.e[d])}</small>`:''}</label>`}).join('')}</div><button class="btn pri" type="button" data-vpok="${x.id}">אישור ${vacN(m.days)} ימים</button></div>
+  <label class="vnote">הסבר לעובד/ת (לא חובה – בעיקר באישור חלקי או בדחייה)<textarea maxlength="300" rows="2" placeholder="למשל: באותו שבוע כבר שני מומחים בחופשה"></textarea></label></div>
   <div class="fba"><button class="btn pri" type="button" data-vok="${x.id}">אישור</button><button class="btn" type="button" data-vpart="${x.id}">אישור חלקית</button><button class="btn" type="button" data-vno="${x.id}">דחייה</button></div></div>`}).join(''):'<p>אין בקשות ממתינות.</p>'}
 let vacShow=false;
 async function vacDecide(id,ok,part){const x=fbList.find(y=>y.id===id);if(!x)return;const m=$('#vacmsg');m.textContent='שומר…';
- const st=!ok?'x':part?'p':'a',d1=part?part[0]:x.m.d1,d2=part?part[part.length-1]:(x.m.d2||x.m.d1),days=part?dsCount(part):x.m.days;
+ const nt=clean((document.querySelector(`.vreq[data-id="${id}"] .vnote textarea`)||{}).value||'').slice(0,300),st=!ok?'x':part?'p':'a',d1=part?part[0]:x.m.d1,d2=part?part[part.length-1]:(x.m.d2||x.m.d1),days=part?dsCount(part):x.m.days;
  try{await loadVac();
-  vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1,d2,...(part?{ds:part}:{}),days:ok?days:0,st,rd1:x.m.d1,rd2:x.m.d2||x.m.d1,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
+  vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1,d2,...(part?{ds:part}:{}),days:ok?days:0,st,...(nt?{note:nt}:{}),rd1:x.m.d1,rd2:x.m.d2||x.m.d1,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
   const dev=x.m.dev||'',F={done:{integerValue:String(Date.now())},st:{stringValue:st}};if(dev)F.dev={stringValue:dev};
   await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=done&updateMask.fieldPaths=st'+(dev?'&updateMask.fieldPaths=dev':''),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:F})});
   let pushed='';if(dev){try{await sendPush(VAC_ANS,SITE_URL,'vac-'+id,'d:'+id,dev);pushed=' · נשלחה התראה לטלפון של העובד/ת'}catch(_){pushed=' · ההתראה לעובד/ת תישלח אוטומטית תוך כשעה'}}else pushed=' · לעובד/ת אין התראות פעילות – התשובה תופיע כשיפתח/תפתח את האפליקציה';
   const rng=(a,b)=>a!==b?'מ-'+fmtD(a)+' עד '+fmtD(b):'ב-'+fmtD(a);
-  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+rng(x.m.d1,x.m.d2||x.m.d1)+(st==='a'?' אושרה ✓':st==='p'?' אושרה חלקית: '+dsTxt(part)+' ('+vacN(days)+' ימים)':' לא אושרה'));
+  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+rng(x.m.d1,x.m.d2||x.m.d1)+(st==='a'?' אושרה ✓':st==='p'?' אושרה חלקית: '+dsTxt(part)+' ('+vacN(days)+' ימים)':' לא אושרה')+(nt?'. '+nt:''));
   vacShow=true;await fbRefresh();m.innerHTML=esc((st==='a'?'✓ אושרה: ':st==='p'?'✓ אושרה חלקית ('+dsTxt(part)+'): ':'נדחתה: ')+x.m.n+pushed)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}}
 const VAC_ANS='🏖️ התקבלה תשובה לבקשת החופשה שלך';
@@ -1392,7 +1395,7 @@ $('#vaclist').addEventListener('change',e=>{const r=e.target.closest('.vreq');if
 /* settings: approved list and holidays */
 function vacTab(){const y=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
  const up=vacs.filter(v=>vOn(v)&&(v.d2||v.d1)>=today);
- $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(vTxt(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
+ $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(vTxt(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}${v.note?`<div class="vov">💬 ${esc(v.note)}</div>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
  const all=Object.entries(HOL.h).map(([d,n])=>[d,n,'']).concat(Object.entries(HOL.e).map(([d,n])=>[d,n,'e'])).filter(([d])=>d>=y+'-01-01'&&d<=(y+1)+'-12-31').sort();
  $('#vachol').innerHTML=all.map(([d,n,e])=>`<div class="${e}">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(d+'T00:00Z').getUTCDay()]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} · ${esc(n)}${e?' (½)':''}</div>`).join('')}
 $('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab()});
