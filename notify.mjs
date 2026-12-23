@@ -2,7 +2,7 @@
 // - started from the site when a schedule is published (inputs: title, body, url, tag, id), or
 // - every few minutes as a backup: sends for any day published with "התראה לצוות" whose
 //   notification has not gone out yet (the browser could not start the run, e.g. a blocked network).
-// - also every few minutes: a staff message to the admins ("הודעה למנהל") gets a push on the admins' own phones only
+// - also every few minutes: a staff message or vacation request to the admins ("הודעה למנהל" / "בקשת חופשה") gets a push on the admins' own phones only
 //   (the devices listed in config/adminsubs). The message itself stays encrypted; the push only says one arrived.
 // What was already sent is kept in sent.json on the notify-state branch, so nothing goes out twice.
 import webpush from 'web-push';
@@ -55,10 +55,10 @@ if(!BODY){
     const a=await (await fetch(`${FS}/config/adminsubs?key=${KEY}`,{headers:H})).json();
     const to=a.fields&&a.fields.ids&&a.fields.ids.stringValue?JSON.parse(a.fields.ids.stringValue):[];
     let tok='';
-    do{ const r=await (await fetch(`${FS}/reports?pageSize=300&mask.fieldPaths=at&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
+    do{ const r=await (await fetch(`${FS}/reports?pageSize=300&mask.fieldPaths=at&mask.fieldPaths=v&key=${KEY}${tok?'&pageToken='+encodeURIComponent(tok):''}`,{headers:H})).json();
       if(r.error) throw new Error(r.error.status);
-      for(const d of r.documents||[]){ const at=+(d.fields&&d.fields.at&&d.fields.at.integerValue||0), id=d.name.split('/').pop();
-        if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
+      for(const d of r.documents||[]){ const at=+(d.fields&&d.fields.at&&d.fields.at.integerValue||0), id=d.name.split('/').pop(); const vac=d.fields&&d.fields.v&&d.fields.v.integerValue==='2';
+        if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:vac?'🏖️ התקבלה בקשת חופשה חדשה':'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
       tok=r.nextPageToken||'' }while(tok);
   }catch(e){ console.log('staff messages not checked:',e.message) }
 }

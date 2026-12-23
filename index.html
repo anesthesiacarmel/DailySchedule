@@ -120,7 +120,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #person .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 150px;min-width:0}
 #person .phe{color:var(--red);font-size:14px;margin-top:4px}
 #dirbox{margin-top:10px;display:flex;justify-content:center}#dirbox[hidden]{display:none}
-#fbbox{margin-top:8px;display:flex;justify-content:center}
+#fbbox{margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .ovl{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));gap:10px;overflow:auto}
 .ovl[hidden]{display:none}.ovl .dhd{display:flex;align-items:center;justify-content:space-between}.ovl h2{margin:0;font-size:22px}
 .ovl .x{min-width:44px;min-height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--ink)}
@@ -135,7 +135,18 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #fbbody .phc{display:flex;gap:8px;flex-wrap:wrap}#fbbody .phc input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 160px}
 .fbok{font-size:20px;font-weight:800;color:var(--ok,#0b7a70);margin:10px 0}
 #fbbody a.wa{display:inline-flex;text-decoration:none;min-height:48px;align-items:center}
-#fbset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+#fbset,#vacset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+#vacset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;flex-wrap:wrap}#vacset.hot{background:#eef7f5;border-color:#9fd0c7}
+#vacsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}#vacset p{margin:6px 0;font-size:14px}
+.vn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri,#0f6b62);color:#fff;font-size:13px;margin-inline:8px}
+.rp{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);margin-inline:4px}.rp.m{background:#e3eefc;color:#1d4f91}.rp.t{background:#f1e6fb;color:#6a2c91}
+.vov{font-size:13px;color:var(--mute)}.vov.x{color:var(--red);font-weight:700}
+.vsum{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:15px}.vsum b{font-size:18px}
+#rolelist .rr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+#rolelist .rr span{display:flex;gap:2px}#rolelist label{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px}
+#rolelist label:has(input:checked){background:var(--chip);font-weight:700}
+.holl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 16px;font-size:14px}.holl .e{color:var(--mute)}
+#roleset .pr,#vacdays .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#roleset p,#vacdays p{margin:6px 0;font-size:14px}
 #fbset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}#fbset.hot summary{color:var(--red)}
 #fbset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#fbset p{margin:6px 0;font-size:14px}
 #fbset select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);max-width:100%}
@@ -293,7 +304,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
- <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button></div>
+ <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="vacbtn" type="button">🏖️ בקשת חופשה</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div class="bar ao" id="abar">
@@ -321,8 +332,9 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><label class="ck"><input type="checkbox" id="fball"> הצגת הודעות שטופלו</label><button class="btn" id="fbref" type="button">רענון</button></div>
   <div id="fblist"></div><p id="fbmsg" aria-live="polite"></p>
  </details>
+ <details class="ao" id="vacset" hidden><summary id="vacsum">🏖️ בקשות חופשה</summary><div id="vaclist"></div><p id="vacmsg" aria-live="polite"></p></details>
  <details class="ao" id="setbox" hidden><summary>⚙️ הגדרות</summary>
- <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button></div>
+ <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button><button type="button" class="stab" data-t="roleset">צוות: מומחה / מתמחה</button><button type="button" class="stab" data-t="vacdays">חופשות וחגים</button></div>
  <details class="ao sp1" id="pset"><summary>הגדרת התראות לצוות</summary>
   <p id="pstate"></p>
   <div class="pr"><button class="btn" id="pkeys" type="button">יצירת מפתחות התראה</button></div>
@@ -361,14 +373,24 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <p id="fbcmsg" aria-live="polite"></p>
   <div class="pr"><button class="btn" id="fblog" type="button">יומן כל ההודעות מהצוות</button></div>
  </details>
+ <details class="ao sp1" id="roleset"><summary>צוות: מומחה / מתמחה</summary>
+  <p>לכל עובד/ת – מומחה או מתמחה. החלוקה משמשת למגבלת החופשות בו-זמנית ובהמשך גם בסידור. נשמר מוצפן בקוד המחלקה.</p>
+  <div id="rolelist"></div>
+  <div class="pr"><button class="btn pri" id="rolesave" type="button">שמירה</button><span id="rolemsg" aria-live="polite"></span></div>
+ </details>
+ <details class="ao sp1" id="vacdays"><summary>חופשות וחגים</summary>
+  <p><b>ספירת ימים:</b> ימי עבודה א׳–ה׳. חג – לא נספר. ערב חג – חצי יום.</p>
+  <p><b>חופשות מאושרות</b></p><div id="vacok"></div>
+  <p><b>חגים</b></p><div id="vachol" class="holl"></div>
+ </details>
  </details>
  <section id="opsrev" class="ao" hidden aria-label="שיוך תוכנית הניתוחים"></section>
  <div class="kpis ao" id="kpis"></div>
  <div id="alerts" class="ao"></div>
 </header>
 <div id="fb" class="ovl" hidden role="dialog" aria-modal="true" aria-label="הודעה למנהל">
- <div class="dhd"><h2>✉️ הודעה למנהל</h2><button class="x" id="fbx" type="button" aria-label="סגירה">×</button></div>
- <p class="fbh">לא תוכלו להגיע לעבודה? כתבו כאן – ההודעה מגיעה למנהלי הסידור בכל שעה.</p>
+ <div class="dhd"><h2 id="fbh2">✉️ הודעה למנהל</h2><button class="x" id="fbx" type="button" aria-label="סגירה">×</button></div>
+ <p class="fbh" id="fbhp">לא תוכלו להגיע לעבודה? כתבו כאן – ההודעה מגיעה למנהלי הסידור בכל שעה.</p>
  <div id="fbbody"></div>
 </div>
 <div id="dir" hidden role="dialog" aria-modal="true" aria-label="ספר טלפונים">
@@ -1222,6 +1244,7 @@ async function fbDraw(sent){
  if(phDoc===undefined) await loadPhones();
  if(!phDoc){L.innerHTML='<p>הטופס עדיין לא פעיל. פנו למנהל/ת הסידור.</p>';return}
  if(!phKey){L.innerHTML=`<p>כדי לשלוח הודעה, הזינו את קוד המחלקה (אותו קוד של טלפוני הצוות).</p><form class="phc" id="fbcode"><input type="password" placeholder="קוד מחלקה" autocomplete="current-password" aria-label="קוד מחלקה"><button class="btn pri" type="submit">פתיחה</button></form><div class="phe" aria-live="polite"></div>`;return}
+ if(fbMode==='vac')return vacForm(sent);
  if(sent){await loadFbCfg();const tx=encodeURIComponent(fbText(sent));
   const to=fbCfg.wa.map(n=>({n,i:phones&&phIntl(phones[phNorm(n)]||'')})).filter(x=>x.i);
   L.innerHTML=`<div class="fbok">✓ ההודעה נשלחה למנהלים.</div>`+(to.length?`<p>כדי שיראו אותה מיד, שלחו אותה גם ב-WhatsApp – לחצו על כל שם (ההודעה כבר כתובה, נשאר ללחוץ ״שליחה״ ולחזור לכאן):</p><div class="fbwa">${to.map(x=>`<a class="btn wa" href="https://wa.me/${x.i}?text=${tx}" target="_blank" rel="noopener">📲 ${esc(x.n)}</a>`).join('')}</div>`:'')+`<p><button class="btn" type="button" id="fbnew">הודעה נוספת</button></p>`;return}
@@ -1233,7 +1256,7 @@ async function fbDraw(sent){
  <label>הערה (לא חובה)<textarea id="fbc" maxlength="400" rows="3"></textarea></label>
  <button class="btn pri" type="submit">שליחה למנהלים</button><p class="phe" id="fberr" aria-live="polite"></p></form>`;
 }
-$('#fbbtn').addEventListener('click',()=>{$('#fb').hidden=false;fbDraw()});
+$('#fbbtn').addEventListener('click',()=>{fbMode='msg';fbHead();$('#fb').hidden=false;fbDraw()});
 $('#fbbody').addEventListener('change',e=>{if(e.target.id!=='fbd1')return;const d1=e.target.value,d2=$('#fbd2');if(!d1)return;d2.min=d1;if(!d2.value||d2.value<d1)d2.value=d1});
 $('#fbx').addEventListener('click',()=>{$('#fb').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#fb').hidden=true});
@@ -1241,15 +1264,94 @@ $('#fb').addEventListener('click',e=>{if(e.target.closest('#fbnew'))fbDraw();con
 $('#fb').addEventListener('submit',async e=>{e.preventDefault();
  const c=e.target.closest('#fbcode');
  if(c){const i=c.querySelector('input'),er=c.parentNode.querySelector('.phe');er.textContent='בודק…';const ok=await unlockPhones(i.value).catch(()=>false);if(!ok){er.textContent='הקוד שגוי';i.select();return}fbDraw();return}
- const f=e.target.closest('#fbf');if(!f)return;const er=$('#fberr'),b=f.querySelector('button[type=submit]');
- const m={n:clean($('#fbn').value),d1:$('#fbd1').value,d2:$('#fbd2').value||'',r:(f.querySelector('input[name=fbr]:checked')||{}).value||'אחר',c:clean($('#fbc').value).slice(0,400),at:Date.now()};
+ const f=e.target.closest('#fbf')||e.target.closest('#vacf');if(!f)return;const er=$('#fberr'),b=f.querySelector('button[type=submit]'),vac=f.id==='vacf';
+ const m=vac?{k:'vac',n:clean($('#fbn').value),d1:$('#vd1').value,d2:$('#vd2').value||$('#vd1').value,c:clean($('#fbc').value).slice(0,400),at:Date.now()}:{n:clean($('#fbn').value),d1:$('#fbd1').value,d2:$('#fbd2').value||'',r:(f.querySelector('input[name=fbr]:checked')||{}).value||'אחר',c:clean($('#fbc').value).slice(0,400),at:Date.now()};
+ if(vac){m.r='חופשה';m.days=vacCount(m.d1,m.d2).n;if(m.d1&&!m.days){er.textContent='בתאריכים האלה אין ימי עבודה';return}}
  if(!m.n){er.textContent='חסר שם';return} if(!m.d1){er.textContent='חסר תאריך';return} if(m.d2&&m.d2<m.d1){er.textContent='תאריך הסיום לפני תאריך ההתחלה';return}
  b.disabled=true;er.textContent='שולח…';
  try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(m)));
-  const r=await fetch(REPORTS_URL+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{v:{integerValue:'1'},salt:str(phDoc.salt),iv:str(b64u(iv)),ct:str(b64u(ct)),at:{integerValue:String(m.at)}}})});
+  const r=await fetch(REPORTS_URL+'?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{v:{integerValue:vac?'2':'1'},salt:str(phDoc.salt),iv:str(b64u(iv)),ct:str(b64u(ct)),at:{integerValue:String(m.at)}}})});
   if(!r.ok)throw new Error(r.status===403?'השליחה עדיין לא הופעלה במערכת. פנו למנהל/ת.':'HTTP '+r.status);
   try{localStorage.setItem(LSF,m.n)}catch(_){} fbDraw(m)}
  catch(err){er.textContent='השליחה נכשלה: '+(err.message||err)+'. אפשר להתקשר למנהל/ת.';b.disabled=false}});
+
+/* ---------- vacations: holidays, day count, specialist/resident, requests and approval ---------- */
+const HOL={"h":{"2026-04-02":"פסח","2026-04-08":"שביעי של פסח","2026-04-22":"יום העצמאות","2026-05-22":"שבועות","2026-09-12":"ראש השנה","2026-09-13":"ראש השנה","2026-09-21":"יום כיפור","2026-09-26":"סוכות","2026-10-03":"שמחת תורה","2027-04-22":"פסח","2027-04-28":"שביעי של פסח","2027-05-12":"יום העצמאות","2027-06-11":"שבועות","2027-10-02":"ראש השנה","2027-10-03":"ראש השנה","2027-10-11":"יום כיפור","2027-10-16":"סוכות","2027-10-23":"שמחת תורה","2028-04-11":"פסח","2028-04-17":"שביעי של פסח","2028-05-02":"יום העצמאות","2028-05-31":"שבועות","2028-09-21":"ראש השנה","2028-09-22":"ראש השנה","2028-09-30":"יום כיפור","2028-10-05":"סוכות","2028-10-12":"שמחת תורה","2029-03-31":"פסח","2029-04-06":"שביעי של פסח","2029-04-19":"יום העצמאות","2029-05-20":"שבועות","2029-09-10":"ראש השנה","2029-09-11":"ראש השנה","2029-09-19":"יום כיפור","2029-09-24":"סוכות","2029-10-01":"שמחת תורה","2030-04-18":"פסח","2030-04-24":"שביעי של פסח","2030-05-08":"יום העצמאות","2030-06-07":"שבועות","2030-09-28":"ראש השנה","2030-09-29":"ראש השנה","2030-10-07":"יום כיפור","2030-10-12":"סוכות","2030-10-19":"שמחת תורה","2031-04-08":"פסח","2031-04-14":"שביעי של פסח","2031-04-29":"יום העצמאות","2031-05-28":"שבועות","2031-09-18":"ראש השנה","2031-09-19":"ראש השנה","2031-09-27":"יום כיפור","2031-10-02":"סוכות","2031-10-09":"שמחת תורה","2032-03-27":"פסח","2032-04-02":"שביעי של פסח","2032-04-15":"יום העצמאות","2032-05-16":"שבועות","2032-09-06":"ראש השנה","2032-09-07":"ראש השנה","2032-09-15":"יום כיפור","2032-09-20":"סוכות","2032-09-27":"שמחת תורה"},"e":{"2026-04-01":"ערב פסח","2026-04-07":"ערב שביעי של פסח","2026-05-21":"ערב שבועות","2026-09-11":"ערב ראש השנה","2026-09-20":"ערב יום כיפור","2026-09-25":"ערב סוכות","2026-10-02":"ערב שמחת תורה","2027-04-21":"ערב פסח","2027-04-27":"ערב שביעי של פסח","2027-06-10":"ערב שבועות","2027-10-01":"ערב ראש השנה","2027-10-10":"ערב יום כיפור","2027-10-15":"ערב סוכות","2027-10-22":"ערב שמחת תורה","2028-04-10":"ערב פסח","2028-04-16":"ערב שביעי של פסח","2028-05-30":"ערב שבועות","2028-09-20":"ערב ראש השנה","2028-09-29":"ערב יום כיפור","2028-10-04":"ערב סוכות","2028-10-11":"ערב שמחת תורה","2029-03-30":"ערב פסח","2029-04-05":"ערב שביעי של פסח","2029-05-19":"ערב שבועות","2029-09-09":"ערב ראש השנה","2029-09-18":"ערב יום כיפור","2029-09-23":"ערב סוכות","2029-09-30":"ערב שמחת תורה","2030-04-17":"ערב פסח","2030-04-23":"ערב שביעי של פסח","2030-06-06":"ערב שבועות","2030-09-27":"ערב ראש השנה","2030-10-06":"ערב יום כיפור","2030-10-11":"ערב סוכות","2030-10-18":"ערב שמחת תורה","2031-04-07":"ערב פסח","2031-04-13":"ערב שביעי של פסח","2031-05-27":"ערב שבועות","2031-09-17":"ערב ראש השנה","2031-09-26":"ערב יום כיפור","2031-10-01":"ערב סוכות","2031-10-08":"ערב שמחת תורה","2032-03-26":"ערב פסח","2032-04-01":"ערב שביעי של פסח","2032-05-15":"ערב שבועות","2032-09-05":"ערב ראש השנה","2032-09-14":"ערב יום כיפור","2032-09-19":"ערב סוכות","2032-09-26":"ערב שמחת תורה"}};
+const ROLE={m:'מומחה',t:'מתמחה'};
+function vacCount(d1,d2){let n=0;const hs=[];if(!d1)return{n,hs};const e=new Date((d2&&d2>=d1?d2:d1)+'T00:00Z');
+ for(const d=new Date(d1+'T00:00Z');d<=e;d.setUTCDate(d.getUTCDate()+1)){const iso=d.toISOString().slice(0,10),wd=d.getUTCDay();
+  if(HOL.h[iso]){hs.push(fmtD(iso)+' '+HOL.h[iso]);continue} if(wd>4)continue;
+  if(HOL.e[iso]){n+=.5;hs.push(fmtD(iso)+' '+HOL.e[iso]+' (½)');continue} n++}
+ return{n,hs}}
+const vacN=n=>String(n).replace('.5','½').replace(/^0½$/,'½');
+async function encGet(doc){const f=await fsGet(PUBLIC_URL+'/'+doc);const s=f&&f.data&&f.data.stringValue;if(!s)return null;const d=JSON.parse(s);
+ if(!phKey||!phDoc||d.salt!==phDoc.salt)return undefined;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},phKey,unb64u(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function encPut(doc,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(obj)));
+ await fsPut(PUBLIC_URL+'/'+doc,{data:{stringValue:JSON.stringify({v:1,salt:phDoc.salt,iv:b64u(iv),ct:b64u(ct)})},at:{integerValue:String(Date.now())}},true)}
+let roles={}, vacs=[];
+async function loadVac(){if(phDoc===undefined)await loadPhones();if(!phKey)return false;
+ try{roles=await encGet('roles')||{}}catch(_){roles={}} try{vacs=await encGet('vac')||[]}catch(_){vacs=[]} return true}
+const roleOf=n=>roles[phNorm(n)]||'';
+const rolePill=n=>{const r=roleOf(n);return r?`<span class="rp ${r}">${ROLE[r]}</span>`:''};
+function vacWho(d1,d2,not){const g={m:[],t:[],'':[]};for(const v of vacs)if(v.d1<=(d2||d1)&&d1<=(v.d2||v.d1)&&phNorm(v.n)!==phNorm(not||''))g[roleOf(v.n)].push(v.n);return g}
+const vacWhoTxt=g=>[['m','מומחים'],['t','מתמחים'],['','ללא שיוך']].filter(([k])=>g[k].length).map(([k,l])=>l+' '+g[k].length+': '+[...new Set(g[k])].join(', ')).join(' · ');
+const vacText=m=>'בקשת חופשה · '+m.n+': '+(m.d2&&m.d2!==m.d1?'מ-'+fmtD(m.d1)+' עד '+fmtD(m.d2):'ב-'+fmtD(m.d1))+' ('+vacN(m.days)+' ימים)'+(m.c?'. '+m.c:'');
+let fbMode='msg';
+function vacSum(){const d1=$('#vd1').value,d2=$('#vd2').value,{n,hs}=vacCount(d1,d2),g=vacWho(d1,d2,$('#fbn').value);
+ const mine=vacs.filter(v=>phNorm(v.n)===phNorm($('#fbn').value)&&v.d2>=d1.slice(0,4)+'-01-01');
+ $('#vsum').innerHTML=`<b>${vacN(n)}</b> ימי חופשה`+(hs.length?`<div class="vov">${esc(hs.join(' · '))}</div>`:'')+
+  `<div class="vov">${vacWhoTxt(g)?'באותם ימים כבר בחופשה מאושרת: '+esc(vacWhoTxt(g)):'אין עוד חופשות מאושרות באותם ימים.'}</div>`+
+  (mine.length?`<div class="vov">החופשות המאושרות שלך: ${mine.map(v=>esc(fbDates(v))+' ('+vacN(v.days)+')').join(', ')}</div>`:'')}
+async function vacForm(sent){const L=$('#fbbody'), today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ await loadVac();
+ if(sent){await loadFbCfg();const tx=encodeURIComponent(vacText(sent));const to=fbCfg.wa.map(n=>({n,i:phones&&phIntl(phones[phNorm(n)]||'')})).filter(x=>x.i);
+  L.innerHTML=`<div class="fbok">✓ בקשת החופשה נשלחה למנהלים.</div><p>כשהבקשה תאושר היא תופיע כאן ברשימת ״החופשות המאושרות שלך״.</p>`+(to.length?`<p>אפשר לשלוח אותה גם ב-WhatsApp – לחצו על כל שם:</p><div class="fbwa">${to.map(x=>`<a class="btn wa" href="https://wa.me/${x.i}?text=${tx}" target="_blank" rel="noopener">📲 ${esc(x.n)}</a>`).join('')}</div>`:'')+`<p><button class="btn" type="button" id="fbnew">בקשה נוספת</button></p>`;return}
+ const nm=localStorage.getItem(LSF)||'';
+ L.innerHTML=`<form id="vacf" class="fbf">
+ <label>שם<input id="fbn" list="fbnames" value="${esc(nm)}" required autocomplete="off"></label><datalist id="fbnames">${fbNamesList().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <div class="fbr"><label>מתאריך<input type="date" id="vd1" value="${today}" min="${today}" required></label><label>עד תאריך<input type="date" id="vd2" value="${today}" min="${today}" required></label></div>
+ <div class="vsum" id="vsum"></div><p class="fbhint">נספרים ימי עבודה א׳–ה׳. חג לא נספר, ערב חג – חצי יום.</p>
+ <label>הערה (לא חובה)<textarea id="fbc" maxlength="400" rows="2"></textarea></label>
+ <button class="btn pri" type="submit">שליחת בקשת חופשה</button><p class="phe" id="fberr" aria-live="polite"></p></form>`;vacSum()}
+$('#fbbody').addEventListener('input',e=>{if(!$('#vacf'))return;if(e.target.id==='vd1'){const d2=$('#vd2');d2.min=e.target.value;if(!d2.value||d2.value<e.target.value)d2.value=e.target.value}if(/^(vd1|vd2|fbn)$/.test(e.target.id))vacSum()});
+function fbHead(){const v=fbMode==='vac';$('#fbh2').textContent=v?'🏖️ בקשת חופשה':'✉️ הודעה למנהל';$('#fbhp').textContent=v?'הבקשה מגיעה למנהלי הסידור לאישור.':'לא תוכלו להגיע לעבודה? כתבו כאן – ההודעה מגיעה למנהלי הסידור בכל שעה.'}
+$('#vacbtn').addEventListener('click',()=>{fbMode='vac';fbHead();$('#fb').hidden=false;fbDraw()});
+/* admin: requests waiting for approval */
+const isVac=x=>x.m&&x.m.k==='vac';
+function vacRender(){const L=$('#vaclist');if(staff||!fbList)return;const pend=fbList.filter(x=>isVac(x)&&!x.done);
+ $('#vacsum').innerHTML='🏖️ בקשות חופשה'+(pend.length?`<span class="vn">${pend.length}</span><small>${esc(pend.slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)).join('  |  '))}</small>`:'');
+ $('#vacset').classList.toggle('hot',pend.length>0);$('#vacset').hidden=!pend.length&&!vacShow;
+ L.innerHTML=pend.length?pend.map(x=>{const m=x.m,g=vacWho(m.d1,m.d2,m.n),o=fbList.filter(y=>y!==x&&isVac(y)&&!y.done&&y.m.d1<=m.d2&&m.d1<=y.m.d2).map(y=>y.m.n);
+  return `<div class="fbi"><div><b>${esc(m.n)}</b>${rolePill(m.n)} · ${esc(fbDates(m))} · <b>${vacN(m.days)}</b> ימים${m.c?`<div>${esc(m.c)}</div>`:''}
+  <div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}${o.length?' · ממתינים גם: '+esc(o.join(', ')):''}</div><small>נשלחה ${esc(fmtT(x.at))}</small></div>
+  <div class="fba"><button class="btn pri" type="button" data-vok="${x.id}">אישור</button><button class="btn" type="button" data-vno="${x.id}">דחייה</button></div></div>`}).join(''):'<p>אין בקשות ממתינות.</p>'}
+let vacShow=false;
+async function vacDecide(id,ok){const x=fbList.find(y=>y.id===id);if(!x)return;const m=$('#vacmsg');m.textContent='שומר…';
+ try{await loadVac();
+  if(ok){vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1:x.m.d1,d2:x.m.d2||x.m.d1,days:x.m.days,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs)}
+  await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=done&updateMask.fieldPaths=st',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{done:{integerValue:String(Date.now())},st:{stringValue:ok?'a':'x'}}})});
+  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+(x.m.d2&&x.m.d2!==x.m.d1?'מ-'+fmtD(x.m.d1)+' עד '+fmtD(x.m.d2):'ב-'+fmtD(x.m.d1))+(ok?' אושרה ✓':' לא אושרה'));
+  vacShow=true;await fbRefresh();m.innerHTML=(ok?'✓ אושרה: ':'נדחתה: ')+esc(x.m.n)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}}
+$('#vaclist').addEventListener('click',e=>{const a=e.target.closest('[data-vok]'),b=e.target.closest('[data-vno]');if(a)vacDecide(a.dataset.vok,true);else if(b&&confirm('לדחות את הבקשה?'))vacDecide(b.dataset.vno,false)});
+/* settings: approved list and holidays */
+function vacTab(){const y=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
+ const up=vacs.filter(v=>(v.d2||v.d1)>=today);
+ $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(fbDates(v))} · ${vacN(v.days)} ימים</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
+ const all=Object.entries(HOL.h).map(([d,n])=>[d,n,'']).concat(Object.entries(HOL.e).map(([d,n])=>[d,n,'e'])).filter(([d])=>d>=y+'-01-01'&&d<=(y+1)+'-12-31').sort();
+ $('#vachol').innerHTML=all.map(([d,n,e])=>`<div class="${e}">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(d+'T00:00Z').getUTCDay()]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} · ${esc(n)}${e?' (½)':''}</div>`).join('')}
+$('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab()});
+$('#vacok').addEventListener('click',async e=>{const b=e.target.closest('[data-vdel]');if(!b||!confirm('לבטל את החופשה המאושרת?'))return;
+ try{await loadVac();vacs=vacs.filter(v=>v.id!==b.dataset.vdel);await encPut('vac',vacs);vacTab()}catch(err){alert('שגיאה: '+(err.message||err))}});
+/* settings: specialist / resident */
+async function roleTab(){const L=$('#rolelist'),m=$('#rolemsg');if(!(await loadVac())){L.innerHTML='<p>הזינו קודם את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>';return}
+ L.innerHTML='<p>טוען שמות…</p>';const ns=[...new Set([...(await allNames()),...Object.keys(phones||{}),...Object.keys(roles)].map(phNorm))].filter(n=>n&&!/^\d+$/.test(n)).sort((a,b)=>a.localeCompare(b,'he'));
+ L.innerHTML=ns.map(n=>{const r=roles[n]||'';return `<div class="rr" data-n="${esc(n)}"><b>${esc(n)}</b><span>${[['m','מומחה'],['t','מתמחה'],['','לא רופא/ה · לא ידוע']].map(([k,l])=>`<label><input type="radio" name="r_${esc(n)}" value="${k}"${r===k?' checked':''}> ${l}</label>`).join('')}</span></div>`}).join('');
+ const c=Object.values(roles);m.textContent='מומחים '+c.filter(x=>x==='m').length+' · מתמחים '+c.filter(x=>x==='t').length}
+$('#roleset').addEventListener('toggle',()=>{if($('#roleset').open)roleTab()});
+$('#rolesave').addEventListener('click',async()=>{const m=$('#rolemsg');if(!phKey){m.textContent='חסר קוד המחלקה';return}
+ const r={};for(const row of document.querySelectorAll('#rolelist .rr')){const v=(row.querySelector('input:checked')||{}).value;if(v)r[row.dataset.n]=v}
+ try{m.textContent='שומר…';await encPut('roles',r);roles=r;const c=Object.values(r);m.textContent='✓ נשמר · מומחים '+c.filter(x=>x==='m').length+' · מתמחים '+c.filter(x=>x==='t').length}catch(e){m.textContent='שגיאה: '+(e.message||e)}});
 /* admin: the log */
 async function fbLoad(){
  const out=[];let tok='';
@@ -1257,21 +1359,21 @@ async function fbLoad(){
   if(!r.ok)throw new Error(r.status===403?'אין הרשאה – עדכנו את ה-Rules ב-Firebase':'HTTP '+r.status);
   const j=await r.json();for(const d of j.documents||[])out.push(d);tok=j.nextPageToken||''}while(tok);
  if(phDoc===undefined)await loadPhones();
- fbList=[];for(const d of out){const f=d.fields||{},g=k=>f[k]&&(f[k].stringValue||f[k].integerValue),it={id:d.name.split('/').pop(),at:+g('at')||0,done:+g('done')||0,m:null};
+ fbList=[];for(const d of out){const f=d.fields||{},g=k=>f[k]&&(f[k].stringValue||f[k].integerValue),it={id:d.name.split('/').pop(),at:+g('at')||0,done:+g('done')||0,st:g('st')||'',m:null};
   if(phKey&&g('salt')===phDoc.salt){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(g('iv'))},phKey,unb64u(g('ct')));it.m=JSON.parse(new TextDecoder().decode(pt))}catch(_){}}
   fbList.push(it)}
  fbList.sort((a,b)=>b.at-a.at); fbIndex(); }
 let fbAll=false;const fbM=()=>$('#fbcfgset').open?$('#fbcmsg'):$('#fbmsg');
-function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m)fbOpen.set(it.m.n,(fbOpen.get(it.m.n)||[]).concat(it.m));
- const op=(fbList||[]).filter(x=>!x.done),n=op.length,brief=op.filter(x=>x.m).slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)+' · '+x.m.r).join('  |  ');
+function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m&&!isVac(it))fbOpen.set(it.m.n,(fbOpen.get(it.m.n)||[]).concat(it.m));
+ const op=(fbList||[]).filter(x=>!x.done&&!isVac(x)),n=op.length,brief=op.filter(x=>x.m).slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)+' · '+x.m.r).join('  |  ');
  $('#fbsum').innerHTML='✉️ הודעות מהצוות'+(n?'<span class="fbn">'+n+'</span><small>'+esc(brief)+(n>3?' …':'')+'</small>':'');
  $('#fbset').classList.toggle('hot',n>0);if(!staff)$('#fbset').hidden=!n&&!fbAll}
 const fbOn=(n,iso)=>(fbOpen.get(n)||[]).some(m=>iso>=m.d1&&iso<=(m.d2||m.d1));
 function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
  if(!phKey){L.innerHTML='<p>כדי לקרוא את ההודעות הזינו את קוד המחלקה (בחלק ״טלפוני צוות״ או בספר הטלפונים).</p>';return}
- const show=fbList.filter(x=>$('#fball').checked||!x.done);
+ const show=fbList.filter(x=>!isVac(x)&&($('#fball').checked||!x.done));
  L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
-async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();fbRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
+async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();await loadVac();fbRender();vacRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
 $('#fbset').addEventListener('toggle',async()=>{if($('#fbset').open)await fbRefresh()});
 $('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)return;if(fbList===undefined||fbList===null)await fbRefresh().catch(()=>{});await loadFbCfg();
  const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[], sel=new Set(fbCfg.wa.map(phNorm));
@@ -1279,7 +1381,7 @@ $('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)retur
 $('#fball').addEventListener('change',fbRender);
 $('#setbox').addEventListener('click',e=>{const t=e.target.closest('.stab');if(!t)return;
  for(const b of document.querySelectorAll('.stab'))b.classList.toggle('on',b===t);
- for(const id of ['pset','phset','dirset','fbcfgset']){const d=$('#'+id),on=id===t.dataset.t;d.classList.toggle('on',on);if(d.open!==on)d.open=on}});
+ for(const id of ['pset','phset','dirset','fbcfgset','roleset','vacdays']){const d=$('#'+id),on=id===t.dataset.t;d.classList.toggle('on',on);if(d.open!==on)d.open=on}});
 $('#setbox').addEventListener('toggle',()=>{if($('#setbox').open&&!document.querySelector('.stab.on'))document.querySelector('.stab').click()});
 /* the admin page notices new staff messages by itself: when it comes back to the front, and every 3 minutes */
 let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh()};
