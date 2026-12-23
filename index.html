@@ -151,6 +151,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #rolelist .rr span{display:flex;gap:2px}#rolelist label{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px}
 #rolelist label:has(input:checked){background:var(--chip);font-weight:700}
 .holl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 16px;font-size:14px}.holl .e{color:var(--mute)}
+#vacdays .pr label{display:flex;flex-direction:column;font-size:13px}#vacdays input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--chip);color:var(--ink)}.vadd{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:8px 0}
 #roleset .pr,#vacdays .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#roleset p,#vacdays p{margin:6px 0;font-size:14px}
 #fbset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}#fbset.hot summary{color:var(--red)}
 #fbset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#fbset p{margin:6px 0;font-size:14px}
@@ -387,6 +388,12 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  </details>
  <details class="ao sp1" id="vacdays"><summary>חופשות וחגים</summary>
   <p><b>ספירת ימים:</b> ימי עבודה א׳–ה׳. חג – לא נספר. ערב חג – חצי יום.</p>
+  <div class="vadd"><p><b>הוספת חופשה לעובד/ת</b> (גם לעצמכם) – נשמרת מיד כמאושרת.</p>
+  <div class="pr"><input id="vaN" list="vaNames" placeholder="שם" aria-label="שם" autocomplete="off"><datalist id="vaNames"></datalist>
+  <label>מתאריך<input type="date" id="vaD1"></label><label>עד תאריך<input type="date" id="vaD2"></label></div>
+  <div class="vsum" id="vaSum">בחרו שם ותאריכים.</div>
+  <label class="vnote">הערה לעובד/ת (לא חובה)<textarea id="vaNote" maxlength="300" rows="2"></textarea></label>
+  <div class="pr"><button class="btn pri" id="vaGo" type="button">הוספת החופשה</button><span id="vaMsg" aria-live="polite"></span></div></div>
   <p><b>חופשות מאושרות</b></p><div id="vacok"></div>
   <p><b>חגים</b></p><div id="vachol" class="holl"></div>
  </details>
@@ -1331,9 +1338,10 @@ const vacTaken=(n,y,not)=>vacs.filter(v=>vOn(v)&&v.id!==not&&phNorm(v.n)===phNor
 function myVacHtml(n){const L=myVacs().filter(x=>!n||phNorm(x.n)===phNorm(n)).slice(-8).reverse();if(!L.length)return '';
  return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=(!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+vTxt(v)+' ('+vacN(v.days)+')':ST[v.st||'a'])+(v&&v.note?' – 💬 '+v.note:'');return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
 /* when the app opens: show the answer to the employee's own requests once */
-async function vacNews(){const L=myVacs();if(!L.length||!phKey)return;await loadVac();let seen={};try{seen=JSON.parse(localStorage.getItem(LSV+'.seen')||'{}')}catch(_){}
+async function vacNews(){const me=localStorage.getItem(LSF)||'';const L=myVacs();if((!L.length&&!me)||!phKey)return;await loadVac();
+ for(const v of vacs)if(v.man&&me&&phNorm(v.n)===phNorm(me)&&!L.some(x=>x.id===v.id))L.push({id:v.id,n:v.n,d1:v.d1,d2:v.d2,man:1});let seen={};try{seen=JSON.parse(localStorage.getItem(LSV+'.seen')||'{}')}catch(_){}
  const news=L.map(x=>[x,vacs.find(v=>v.id===x.id)]).filter(([x,v])=>v&&seen[x.id]!==(v.st||'a')+v.d1+v.d2+(v.note||''));if(!news.length)return;
- const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(vTxt(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}${v.note?`<div class="vnt">💬 ${esc(v.note)}</div>`:''}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
+ const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>x.man?`<div>🏖️ <b>נרשמה לך חופשה ${esc(vTxt(v))}</b> (${vacN(v.days)} ימים)${v.note?`<div class="vnt">💬 ${esc(v.note)}</div>`:''}</div>`:`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(vTxt(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}${v.note?`<div class="vnt">💬 ${esc(v.note)}</div>`:''}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
  $('#vacnewsok').onclick=()=>{for(const [x,v] of news)seen[x.id]=(v.st||'a')+v.d1+v.d2+(v.note||'');try{localStorage.setItem(LSV+'.seen',JSON.stringify(seen))}catch(_){}box.hidden=true}}
 
 const vacWhoTxt=g=>[['m','מומחים'],['t','מתמחים'],['','ללא שיוך']].filter(([k])=>g[k].length).map(([k,l])=>l+' '+g[k].length+': '+[...new Set(g[k])].join(', ')).join(' · ');
@@ -1398,7 +1406,20 @@ function vacTab(){const y=new Date().getFullYear(),today=new Date().toISOString(
  $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(vTxt(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}${v.note?`<div class="vov">💬 ${esc(v.note)}</div>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
  const all=Object.entries(HOL.h).map(([d,n])=>[d,n,'']).concat(Object.entries(HOL.e).map(([d,n])=>[d,n,'e'])).filter(([d])=>d>=y+'-01-01'&&d<=(y+1)+'-12-31').sort();
  $('#vachol').innerHTML=all.map(([d,n,e])=>`<div class="${e}">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(d+'T00:00Z').getUTCDay()]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} · ${esc(n)}${e?' (½)':''}</div>`).join('')}
-$('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab()});
+$('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab();
+ const ns=[...new Set([...fbNamesList(),...Object.keys(roles),...Object.keys(phones||{})])].sort((a,b)=>a.localeCompare(b,'he'));$('#vaNames').innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('');
+ const t=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(!$('#vaD1').value){$('#vaD1').value=t;$('#vaD2').value=t}vaSum()});
+/* admin adds a vacation directly (for anyone, themselves included) */
+function vaSum(){const n=clean($('#vaN').value),d1=$('#vaD1').value,d2=$('#vaD2').value;if(!d1){$('#vaSum').textContent='בחרו תאריכים.';return}
+ const {n:c,hs}=vacCount(d1,d2),g=vacWho(d1,d2,n),y=d1.slice(0,4);
+ $('#vaSum').innerHTML=`<b>${vacN(c)}</b> ימי חופשה`+(n?` · ${esc(n)}${rolePill(n)} · נוצלו ב-${y}: ${vacN(vacTaken(n,y))}`:'')+(hs.length?`<div class="vov">${esc(hs.join(' · '))}</div>`:'')+`<div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}</div>`}
+$('#vacdays').addEventListener('input',e=>{if(!e.target.closest('.vadd'))return;if(e.target.id==='vaD1'&&(!$('#vaD2').value||$('#vaD2').value<$('#vaD1').value))$('#vaD2').value=$('#vaD1').value;vaSum()});
+$('#vaGo').addEventListener('click',async()=>{const m=$('#vaMsg'),n=clean($('#vaN').value),d1=$('#vaD1').value,d2=$('#vaD2').value||d1,nt=clean($('#vaNote').value).slice(0,300);
+ if(!phKey){m.textContent='חסר קוד המחלקה';return} if(!n){m.textContent='חסר שם';return} if(!d1||d2<d1){m.textContent='בדקו את התאריכים';return}
+ const days=vacCount(d1,d2).n;if(!days&&!confirm('בתאריכים האלה אין ימי עבודה. להוסיף בכל זאת?'))return;
+ try{m.textContent='שומר…';await loadVac();vacs.push({id:'m'+Date.now().toString(36),n,d1,d2,days,st:'a',man:1,...(nt?{note:nt}:{}),at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
+  m.textContent='✓ נוספה חופשה ל'+n+' · '+fbDates({d1,d2})+' · '+vacN(days)+' ימים';$('#vaN').value='';$('#vaNote').value='';vacTab();vaSum();if(model)render()}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}});
 $('#vacok').addEventListener('click',async e=>{const b=e.target.closest('[data-vdel]');if(!b||!confirm('לבטל את החופשה המאושרת?'))return;
  try{await loadVac();vacs=vacs.filter(v=>v.id!==b.dataset.vdel);await encPut('vac',vacs);vacTab()}catch(err){alert('שגיאה: '+(err.message||err))}});
 /* settings: specialist / resident */
