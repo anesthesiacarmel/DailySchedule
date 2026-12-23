@@ -68,7 +68,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #setbox .sp1{border:0!important;padding:0 2px!important;margin:0!important}#setbox .sp1>summary{display:none}#setbox .sp1:not(.on){display:none}
 #fbcfgset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#fbcfgset p{margin:6px 0;color:var(--mute);font-size:14px}
 #fbcfgset input:not([type]){font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 120px}
-#fbset.hot{background:#fff7e6;border-color:#f2c46d}#fbset.hot>summary#fbsum{color:var(--ink)}
+#fbset.hot{background:color-mix(in srgb,#f0a020 14%,var(--bg));border-color:color-mix(in srgb,#f0a020 60%,var(--bg))}#fbset.hot>summary#fbsum{color:var(--ink)}
 .fbn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:#d9822b;color:#fff;font-size:13px;margin-inline:8px}
 #fbsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}
 #fbsum{flex-wrap:wrap;gap:2px 0}
@@ -136,13 +136,14 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .fbok{font-size:20px;font-weight:800;color:var(--ok,#0b7a70);margin:10px 0}
 #fbbody a.wa{display:inline-flex;text-decoration:none;min-height:48px;align-items:center}
 #fbset,#vacset{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
-#vacset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;flex-wrap:wrap}#vacset.hot{background:#eef7f5;border-color:#9fd0c7}
+#vacset summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;flex-wrap:wrap}#vacset.hot{background:color-mix(in srgb,#2a8a7c 14%,var(--bg));border-color:color-mix(in srgb,#2a8a7c 55%,var(--bg))}
 #vacsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}#vacset p{margin:6px 0;font-size:14px}
 .vn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--pri,#0f6b62);color:#fff;font-size:13px;margin-inline:8px}
-.rp{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);margin-inline:4px}.rp.m{background:#e3eefc;color:#1d4f91}.rp.t{background:#f1e6fb;color:#6a2c91}
+.rp{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute);margin-inline:4px}.rp.m{background:color-mix(in srgb,#3b7dd8 22%,var(--bg));color:var(--ink)}.rp.t{background:color-mix(in srgb,#9b4fd0 22%,var(--bg));color:var(--ink)}
 .vov{font-size:13px;color:var(--mute)}.vbal{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:2px 0}.vbal small{color:var(--mute)}
+.vph{flex-basis:100%;font-size:13px;color:var(--mute)}.vdays{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%}.vd{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer}.vd:has(input:checked){border-color:#2a8a7c;background:color-mix(in srgb,#2a8a7c 20%,var(--bg))}.vd.off{color:var(--mute);border-style:dashed}.vd small{font-size:11px;color:var(--mute)}.vpart label.vd{flex-direction:row;font-size:14px}
 .vpart{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:6px;padding:8px;border-radius:8px;background:var(--chip)}.vpart[hidden]{display:none}.vpart label{display:flex;flex-direction:column;font-size:13px}.vpart input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
-.fba{display:flex;gap:6px;flex-wrap:wrap}.vnews{max-width:560px;margin:8px auto 0;background:#eef7f5;border:1px solid #9fd0c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.vnews[hidden]{display:none}.vov.x{color:var(--red);font-weight:700}
+.fba{display:flex;gap:6px;flex-wrap:wrap}.vnews{max-width:560px;margin:8px auto 0;background:color-mix(in srgb,#2a8a7c 16%,var(--bg));color:var(--ink);border:1px solid color-mix(in srgb,#2a8a7c 55%,var(--bg));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.vnews[hidden]{display:none}.vov.x{color:var(--red);font-weight:700}
 .vsum{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:15px}.vsum b{font-size:18px}
 #rolelist .rr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 #rolelist .rr span{display:flex;gap:2px}#rolelist label{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px}
@@ -153,6 +154,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #fbset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#fbset p{margin:6px 0;font-size:14px}
 #fbset select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);max-width:100%}
 .fbi{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.fbi small{display:block;color:var(--mute)}.fbi.done{opacity:.6}
+.nm.vacm{border-color:#2a8a7c;background:color-mix(in srgb,#2a8a7c 18%,var(--chip))}
 .nm.fbm{border-color:#c07a00;background:color-mix(in srgb,#f0a020 24%,var(--chip))}
 #dir{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));gap:10px;overflow:hidden}
 #dir[hidden]{display:none}
@@ -553,7 +555,7 @@ function build(r,d){
 }
 
 /* ---------- rendering ---------- */
-function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso);return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${f?' fbm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':''}>${f?'✉️ ':''}${esc(p.n)}</button>`}).join('')}
+function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso),v=!staff&&!f&&(()=>{try{return onVac(p.n,model.iso)}catch(_){return false}})();return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${f?' fbm':v?' vacm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':v?' title="בחופשה מאושרת"':''}>${f?'✉️ ':v?'🏖️ ':''}${esc(p.n)}</button>`}).join('')}
 function notes(row){return row.p.filter(p=>p.c||p.h).map(p=>esc(p.n+' · '+[p.h,p.c].filter(Boolean).join(' '))).join('<br>')}
 function render(){
  $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
@@ -1295,6 +1297,16 @@ function vacCount(d1,d2){let n=0;const hs=[];if(!d1)return{n,hs};const e=new Dat
   if(HOL.h[iso]){hs.push(fmtD(iso)+' '+HOL.h[iso]);continue} if(wd>4)continue;
   if(HOL.e[iso]){n+=.5;hs.push(fmtD(iso)+' '+HOL.e[iso]+' (½)');continue} n++}
  return{n,hs}}
+/* one calendar day: how much vacation it costs (Fri/Sat and holidays 0, ערב חג ½) */
+const dayVal=iso=>{const wd=new Date(iso+'T00:00Z').getUTCDay();return HOL.h[iso]||wd>4?0:HOL.e[iso]?.5:1};
+function dRange(d1,d2){const o=[];const e=new Date((d2&&d2>=d1?d2:d1)+'T00:00Z');for(const d=new Date(d1+'T00:00Z');d<=e;d.setUTCDate(d.getUTCDate()+1))o.push(d.toISOString().slice(0,10));return o}
+/* every day of an approved vacation, weekends and holidays included (the department works 24/7) */
+const vDays=v=>v.ds||dRange(v.d1,v.d2||v.d1);
+const dsCount=ds=>ds.reduce((a,d)=>a+dayVal(d),0);
+/* short text for a list of single days: 02, 04, 06/01 */
+function dsTxt(ds){if(!ds||!ds.length)return '';const by={};for(const d of ds){const k=d.slice(5,7);(by[k]=by[k]||[]).push(d.slice(8,10))}return Object.entries(by).map(([m,a])=>a.join(', ')+'/'+m).join(' · ')}
+const vTxt=v=>v.ds?dsTxt(v.ds):fbDates(v);
+const onVac=(n,iso)=>vacs.some(v=>vOn(v)&&phNorm(v.n)===phNorm(n)&&vDays(v).includes(iso));
 const vacN=n=>String(n).replace('.5','½').replace(/^0½$/,'½');
 async function encGet(doc){const f=await fsGet(PUBLIC_URL+'/'+doc);const s=f&&f.data&&f.data.stringValue;if(!s)return null;const d=JSON.parse(s);
  if(!phKey||!phDoc||d.salt!==phDoc.salt)return undefined;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},phKey,unb64u(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
@@ -1310,16 +1322,16 @@ const myVacs=()=>{try{return JSON.parse(localStorage.getItem(LSV)||'[]')}catch(_
 async function myDev(){try{const sub=await devSub();return sub?await subId(sub.endpoint):''}catch(_){return ''}}
 const vOn=v=>v.st!=='x';
 const ST={a:'אושרה',p:'אושרה חלקית',x:'לא אושרה'};
-function vacWho(d1,d2,not){const g={m:[],t:[],'':[]};for(const v of vacs)if(vOn(v)&&v.d1<=(d2||d1)&&d1<=(v.d2||v.d1)&&phNorm(v.n)!==phNorm(not||''))g[roleOf(v.n)].push(v.n);return g}
+function vacWho(d1,d2,not,days){const want=new Set(days||dRange(d1,d2||d1)),g={m:[],t:[],'':[]};for(const v of vacs)if(vOn(v)&&phNorm(v.n)!==phNorm(not||'')&&vDays(v).some(d=>want.has(d)))g[roleOf(v.n)].push(v.n);return g}
 /* days already approved this year for one person */
-const vacTaken=(n,y,not)=>vacs.filter(v=>vOn(v)&&v.id!==not&&phNorm(v.n)===phNorm(n)&&v.d1.slice(0,4)===String(y)).reduce((a,v)=>a+(v.d1.slice(0,4)===v.d2.slice(0,4)?v.days:vacCount(v.d1,y+'-12-31').n),0);
+const vacTaken=(n,y,not)=>vacs.filter(v=>vOn(v)&&v.id!==not&&phNorm(v.n)===phNorm(n)).reduce((a,v)=>a+dsCount(vDays(v).filter(d=>d.slice(0,4)===String(y))),0);
 /* the employee's own requests and what was decided */
 function myVacHtml(n){const L=myVacs().filter(x=>!n||phNorm(x.n)===phNorm(n)).slice(-8).reverse();if(!L.length)return '';
- return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+fbDates(v)+' ('+vacN(v.days)+')':ST[v.st||'a'];return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
+ return '<div class="vov"><b>הבקשות שלי:</b> '+L.map(x=>{const v=vacs.find(y=>y.id===x.id);const t=!v?'ממתינה':v.st==='p'?'אושרה חלקית: '+vTxt(v)+' ('+vacN(v.days)+')':ST[v.st||'a'];return esc(fbDates(x))+' – '+esc(t)}).join(' · ')+'</div>'}
 /* when the app opens: show the answer to the employee's own requests once */
 async function vacNews(){const L=myVacs();if(!L.length||!phKey)return;await loadVac();let seen={};try{seen=JSON.parse(localStorage.getItem(LSV+'.seen')||'{}')}catch(_){}
  const news=L.map(x=>[x,vacs.find(v=>v.id===x.id)]).filter(([x,v])=>v&&seen[x.id]!==(v.st||'a')+v.d1+v.d2);if(!news.length)return;
- const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(fbDates(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
+ const box=$('#vacnews');box.innerHTML=news.map(([x,v])=>`<div>🏖️ <b>בקשת החופשה ${esc(fbDates(x))}</b> ${v.st==='x'?'לא אושרה':v.st==='p'?'אושרה חלקית: '+esc(vTxt(v))+' ('+vacN(v.days)+' ימים)':'אושרה ✓'}</div>`).join('')+'<button class="btn" type="button" id="vacnewsok">הבנתי</button>';box.hidden=false;
  $('#vacnewsok').onclick=()=>{for(const [x,v] of news)seen[x.id]=(v.st||'a')+v.d1+v.d2;try{localStorage.setItem(LSV+'.seen',JSON.stringify(seen))}catch(_){}box.hidden=true}}
 
 const vacWhoTxt=g=>[['m','מומחים'],['t','מתמחים'],['','ללא שיוך']].filter(([k])=>g[k].length).map(([k,l])=>l+' '+g[k].length+': '+[...new Set(g[k])].join(', ')).join(' · ');
@@ -1329,7 +1341,7 @@ function vacSum(){const d1=$('#vd1').value,d2=$('#vd2').value,{n,hs}=vacCount(d1
  const mine=vacs.filter(v=>vOn(v)&&phNorm(v.n)===phNorm($('#fbn').value)&&v.d2>=d1.slice(0,4)+'-01-01');
  $('#vsum').innerHTML=`<b>${vacN(n)}</b> ימי חופשה`+(hs.length?`<div class="vov">${esc(hs.join(' · '))}</div>`:'')+
   `<div class="vov">${vacWhoTxt(g)?'באותם ימים כבר בחופשה מאושרת: '+esc(vacWhoTxt(g)):'אין עוד חופשות מאושרות באותם ימים.'}</div>`+
-  (mine.length?`<div class="vov">החופשות המאושרות שלך: ${mine.map(v=>esc(fbDates(v))+' ('+vacN(v.days)+')').join(', ')}</div>`:'')+myVacHtml($('#fbn').value)}
+  (mine.length?`<div class="vov">החופשות המאושרות שלך: ${mine.map(v=>esc(vTxt(v))+' ('+vacN(v.days)+')').join(', ')}</div>`:'')+myVacHtml($('#fbn').value)}
 async function vacForm(sent){const L=$('#fbbody'), today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  await loadVac();
  if(sent){await loadFbCfg();const tx=encodeURIComponent(vacText(sent));const to=fbCfg.wa.map(n=>({n,i:phones&&phIntl(phones[phNorm(n)]||'')})).filter(x=>x.i);
@@ -1355,33 +1367,32 @@ function vacRender(){const L=$('#vaclist');if(staff||!fbList)return;const pend=f
   return `<div class="fbi vreq" data-id="${x.id}"><div><b>${esc(m.n)}</b>${rolePill(m.n)} · ${esc(fbDates(m))} · <b>${vacN(m.days)}</b> ימים${m.c?`<div>${esc(m.c)}</div>`:''}
   <div class="vbal"><span>נוצלו ב-${y}: <b>${vacN(tk)}</b> ימים</span><span>יתרה שלא נוצלה: <b>—</b> <small>(תופיע אחרי טעינת נתוני משאבי אנוש)</small></span></div>
   <div class="vov">${vacWhoTxt(g)?'באותם ימים בחופשה: '+esc(vacWhoTxt(g)):'אין חופשות מאושרות באותם ימים.'}${o.length?' · ממתינים גם: '+esc(o.join(', ')):''}</div><small>נשלחה ${esc(fmtT(x.at))}</small>
-  <div class="vpart" hidden><label>מתאריך<input type="date" class="vp1" value="${m.d1}" min="${m.d1}" max="${m.d2}"></label><label>עד תאריך<input type="date" class="vp2" value="${m.d2}" min="${m.d1}" max="${m.d2}"></label><button class="btn pri" type="button" data-vpok="${x.id}">אישור ${vacN(m.days)} ימים</button></div></div>
+  <div class="vpart" hidden><div class="vph">סמנו את הימים שמאושרים (שישי, שבת וחג – לא נספרים, אבל נכנסים ללוח):</div><div class="vdays">${dRange(m.d1,m.d2||m.d1).map(d=>{const v=dayVal(d),wd=new Date(d+'T00:00Z').getUTCDay();return `<label class="vd${v?'':' off'}"><input type="checkbox" value="${d}" checked><b>${'אבגדהוש'[wd]}׳</b> ${fmtD(d)}${v===.5?' ½':''}${HOL.h[d]?`<small>${esc(HOL.h[d])}</small>`:HOL.e[d]?`<small>${esc(HOL.e[d])}</small>`:''}</label>`}).join('')}</div><button class="btn pri" type="button" data-vpok="${x.id}">אישור ${vacN(m.days)} ימים</button></div></div>
   <div class="fba"><button class="btn pri" type="button" data-vok="${x.id}">אישור</button><button class="btn" type="button" data-vpart="${x.id}">אישור חלקית</button><button class="btn" type="button" data-vno="${x.id}">דחייה</button></div></div>`}).join(''):'<p>אין בקשות ממתינות.</p>'}
 let vacShow=false;
 async function vacDecide(id,ok,part){const x=fbList.find(y=>y.id===id);if(!x)return;const m=$('#vacmsg');m.textContent='שומר…';
- const st=!ok?'x':part?'p':'a',d1=part?part[0]:x.m.d1,d2=part?part[1]:(x.m.d2||x.m.d1),days=part?vacCount(d1,d2).n:x.m.days;
+ const st=!ok?'x':part?'p':'a',d1=part?part[0]:x.m.d1,d2=part?part[part.length-1]:(x.m.d2||x.m.d1),days=part?dsCount(part):x.m.days;
  try{await loadVac();
-  vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1,d2,days:ok?days:0,st,rd1:x.m.d1,rd2:x.m.d2||x.m.d1,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
+  vacs=vacs.filter(v=>v.id!==id);vacs.push({id,n:x.m.n,d1,d2,...(part?{ds:part}:{}),days:ok?days:0,st,rd1:x.m.d1,rd2:x.m.d2||x.m.d1,at:Date.now()});vacs.sort((a,b)=>a.d1.localeCompare(b.d1));await encPut('vac',vacs);
   const dev=x.m.dev||'',F={done:{integerValue:String(Date.now())},st:{stringValue:st}};if(dev)F.dev={stringValue:dev};
   await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=done&updateMask.fieldPaths=st'+(dev?'&updateMask.fieldPaths=dev':''),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:F})});
   let pushed='';if(dev){try{await sendPush(VAC_ANS,SITE_URL,'vac-'+id,'d:'+id,dev);pushed=' · נשלחה התראה לטלפון של העובד/ת'}catch(_){pushed=' · ההתראה לעובד/ת תישלח אוטומטית תוך כשעה'}}else pushed=' · לעובד/ת אין התראות פעילות – התשובה תופיע כשיפתח/תפתח את האפליקציה';
   const rng=(a,b)=>a!==b?'מ-'+fmtD(a)+' עד '+fmtD(b):'ב-'+fmtD(a);
-  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+rng(x.m.d1,x.m.d2||x.m.d1)+(st==='a'?' אושרה ✓':st==='p'?' אושרה חלקית: '+rng(d1,d2)+' ('+vacN(days)+' ימים)':' לא אושרה'));
-  vacShow=true;await fbRefresh();m.innerHTML=esc((st==='a'?'✓ אושרה: ':st==='p'?'✓ אושרה חלקית ('+fbDates({d1,d2})+'): ':'נדחתה: ')+x.m.n+pushed)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
+  const i=phones&&phIntl(phones[phNorm(x.m.n)]||''),tx=encodeURIComponent('בקשת החופשה שלך '+rng(x.m.d1,x.m.d2||x.m.d1)+(st==='a'?' אושרה ✓':st==='p'?' אושרה חלקית: '+dsTxt(part)+' ('+vacN(days)+' ימים)':' לא אושרה'));
+  vacShow=true;await fbRefresh();m.innerHTML=esc((st==='a'?'✓ אושרה: ':st==='p'?'✓ אושרה חלקית ('+dsTxt(part)+'): ':'נדחתה: ')+x.m.n+pushed)+(i?` <a class="btn wa" href="https://wa.me/${i}?text=${tx}" target="_blank" rel="noopener">📲 להודיע ל${esc(x.m.n)} ב-WhatsApp</a>`:'');vacTab()}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}}
 const VAC_ANS='🏖️ התקבלה תשובה לבקשת החופשה שלך';
 $('#vaclist').addEventListener('click',e=>{const a=e.target.closest('[data-vok]'),b=e.target.closest('[data-vno]'),c=e.target.closest('[data-vpart]'),d=e.target.closest('[data-vpok]');
  if(a)vacDecide(a.dataset.vok,true);else if(b&&confirm('לדחות את הבקשה?'))vacDecide(b.dataset.vno,false);
  else if(c){const p=c.closest('.vreq').querySelector('.vpart');p.hidden=!p.hidden}
- else if(d){const r=d.closest('.vreq'),p1=r.querySelector('.vp1').value,p2=r.querySelector('.vp2').value,x=fbList.find(y=>y.id===d.dataset.vpok);
-  if(!p1||!p2||p2<p1||p1<x.m.d1||p2>(x.m.d2||x.m.d1)){alert('בחרו תאריכים בתוך הבקשה');return} if(!vacCount(p1,p2).n){alert('בתאריכים האלה אין ימי עבודה');return}
-  vacDecide(d.dataset.vpok,true,[p1,p2])}});
-$('#vaclist').addEventListener('input',e=>{const r=e.target.closest('.vreq');if(!r||!e.target.matches('.vp1,.vp2'))return;const p1=r.querySelector('.vp1'),p2=r.querySelector('.vp2');if(e.target===p1&&p2.value<p1.value)p2.value=p1.value;
- r.querySelector('[data-vpok]').textContent='אישור '+vacN(vacCount(p1.value,p2.value).n)+' ימים'});
+ else if(d){const ds=[...d.closest('.vreq').querySelectorAll('.vdays input:checked')].map(i=>i.value).sort();
+  if(!ds.length){alert('לא סומן אף יום');return} vacDecide(d.dataset.vpok,true,ds)}});
+$('#vaclist').addEventListener('change',e=>{const r=e.target.closest('.vreq');if(!r||!e.target.closest('.vdays'))return;const ds=[...r.querySelectorAll('.vdays input:checked')].map(i=>i.value);
+ r.querySelector('[data-vpok]').textContent='אישור '+vacN(dsCount(ds))+' ימים ('+ds.length+' תאריכים)'});
 /* settings: approved list and holidays */
 function vacTab(){const y=new Date().getFullYear(),today=new Date().toISOString().slice(0,10);
  const up=vacs.filter(v=>vOn(v)&&(v.d2||v.d1)>=today);
- $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(fbDates(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
+ $('#vacok').innerHTML=!phKey?'<p>הזינו את קוד המחלקה (בלשונית ״טלפוני צוות״).</p>':up.length?up.map(v=>`<div class="fbi"><div><b>${esc(v.n)}</b>${rolePill(v.n)} · ${esc(vTxt(v))} · ${vacN(v.days)} ימים${v.st==='p'?` <small>(חלקית מתוך ${esc(fbDates({d1:v.rd1,d2:v.rd2}))})</small>`:''}</div><button class="btn" type="button" data-vdel="${esc(v.id)}">ביטול</button></div>`).join(''):'<p>אין חופשות מאושרות קרובות.</p>';
  const all=Object.entries(HOL.h).map(([d,n])=>[d,n,'']).concat(Object.entries(HOL.e).map(([d,n])=>[d,n,'e'])).filter(([d])=>d>=y+'-01-01'&&d<=(y+1)+'-12-31').sort();
  $('#vachol').innerHTML=all.map(([d,n,e])=>`<div class="${e}">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'][new Date(d+'T00:00Z').getUTCDay()]} ${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} · ${esc(n)}${e?' (½)':''}</div>`).join('')}
 $('#vacdays').addEventListener('toggle',async()=>{if(!$('#vacdays').open)return;await loadVac();vacTab()});
