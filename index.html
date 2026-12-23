@@ -50,7 +50,28 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
 .sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
 @media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.bar{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,transparent)}
+.brow{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center}.brow .btn{padding-inline:12px}.brow.b2{margin-top:8px}
+.stp{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;font-size:12px;margin-inline-end:6px;background:rgb(255 255 255/.25)}
+.btn:not(.pri) .stp{background:var(--chip);color:var(--ink)}
+.arr{color:var(--mute);opacity:.5;margin-inline:-2px}.brow .sp{flex:1}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+.pmenu{position:relative}.pmenu>summary{list-style:none}.pmenu>summary::-webkit-details-marker{display:none}
+.pmenu .dd{position:absolute;bottom:calc(100% + 6px);inset-inline-end:0;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.15);padding:6px;display:grid;gap:4px;min-width:220px}
+.pmenu .dd .btn{justify-content:flex-start;border-color:transparent}.pmenu .dd .ck{padding:6px 12px}
+@media(max-width:600px){.arr{display:none}}
+#setbox{margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+#setbox>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.stabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.stab{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:8px 10px;min-height:44px;cursor:pointer}
+.stab.on{color:var(--pri,#0f6b62);border-bottom-color:currentColor}
+#setbox .sp1{border:0!important;padding:0 2px!important;margin:0!important}#setbox .sp1>summary{display:none}#setbox .sp1:not(.on){display:none}
+#fbcfgset .pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}#fbcfgset p{margin:6px 0;color:var(--mute);font-size:14px}
+#fbcfgset input:not([type]){font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);flex:1 1 120px}
+#fbset.hot{background:#fff7e6;border-color:#f2c46d}#fbset.hot>summary#fbsum{color:var(--ink)}
+.fbn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:#d9822b;color:#fff;font-size:13px;margin-inline:8px}
+#fbsum small{font-weight:400;color:var(--mute);margin-inline-start:6px}
+#fbsum{flex-wrap:wrap;gap:2px 0}
 .btn{position:relative;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 #prevbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#14181b;color:#fff;font-weight:700}
@@ -275,24 +296,34 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
- <div class="bar ao">
-  <label class="btn pri ao" for="file">טעינת קובץ XLS<input id="file" type="file" class="vh"></label>
-  <label class="btn ao" for="opsfile">טעינת תוכנית ניתוחים<input id="opsfile" type="file" accept=".csv,.xlsx,.xls,text/csv" class="vh"></label>
+ <div class="bar ao" id="abar">
+  <div class="brow">
+  <label class="btn pri ao" for="file"><span class="stp">1</span>טעינת קובץ XLS<input id="file" type="file" class="vh"></label><span class="arr" aria-hidden="true">←</span>
+  <label class="btn ao" for="opsfile"><span class="stp">2</span>טעינת תוכנית ניתוחים<input id="opsfile" type="file" accept=".csv,.xlsx,.xls,text/csv" class="vh"></label><span class="arr" aria-hidden="true">←</span>
   <select class="btn ao" id="edday" aria-label="עריכת יום שפורסם"><option value="">עריכת יום שפורסם…</option></select>
-  <button class="btn ao" id="undo" type="button" hidden>↶ ביטול שינוי</button>
-  <button class="btn ao" id="pdf" type="button">הורדת PDF ‏(A4)</button>
-  <label class="ck ao" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> הדפסה ו-PDF בשחור-לבן</label>
-  <button class="btn ao" id="print" type="button" hidden>הדפסה</button>
-  <button class="btn pri ao" id="pub" type="button" hidden>פרסום לצוות</button>
+  <button class="btn ao" id="undo" type="button" hidden>↶ ביטול שינוי</button><span class="arr" aria-hidden="true">←</span>
+  <button class="btn pri ao" id="pub" type="button" hidden><span class="stp">3</span>פרסום לצוות</button>
   <label class="ck ao" id="nck" hidden><input type="checkbox" id="notify" checked> התראה לצוות</label>
-  <button class="btn ao" id="asstaff" type="button">צפייה כעובד</button>
   <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
-  <button class="btn ao" id="out" type="button">יציאה</button>
+  </div>
+  <div class="brow b2">
+  <span id="pubst"></span><span id="msg"></span><span class="sp"></span>
+  <details class="pmenu ao" id="pmenu"><summary class="btn">🖨️ הדפסה ו-PDF ▾</summary><div class="dd">
+   <button class="btn" id="print" type="button" hidden>🖨️ הדפסה</button>
+   <button class="btn" id="pdf" type="button">⬇️ הורדת PDF ‏(A4)</button>
+   <label class="ck" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> בשחור-לבן</label></div></details>
+  <button class="btn ghost ao" id="asstaff" type="button">👁 צפייה כעובד</button>
+  <button class="btn ghost ao" id="out" type="button">יציאה</button>
   <select class="btn" id="daysel" hidden aria-label="יום"></select>
-  <span id="msg"></span>
-  <span id="pubst"></span>
+  </div>
  </div>
- <details class="ao" id="pset" hidden><summary>הגדרת התראות לצוות</summary>
+ <details class="ao" id="fbset" hidden><summary id="fbsum">הודעות מהצוות</summary>
+  <div class="pr"><label class="ck"><input type="checkbox" id="fball"> הצגת הודעות שטופלו</label><button class="btn" id="fbref" type="button">רענון</button></div>
+  <div id="fblist"></div><p id="fbmsg" aria-live="polite"></p>
+ </details>
+ <details class="ao" id="setbox" hidden><summary>⚙️ הגדרות</summary>
+ <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button></div>
+ <details class="ao sp1" id="pset"><summary>הגדרת התראות לצוות</summary>
   <p id="pstate"></p>
   <div class="pr"><button class="btn" id="pkeys" type="button">יצירת מפתחות התראה</button></div>
   <div id="pkeyout" hidden><p>העתיקו את המפתח הפרטי ושמרו אותו ב-GitHub כסוד בשם VAPID_PRIVATE. הוא מוצג פעם אחת בלבד.</p><textarea id="ppriv" readonly></textarea><div class="pr"><button class="btn" id="pcopy" type="button">העתקה</button></div></div>
@@ -301,16 +332,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <p id="pdev"></p>
   <div class="pr"><button class="btn" id="ptestme" type="button">בדיקה רק במכשיר הזה (פתחו מהטלפון)</button><span id="pmsg2"></span></div>
  </details>
- <details class="ao" id="fbset" hidden><summary id="fbsum">הודעות מהצוות</summary>
-  <div class="pr"><label class="ck"><input type="checkbox" id="fball"> הצגת הודעות שטופלו</label><button class="btn" id="fbref" type="button">רענון</button></div>
-  <div id="fblist"></div><p id="fbmsg" aria-live="polite"></p>
-  <p><b>WhatsApp:</b> אחרי השליחה העובד/ת יכול/ה לשלוח את ההודעה גם ב-WhatsApp אל (מתוך טלפוני הצוות):</p><div id="fbwa" class="fbck"></div>
-  <p><b>התראות על הודעה חדשה</b> מגיעות לטלפונים שברשימה:</p><div id="fbdevs"></div>
-  <p id="fbdev"></p><div class="pr"><button class="btn" id="fbme" type="button" hidden></button></div>
-  <p>טלפון של מי שאינו מנהל/ת (למשל מזכירת המחלקה): בטלפון שלו/ה – לפתוח את הסידור, להפעיל 🔔, ולהקריא לכם את ״קוד המכשיר״ שמופיע מתחת. כאן:</p>
-  <div class="pr"><input id="fbcode1" placeholder="קוד מכשיר" aria-label="קוד מכשיר" autocomplete="off"><input id="fbcode2" placeholder="שם" aria-label="שם" autocomplete="off"><button class="btn" id="fbadd" type="button">הוספה</button></div>
- </details>
- <details class="ao" id="dirset" hidden><summary>ספר טלפונים – מחלקות אחרות (מוצפן באותו קוד)</summary>
+ <details class="ao sp1" id="dirset"><summary>ספר טלפונים – מחלקות אחרות (מוצפן באותו קוד)</summary>
   <p>שורה לכל מספר: מחלקה, שם, תפקיד, טלפון. אפשר להדביק ארבע עמודות מ-Excel. תפקיד לא חובה. מספר פנימי קצר (שלוחה) גם מתקבל.</p>
   <p><b>הוספת מספרים חדשים</b> – הם מתווספים לספר, הקיימים נשארים. אותה מחלקה ואותו שם – המספר מתעדכן.</p>
   <textarea id="diradd" class="dirsm" placeholder="ילדים, ד״ר לוי, , 050-1234567" autocomplete="off" spellcheck="false"></textarea>
@@ -321,7 +343,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><button class="btn" id="dirsave" type="button">שמירת כל הרשימה</button></div>
   <p id="dirmsg" aria-live="polite"></p>
  </details>
- <details class="ao" id="phset" hidden><summary>טלפוני צוות (מוצפנים בקוד)</summary>
+ <details class="ao sp1" id="phset"><summary>טלפוני צוות (מוצפנים בקוד)</summary>
   <p>שורה לכל עובד: שם בדיוק כמו בסידור, פסיק, טלפון. אפשר גם להדביק שתי עמודות מ-Excel. שורה בלי טלפון פשוט לא נשמרת.</p>
   <textarea id="phtxt" placeholder="בוריסובסקי, 050-1234567" autocomplete="off" spellcheck="false"></textarea>
   <div class="pr"><button class="btn" id="phnames" type="button">הוספת כל השמות מהסידורים</button><label class="btn">טעינת קובץ CSV<input id="phfile" type="file" accept=".csv,.txt,text/csv,text/plain" class="vh"></label></div>
@@ -329,6 +351,16 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="pr"><input type="password" id="phcode" placeholder="קוד מחלקה" autocomplete="new-password" aria-label="קוד מחלקה"><input type="password" id="phcode2" placeholder="שוב את הקוד" autocomplete="new-password" aria-label="אימות הקוד"></div>
   <div class="pr"><button class="btn pri" id="phsave" type="button">הצפנה ושמירה</button><button class="btn" id="phdel" type="button">מחיקת הרשימה</button></div>
   <p id="phmsg" aria-live="polite"></p>
+ </details>
+ <details class="ao sp1" id="fbcfgset"><summary>הודעות: נמענים ומכשירים</summary>
+  <p><b>WhatsApp:</b> אחרי השליחה העובד/ת יכול/ה לשלוח את ההודעה גם ב-WhatsApp אל (מתוך טלפוני הצוות):</p><div id="fbwa" class="fbck"></div>
+  <p><b>התראות על הודעה חדשה</b> מגיעות לטלפונים שברשימה:</p><div id="fbdevs"></div>
+  <p id="fbdev"></p><div class="pr"><button class="btn" id="fbme" type="button" hidden></button></div>
+  <p>טלפון של מי שאינו מנהל/ת (למשל מזכירת המחלקה): בטלפון שלו/ה – לפתוח את הסידור, להפעיל 🔔, ולהקריא לכם את ״קוד המכשיר״ שמופיע מתחת. כאן:</p>
+  <div class="pr"><input id="fbcode1" placeholder="קוד מכשיר" aria-label="קוד מכשיר" autocomplete="off"><input id="fbcode2" placeholder="שם" aria-label="שם" autocomplete="off"><button class="btn" id="fbadd" type="button">הוספה</button></div>
+  <p id="fbcmsg" aria-live="polite"></p>
+  <div class="pr"><button class="btn" id="fblog" type="button">יומן כל ההודעות מהצוות</button></div>
+ </details>
  </details>
  <section id="opsrev" class="ao" hidden aria-label="שיוך תוכנית הניתוחים"></section>
  <div class="kpis ao" id="kpis"></div>
@@ -719,7 +751,7 @@ function showStaff(){
  else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
 }
 function startAdmin(){
- staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#pset').hidden=false; $('#phset').hidden=false; $('#dirset').hidden=false; $('#fbset').hidden=false; fbRefresh(); pushState();
+ staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#setbox').hidden=false; fbRefresh(); pushState();
  $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
  try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=calOk(c)?c:CAL0}catch(_){cal=CAL0}
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
@@ -1229,25 +1261,38 @@ async function fbLoad(){
   if(phKey&&g('salt')===phDoc.salt){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(g('iv'))},phKey,unb64u(g('ct')));it.m=JSON.parse(new TextDecoder().decode(pt))}catch(_){}}
   fbList.push(it)}
  fbList.sort((a,b)=>b.at-a.at); fbIndex(); }
+let fbAll=false;const fbM=()=>$('#fbcfgset').open?$('#fbcmsg'):$('#fbmsg');
 function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m)fbOpen.set(it.m.n,(fbOpen.get(it.m.n)||[]).concat(it.m));
- const n=(fbList||[]).filter(x=>!x.done).length;$('#fbsum').textContent='הודעות מהצוות'+(n?' ('+n+' פתוחות)':'');$('#fbset').classList.toggle('hot',n>0)}
+ const op=(fbList||[]).filter(x=>!x.done),n=op.length,brief=op.filter(x=>x.m).slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)+' · '+x.m.r).join('  |  ');
+ $('#fbsum').innerHTML='✉️ הודעות מהצוות'+(n?'<span class="fbn">'+n+'</span><small>'+esc(brief)+(n>3?' …':'')+'</small>':'');
+ $('#fbset').classList.toggle('hot',n>0);if(!staff)$('#fbset').hidden=!n&&!fbAll}
 const fbOn=(n,iso)=>(fbOpen.get(n)||[]).some(m=>iso>=m.d1&&iso<=(m.d2||m.d1));
 function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
  if(!phKey){L.innerHTML='<p>כדי לקרוא את ההודעות הזינו את קוד המחלקה (בחלק ״טלפוני צוות״ או בספר הטלפונים).</p>';return}
  const show=fbList.filter(x=>$('#fball').checked||!x.done);
  L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
-async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();fbRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e)}}
-$('#fbset').addEventListener('toggle',async()=>{if(!$('#fbset').open)return;await fbRefresh();await loadFbCfg();
+async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();fbRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
+$('#fbset').addEventListener('toggle',async()=>{if($('#fbset').open)await fbRefresh()});
+$('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)return;if(fbList===undefined||fbList===null)await fbRefresh().catch(()=>{});await loadFbCfg();
  const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[], sel=new Set(fbCfg.wa.map(phNorm));
  $('#fbwa').innerHTML=ns.length?ns.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"${sel.has(n)?' checked':''}> ${esc(n)}</label>`).join(''):'<p>קודם פתחו את ״טלפוני צוות״ עם קוד המחלקה.</p>';fbDev()});
 $('#fball').addEventListener('change',fbRender);
+$('#setbox').addEventListener('click',e=>{const t=e.target.closest('.stab');if(!t)return;
+ for(const b of document.querySelectorAll('.stab'))b.classList.toggle('on',b===t);
+ for(const id of ['pset','phset','dirset','fbcfgset']){const d=$('#'+id),on=id===t.dataset.t;d.classList.toggle('on',on);if(d.open!==on)d.open=on}});
+$('#setbox').addEventListener('toggle',()=>{if($('#setbox').open&&!document.querySelector('.stab.on'))document.querySelector('.stab').click()});
+/* the admin page notices new staff messages by itself: when it comes back to the front, and every 3 minutes */
+let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh()};
+document.addEventListener('visibilitychange',fbPoll);setInterval(fbPoll,180000);
+$('#fblog').addEventListener('click',()=>{fbAll=true;$('#fbset').hidden=false;$('#fbset').open=true;$('#fball').checked=true;fbRender();$('#fbset').scrollIntoView({block:'start'})});
+for(const id of ['print','pdf'])$('#'+id).addEventListener('click',()=>{$('#pmenu').open=false});
 $('#fbref').addEventListener('click',fbRefresh);
 $('#fblist').addEventListener('click',async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');if(!d&&!x)return;
  try{if(d)await fetch(REPORTS_URL+'/'+d.dataset.done+'?key='+FB.apiKey+'&updateMask.fieldPaths=done',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{done:{integerValue:String(Date.now())}}})});
   else{if(!confirm('למחוק את ההודעה?'))return;await fetch(REPORTS_URL+'/'+x.dataset.del+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}
   await fbRefresh()}catch(err){$('#fbmsg').textContent='שגיאה: '+(err.message||err)}});
 $('#fbwa').addEventListener('change',async()=>{const v=[...document.querySelectorAll('#fbwa input:checked')].map(i=>i.value);
- try{await fsPut(PUBLIC_URL+'/fbcfg',{wa:str(JSON.stringify(v))},true);fbCfg={wa:v};$('#fbmsg').textContent=v.length?'WhatsApp: '+v.join(', '):'בלי WhatsApp'}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
+ try{await fsPut(PUBLIC_URL+'/fbcfg',{wa:str(JSON.stringify(v))},true);fbCfg={wa:v};fbM().textContent=v.length?'WhatsApp: '+v.join(', '):'בלי WhatsApp'}catch(e){fbM().textContent='שגיאה: '+(e.message||e)}});
 /* which phones get a push when a message arrives: the admins' own devices */
 let fbLab={};
 async function fbAdm(){try{const f=await fsGet(CONFIG_URL+'/adminsubs',true);fbLab=f&&f.labels&&f.labels.stringValue?JSON.parse(f.labels.stringValue):{};return f&&f.ids&&f.ids.stringValue?JSON.parse(f.ids.stringValue):[]}catch(_){return []}}
@@ -1258,8 +1303,8 @@ async function fbDev(){const sub=await devSub(),ids=await fbAdm(),me=sub&&await 
  $('#fbme').hidden=!sub;$('#fbme').textContent=on?'הפסקת ההתראות בטלפון הזה':'קבלת התראות על הודעות בטלפון הזה';$('#fbme').dataset.on=on?'1':''}
 $('#fbme').addEventListener('click',async()=>{const sub=await devSub();if(!sub)return;const me=await subId(sub.endpoint);let ids=await fbAdm();
  if($('#fbme').dataset.on)ids=ids.filter(x=>x!==me);else{ids=[...new Set([...ids,me])];fbLab[me]=fbLab[me]||'מנהל/ת'}
- try{await fbSave(ids);fbDev()}catch(e){$('#fbmsg').textContent='שגיאה: '+(e.message||e)}});
-$('#fbdevs').addEventListener('click',async e=>{const b=e.target.closest('[data-rmdev]');if(!b)return;let ids=await fbAdm();ids=ids.filter(x=>x!==b.dataset.rmdev);try{await fbSave(ids);fbDev()}catch(err){$('#fbmsg').textContent='שגיאה: '+(err.message||err)}});
+ try{await fbSave(ids);fbDev()}catch(e){fbM().textContent='שגיאה: '+(e.message||e)}});
+$('#fbdevs').addEventListener('click',async e=>{const b=e.target.closest('[data-rmdev]');if(!b)return;let ids=await fbAdm();ids=ids.filter(x=>x!==b.dataset.rmdev);try{await fbSave(ids);fbDev()}catch(err){fbM().textContent='שגיאה: '+(err.message||err)}});
 $('#fbadd').addEventListener('click',async()=>{const c=clean($('#fbcode1').value).replace(/\s/g,''),n=clean($('#fbcode2').value),m=$('#fbmsg');
  if(c.length<6){m.textContent='קוד המכשיר הוא 6 תווים';return}
  try{const r=await fetch(SUBS_URL+'?key='+FB.apiKey+'&pageSize=300&mask.fieldPaths=at',{headers:{Authorization:'Bearer '+await token()}});const j=await r.json();
