@@ -349,6 +349,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .row.need{background:color-mix(in srgb,#f59e0b 14%,var(--bg));box-shadow:inset 3px 0 0 #f59e0b}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:600;color:light-dark(#b45309,#fbbf24)}
 .or{font-size:13px;color:var(--mute)}
+.bkpw{color:var(--red);border-color:var(--red);font-weight:700}.bkpc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14.5px}.bkpc input{width:18px;height:18px}#person hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .drsl:empty{display:none}.drsl{margin-bottom:12px}.drsi{display:flex;gap:6px;margin:5px 0}.drsi .btn:first-child{flex:1;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.drsi small{font-size:12px;color:var(--mute);font-weight:400}
 #drsst{font-size:13px;color:var(--mute)}#drsst:empty{display:none}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
 @media print{#dayside{display:none!important}}
@@ -411,6 +412,8 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
    <label class="ck" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> בשחור-לבן</label></div></details>
   <button class="btn ao" id="nokbtn" type="button">📋 נוכחות</button>
   <button class="btn ao" id="tplbtn" type="button">🧩 תבניות</button>
+  <button class="btn ao" id="bkpbtn" type="button">💾 גיבוי</button>
+  <button class="btn ao bkpw" id="bkpwarn" type="button" hidden></button>
   <button class="btn ghost ao" id="asstaff" type="button">👁 צפייה כעובד</button>
   <button class="btn ghost ao" id="out" type="button">יציאה</button>
   <select class="btn" id="daysel" hidden aria-label="יום"></select>
@@ -953,7 +956,7 @@ function startAdmin(){
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
  if(!raw||!raw.rows) raw=pub?pub.raw:null;
  $('#loading').textContent='טענו קובץ XLS כדי להתחיל.';
- render(); pubStatus();
+ render(); pubStatus(); setTimeout(()=>{try{bkpWarn()}catch(_){}},1500);
 }
 function pubStatus(){
  const st=$('#pubst'), wa=$('#wa');
@@ -2040,6 +2043,55 @@ async function drsList(box){box.innerHTML='<p class="nrh">טוען טיוטות 
  box.onclick=async e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-drop]');
   if(o){if(raw&&undoStack.length&&!raw.dk&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;drsOpen(o.dataset.open)}
   if(x&&confirm('למחוק את הטיוטה ל'+x.dataset.drop.split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
+
+/* ---------- backup: every document of the database to one file (encrypted parts stay encrypted), restore from it ---------- */
+const BKP_COLS=['days','public','config','reports','subs'],BKP_DAYS=7,DOCS_URL=DAYS_URL.replace(/\/days$/,'');
+const BKP_URL=CONFIG_URL+'/bkp';
+async function bkpList(col){const out=[];let pt='';
+ do{const r=await fetch(DOCS_URL+'/'+col+'?pageSize=300&key='+FB.apiKey+(pt?'&pageToken='+encodeURIComponent(pt):''),{cache:'no-store',headers:{Authorization:'Bearer '+await token()}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error(errText(j.error&&j.error.status||('HTTP '+r.status)));e.st=r.status;throw e}
+  const j=await r.json();for(const d of j.documents||[])out.push({id:d.name.split('/').pop(),fields:d.fields||{},ut:d.updateTime});pt=j.nextPageToken||''}while(pt);return out}
+async function bkpInfo(){try{const f=await fsGet(BKP_URL,true);return f&&f.at?{at:+f.at.integerValue,by:f.by?f.by.stringValue:'',n:f.n?+f.n.integerValue:0}:null}catch(_){return null}}
+function bkpAgo(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'היום':d===1?'אתמול':'לפני '+d+' ימים'}
+async function bkpWarn(){const b=$('#bkpwarn');if(!b||staff)return;const i=await bkpInfo();const old=!i||Date.now()-i.at>BKP_DAYS*864e5;b.hidden=!old;
+ if(old)b.textContent=i?'⚠︎ גיבוי אחרון '+bkpAgo(i.at)+' – לגבות':'⚠︎ עוד לא נעשה גיבוי – לגבות'}
+function bkpSave(obj,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function bkpMake(msg,tag){const B={app:'DailySchedule',v:1,project:FB.projectId,at:Date.now(),by:myName(),cols:{}},skip=[];let n=0;
+ for(const c of BKP_COLS){msg&&(msg.textContent='קורא '+c+'…');try{B.cols[c]=await bkpList(c);n+=B.cols[c].length}catch(e){skip.push(c)}}
+ if(!B.cols.days||!B.cols.config)throw new Error('לא ניתן לקרוא את הנתונים (האם אתם מחוברים כמנהלים?)');
+ const d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+ bkpSave(B,'DailySchedule-backup-'+(tag?tag+'-':'')+ds+'.json');
+ if(!tag)try{await fsPut(BKP_URL,{at:{integerValue:String(B.at)},by:str(B.by),n:{integerValue:String(n)}},true)}catch(_){}
+ return {n,skip}}
+async function bkpForm(){const el=$('#person');el.hidden=false;el._target=null;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>💾 גיבוי</h3>
+ <p class="nrh" id="bkpi">בודק מתי היה הגיבוי האחרון…</p>
+ <button class="btn pri" id="bkpgo" type="button" style="width:100%">💾 הורדת גיבוי מלא עכשיו</button>
+ <p class="nrh">קובץ אחד עם כל הנתונים: סידורים שפורסמו, נוכחות, קבצי משמרות, תבניות, טיוטות, טלפונים, חופשות, הודעות ותוכניות ניתוחים. החלקים המוצפנים נשארים מוצפנים בקובץ – בלי קוד המחלקה אי אפשר לקרוא אותם. שמרו את הקובץ במחשב, ב-Google Drive או בדיסק-און-קי.</p>
+ <p class="nrh"><b>חשוב:</b> שמרו את קוד המחלקה במקום בטוח מחוץ לאפליקציה. בלי הקוד גם הגיבוי לא יעזור.</p>
+ <hr><h4>שחזור מגיבוי</h4>
+ <label class="btn" style="display:block;text-align:center">📂 בחירת קובץ גיבוי<input type="file" class="vh" id="bkpf" accept=".json,application/json"></label>
+ <div id="bkpr"></div><p class="nrh" id="bkpm" aria-live="polite"></p>`;
+ bkpInfo().then(i=>{const e=$('#bkpi');if(e)e.textContent=i?'הגיבוי האחרון: '+new Date(i.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' ('+bkpAgo(i.at)+')'+(i.by?' · '+i.by:'')+(i.n?' · '+i.n+' רשומות':''):'עוד לא נעשה גיבוי.'});
+ $('#bkpgo').onclick=async e=>{const b=e.target,m=$('#bkpm');b.disabled=true;try{const r=await bkpMake(m);m.textContent='✓ הקובץ ירד: '+r.n+' רשומות'+(r.skip.length?' (לא נקראו: '+r.skip.join(', ')+')':'')+'. שמרו אותו במקום בטוח.';bkpWarn();bkpInfo().then(i=>{if(i&&$('#bkpi'))$('#bkpi').textContent='הגיבוי האחרון: עכשיו'})}catch(err){m.textContent='שגיאה: '+(err.message||err)}b.disabled=false};
+ $('#bkpf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#bkpm'),box=$('#bkpr');let B;
+  try{B=JSON.parse(await f.text());if(B.app!=='DailySchedule'||!B.cols)throw 0}catch(_){m.textContent='זה לא קובץ גיבוי של האפליקציה.';return}
+  if(B.project!==FB.projectId){m.textContent='הקובץ שייך לפרויקט אחר.';return}
+  const NAMES={days:'סידורים שפורסמו (כולל ניתוחים)',public:'נתונים לצוות (לוח לימודים, התראות)',config:'נתוני מנהלים (נוכחות, משמרות, תבניות, טיוטות, טלפונים, חופשות)',reports:'הודעות מהצוות',subs:'מכשירים שנרשמו להתראות'};
+  box.innerHTML=`<p><b>גיבוי מ-${new Date(B.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b>${B.by?' · '+esc(B.by):''}</p>`+
+   Object.keys(B.cols).map(c=>`<label class="bkpc"><input type="checkbox" value="${c}"${c==='subs'?'':' checked'}> ${NAMES[c]||c} · ${B.cols[c].length}</label>`).join('')+
+   `<label class="bkpc"><input type="radio" name="bkpmode" value="miss" checked> רק מה שחסר עכשיו (לא נוגע בקיים)</label><label class="bkpc"><input type="radio" name="bkpmode" value="all"> להחזיר הכול למצב הגיבוי (מחליף את הקיים)</label>
+   <button class="btn pri" id="bkpdo" type="button" style="width:100%">שחזור</button><p class="nrh">לפני השחזור יורד אוטומטית גיבוי של המצב הנוכחי, כדי שאפשר יהיה לחזור אליו.</p>`;
+  $('#bkpdo').onclick=async ev=>{const cols=[...box.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value),mode=box.querySelector('input[name=bkpmode]:checked').value;if(!cols.length)return;
+   if(!confirm((mode==='all'?'להחזיר למצב הגיבוי':'להשלים מהגיבוי את מה שחסר')+':\n• '+cols.map(c=>NAMES[c]||c).join('\n• ')+'\n\nלהמשיך?'))return;
+   ev.target.disabled=true;try{m.textContent='מוריד גיבוי של המצב הנוכחי…';await bkpMake(m,'before-restore');
+    let w=[];for(const c of cols){let have=new Set();if(mode==='miss'){try{have=new Set((await bkpList(c)).map(d=>d.id))}catch(_){}}
+     for(const d of B.cols[c])if(mode==='all'||!have.has(d.id))w.push({update:{name:'projects/'+FB.projectId+'/databases/(default)/documents/'+c+'/'+d.id,fields:d.fields}})}
+    let k=0;for(let i=0;i<w.length;i+=200){m.textContent='משחזר… '+k+'/'+w.length;const r=await fetch(DOCS_URL+':commit?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({writes:w.slice(i,i+200)})});
+     if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status))+' (שוחזרו '+k+' מתוך '+w.length+')')}k+=Math.min(200,w.length-i)}
+    m.textContent='✓ שוחזרו '+w.length+' רשומות. טוענים מחדש את האתר…';NOKC&&Object.keys(NOKC).forEach(x=>delete NOKC[x]);setTimeout(()=>location.reload(),2500)}
+   catch(err){m.textContent='שגיאה: '+(err.message||err);ev.target.disabled=false}}}}
+$('#bkpbtn').addEventListener('click',bkpForm);$('#bkpwarn').addEventListener('click',bkpForm);
 
 /* admin: the log */
 async function fbLoad(){
