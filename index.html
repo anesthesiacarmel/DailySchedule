@@ -240,6 +240,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 @media(max-width:600px){#opsrev .og{grid-template-columns:1fr}}
 .row.dim{display:none}
 .nms{display:flex;flex-wrap:wrap;gap:4px}
+.lbn{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.3}
 .ednotes{display:flex;flex-direction:column;gap:6px}.ednl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ednote{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 .addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
 .nrf,.rnf{display:flex;flex-direction:column;gap:10px}.rnf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
@@ -572,7 +573,7 @@ function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso)
 /* a note on the place of work itself, for one day (rooms: per room number) */
 const rowNoteKey=row=>row.r!=null?day+'|'+row.r:String(day);
 const rowNote=row=>{const x=row.i!=null&&raw&&raw.rows[row.i]&&raw.rows[row.i].xn;return x&&x[rowNoteKey(row)]||''};
-function notes(row){const t=rowNote(row);return [t?'<b>'+esc(t)+'</b>':''].concat(row.p.filter(p=>p.c||p.h||p.x).map(p=>esc(p.n+' · '+[p.h,p.c,p.x].filter(Boolean).join(' ')))).filter(Boolean).join('<br>')}
+function notes(row){return [].concat(row.p.filter(p=>p.c||p.h||p.x).map(p=>esc(p.n+' · '+[p.h,p.c,p.x].filter(Boolean).join(' ')))).filter(Boolean).join('<br>')}
 function render(){
  $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
  model=build(raw,day); const M=model; opsCnt=opsCounts(M);
@@ -620,7 +621,7 @@ function sty(c){return `--c:${c};--t:${mix(c,.08,'#ffffff')};--tl:${mix(c,.22,'#
 function sheet(bw){
  const M=model, note=clean($('#note').value);
  const th=M.teach.length?`<div class="sc" style="${sty(TEACH_C)}"><h4>לימודים</h4>${M.teach.map(e=>`<div class="r"><b>${esc(e.l)}</b><span>${e.x?'אין לימודים':esc(e.p.map(p=>p.n).join(' · '))}<em dir="auto">${esc(e.t)}</em></span></div>`).join('')}</div>`:'';
- const col=i=>(i===0?th:'')+SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<div class="sc" style="${sty(s.c)}"><h4>${s.t}</h4>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="r${row.p.some(p=>M.bad.has(p.n))&&s.k!=='status'?'':''}"><b>${esc(row.l)}</b><span>${esc(row.p.map(p=>p.n).join(' · '))}${nt?`<em>${nt}</em>`:''}</span></div>`}).join('')}</div>`).join('');
+ const col=i=>(i===0?th:'')+SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<div class="sc" style="${sty(s.c)}"><h4>${s.t}</h4>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="r${row.p.some(p=>M.bad.has(p.n))&&s.k!=='status'?'':''}"><b>${esc(row.l)}${rowNote(row)?`<small class="lbn">${esc(rowNote(row))}</small>`:''}</b><span>${esc(row.p.map(p=>p.n).join(' · '))}${nt?`<em>${nt}</em>`:''}</span></div>`}).join('')}</div>`).join('');
  const rm=remarks();
  return `<div class="sheet${bw?' bw':''}"><div class="hd"><div><div class="t">סידור עבודה יומי</div><div class="dp">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dd"><div class="d">${esc(M.date)}</div><div class="dn">${esc(M.dn)}</div></div></div><div class="s2"><b>אחראי · ${esc(M.resp.join(' · '))}</b></div>${rm.length?`<div class="rm">${esc(rm.join('\n'))}</div>`:''}<div class="cols"><div>${col(0)}</div><div>${col(1)}</div></div></div>`;
 }
@@ -1216,7 +1217,8 @@ function opsCounts(M){
   fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey+'&mask.fieldPaths=ops',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{const v=j.fields&&j.fields.ops&&j.fields.ops.stringValue;if(v){opsEnc[iso]=v;if(model&&model.iso===iso)render()}}).catch(()=>{})}
  try{return opsEnc[M.iso]?JSON.parse(opsEnc[M.iso]).n||{}:{}}catch(_){return {}}}
 function lblOf(k,row){const tg=tgtOf(k,row),n=OPS_SECS.includes(k)&&opsCnt[tg];
- return n?`<button type="button" class="lb opb" data-t="${esc(tg)}" title="תוכנית ניתוחים" aria-label="${esc(row.l)}: ${n} ניתוחים">${esc(row.l)}<span class="opc">${n}</span></button>`:`<div class="lb">${esc(row.l)}</div>`}
+ return n?`<button type="button" class="lb opb" data-t="${esc(tg)}" title="תוכנית ניתוחים" aria-label="${esc(row.l)}: ${n} ניתוחים">${esc(row.l)}<span class="opc">${n}</span>${lbn(row)}</button>`:`<div class="lb">${esc(row.l)}${lbn(row)}</div>`}
+const lbn=row=>{const t=rowNote(row);return t?`<span class="lbn">${esc(t)}</span>`:''};
 async function opsSeal(t,key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));
  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(t)));
  const n={};for(const k in t)n[k]=t[k].reduce((a,g)=>a+g.o.length,0);
