@@ -242,7 +242,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .nms{display:flex;flex-wrap:wrap;gap:4px}
 .ednotes{display:flex;flex-direction:column;gap:6px}.ednl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ednote{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 .addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
-.nrf{display:flex;flex-direction:column;gap:10px}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.nrf,.rnf{display:flex;flex-direction:column;gap:10px}.rnf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
 .nm:hover{border-color:var(--teal)}
 .nm.hit{background:var(--hl);border-color:transparent}
@@ -569,7 +569,10 @@ function build(r,d){
 
 /* ---------- rendering ---------- */
 function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso),v=!staff&&!f&&(()=>{try{return onVac(p.n,model.iso)}catch(_){return false}})();return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${f?' fbm':v?' vacm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':v?' title="בחופשה מאושרת"':''}>${f?'✉️ ':v?'🏖️ ':''}${esc(p.n)}</button>`}).join('')}
-function notes(row){return row.p.filter(p=>p.c||p.h||p.x).map(p=>esc(p.n+' · '+[p.h,p.c,p.x].filter(Boolean).join(' '))).join('<br>')}
+/* a note on the place of work itself, for one day (rooms: per room number) */
+const rowNoteKey=row=>row.r!=null?day+'|'+row.r:String(day);
+const rowNote=row=>{const x=row.i!=null&&raw&&raw.rows[row.i]&&raw.rows[row.i].xn;return x&&x[rowNoteKey(row)]||''};
+function notes(row){const t=rowNote(row);return [t?'<b>'+esc(t)+'</b>':''].concat(row.p.filter(p=>p.c||p.h||p.x).map(p=>esc(p.n+' · '+[p.h,p.c,p.x].filter(Boolean).join(' ')))).filter(Boolean).join('<br>')}
 function render(){
  $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
  model=build(raw,day); const M=model; opsCnt=opsCounts(M);
@@ -676,7 +679,7 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
-for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){if(a.classList.contains('addnt')){if(!staff)rowNoteForm(a)}else addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
 /* a new place of work in a section, for the shown day only: how the row must look so the section picks it up */
 const NEWROW={rooms:{t:'חדרים',room:1},day:{t:'ב"ח יום'},icu:{t:'חדרים',pre:'טיפול נמרץ '},services:{t:'חדרים'},duty:{t:'ב"ח יום',s:1,pre:'תורן '},sessions:{t:'ב"ח יום',s:1}};
 function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person');el.hidden=false;
@@ -687,6 +690,13 @@ function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person
  <label>עובד/ת<input class="nrn" list="allnames" required autocomplete="off" placeholder="מקלידים או בוחרים מהרשימה"></label>
  <button class="btn pri" type="submit">הוספת המקום</button></form><div class="phe nrmsg" aria-live="polite"></div>`;
  el._newk=k;knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.nrl')?.focus(),50)}
+function rowNoteForm(a){const el=$('#person');el.hidden=false;const row={i:+a.dataset.i,r:a.dataset.r===''?null:+a.dataset.r};
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>הערה: ${esc(a.dataset.l)}</h3><p class="nrh">ההערה מופיעה מתחת לשם המקום, רק ביום המוצג (${esc(model.date)}). כדי למחוק – רוקנו את השדה.</p>
+ <form class="rnf"><input class="rnt" maxlength="120" value="${esc(rowNote(row))}" placeholder="למשל: מתחיל בשעה 10:00" autocomplete="off"><button class="btn pri" type="submit">שמירת ההערה</button></form>`;
+ el._row=row;setTimeout(()=>el.querySelector('.rnt')?.focus(),50)}
+$('#person').addEventListener('submit',e=>{const f=e.target.closest('.rnf');if(!f||staff)return;e.preventDefault();const row=$('#person')._row,R0=raw.rows[row.i];if(!R0)return;
+ snap();const v=clean(f.querySelector('.rnt').value),k=rowNoteKey(row);R0.xn=R0.xn||{};if(v)R0.xn[k]=v;else{delete R0.xn[k];if(!Object.keys(R0.xn).length)delete R0.xn}
+ afterEdit(null)});
 $('#board').addEventListener('click',e=>{const b=e.target.closest('.addrow');if(b&&!staff)newRowForm(b.dataset.sec)});
 $('#person').addEventListener('submit',e=>{const f=e.target.closest('.nrf');if(!f||staff)return;e.preventDefault();
  const el=$('#person'),k=el._newk,c=NEWROW[k],m=el.querySelector('.nrmsg');let l=clean(f.querySelector('.nrl').value);const n=clean(f.querySelector('.nrn').value),r=c.room?+f.querySelector('.nrr').value:null;
@@ -700,7 +710,7 @@ $('#person').addEventListener('submit',e=>{const f=e.target.closest('.nrf');if(!
  if(ex){if(!ex.p[day])ex.p[day]=[];ex.p[day].push(p)}else raw.rows.push({t:c.t,l,s:c.s||0,p:raw.dates.map((_,i)=>i===day?[p]:[]),add:1});
  afterEdit(n);allNamesList=null;el.hidden=true});
 function addBtn(s,row){ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
- return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button>` }
+ return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>` }
 let allNamesList=null;
 async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
  $('#allnames').innerHTML=allNamesList.map(n=>`<option value="${esc(n)}">`).join(''); return allNamesList }
