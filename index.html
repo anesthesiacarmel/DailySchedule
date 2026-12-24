@@ -349,6 +349,8 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .fgr{margin:4px 0 8px}.fgl{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:3px}
 .fchip{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dragg{position:fixed;z-index:20;pointer-events:none;background:var(--teal);color:#fff;font-weight:700;padding:5px 12px;border-radius:9px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
+#dayside.dropon{outline:3px dashed var(--teal);outline-offset:2px}
+html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #board .row.dropon{outline:3px solid var(--teal);outline-offset:-3px;background:color-mix(in srgb,var(--teal) 12%,var(--bg))}
 .addp.slot{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:600}
 #nokmshinfo .bad{color:var(--red);font-weight:700}
@@ -521,8 +523,8 @@ const SECS=[
  {k:'status',t:'סטטוס צוות',c:'#51606b',col:1}];
 const STATUS={'לימודים':'לימודים','חופש':'חופש','מחלה':'מחלה','מילואים':'מילואים','חופשת לידה':'חופשת לידה','ימי אפס':'ימי אפס',
  'כנס/ השתלמות':'כנס/ השתלמות','כנס':'כנס/ השתלמות','השתלמות':'כנס/ השתלמות','פקולטה':'כנס/ השתלמות',
- 'חלקיות משרה':'חלקיות משרה','רוטציה':'רוטציה','לאחר תורנות':'לאחר תורנות','אחרי תורנות':'לאחר תורנות'};
-const ST_ORDER=['חופש','מחלה','מילואים','לימודים','חופשת לידה','ימי אפס','כנס/ השתלמות','חלקיות משרה','רוטציה','לאחר תורנות'];
+ 'חלקיות משרה':'חלקיות משרה','רוטציה':'רוטציה','לאחר תורנות':'לאחר תורנות','אחרי תורנות':'לאחר תורנות','סטודנטים':'סטודנטים'};
+const ST_ORDER=['חופש','מחלה','מילואים','לימודים','חופשת לידה','ימי אפס','כנס/ השתלמות','חלקיות משרה','רוטציה','סטודנטים','לאחר תורנות'];
 const OC_OK=new Set(['חופש','כנס/ השתלמות','לאחר תורנות']);
 const AWAY=new Set(['חופש','מחלה','מילואים','חופשת לידה','ימי אפס','כנס/ השתלמות','לאחר תורנות']);
 const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -1751,7 +1753,9 @@ async function mshUpload(f,msgEl){msgEl.textContent='קורא את הקובץ…
   msgEl.textContent='✓ נשמר קובץ משמרות ל'+NOK_MON[M.m-1]+' '+M.y+': '+Object.keys(M.d).length+' ימים, '+n+' שיבוצים.';return M}
  catch(e){msgEl.textContent='שגיאה: '+(e.message||e);return null}}
 /* codes in the sheet → status rows of the daily schedule */
-const NOK2ST={'ח':'חופש','מ':'מחלה','ל':'לימודים','ה':'כנס/ השתלמות','ר':'רוטציה','ת':'לאחר תורנות','מח':'חלקיות משרה','צ':'מילואים','פ':'פקולטה'};
+/* doctors who work in the ICU most of the time: placed there automatically when they work that day */
+const ICU_FIXED=['עדן','גולוס','מיכאיל'];
+const NOK2ST={'ס':'סטודנטים','ח':'חופש','מ':'מחלה','ל':'לימודים','ה':'כנס/ השתלמות','ר':'רוטציה','ת':'לאחר תורנות','מח':'חלקיות משרה','צ':'מילואים','פ':'פקולטה'};
 const exTok=s=>String(s).toLowerCase().split(/[\s\\\/\-+,.()]+/).filter(t=>t.length>1&&!['חדר','ילד','ילדים','מבוגר','מבוגרים','בוקר','ערב'].includes(t));
 function exMatch(rows,l){const t=exTok(l);return rows.find(r=>!r.s&&!STATUS[r.l]&&r.l!=='אחראי'&&exTok(r.l).some(x=>t.includes(x)))}
 async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),log=[];let warn=[];
@@ -1771,9 +1775,11 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
  const notes=[];let rem='';
  if(N){const di=d-1;const st={};
   for(const p of N.st){const v=p.c[di]||'';let L=NOK2ST[v];if(v==='0'&&p.nt&&/תורנות/.test(p.nt[d]||''))L='ימי אפס';
-   if(v==='ס'){let r=rows.find(r=>r.l==='סטודנטים');if(!r){r={t:'ב"ח יום',l:'סטודנטים',s:0,p:[[]],keep:1};rows.push(r)}r.p[0].push({n:p.n});continue}
-   if(L)(st[L]=st[L]||[]).push({n:p.n})}
+      if(L)(st[L]=st[L]||[]).push({n:p.n})}
   for(const L in st)rows.push({t:'ב"ח יום',l:L,s:0,p:[st[L]]});
+  const icuP=N.st.filter(p=>p.c[di]==='1'&&(ICU_FIXED.includes(p.n)||/icu/i.test(p.mn||'')));
+  if(icuP.length){let r=rows.find(r=>!r.s&&/^טיפול נמרץ/.test(r.l));if(!r){r={t:'חדרים',l:'טיפול נמרץ כללי',s:0,p:[[]],keep:1};rows.push(r)}
+   for(const p of icuP)if(!r.p[0].some(q=>q.n===p.n))r.p[0].push({n:p.n});log.push('טיפול נמרץ: '+icuP.map(p=>p.n).join(', '))}
   for(const e of N.ex)if(e.d.includes(d)){let r=exMatch(rows,e.l);if(!r){r={t:'חדרים',l:e.l,s:0,p:[[]],keep:1,add:1};rows.push(r)}r.need=1;notes.push('מסימה נוספת: '+e.l+(r.l!==e.l?' → '+r.l:''))}
   rem=N.dn&&N.dn[d]||'';log.push('סטטוסים ומסימות נוספות: מגיליון הנוכחות')}
  else warn.push('אין גיליון נוכחות ל'+NOK_MON[m-1]+' '+y+' – בלי סטטוסים, מסימות נוספות ורשימת פנויים');
@@ -1821,26 +1827,40 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 ${esc(N.dn[d])}</p>`:''}
  ${need.length?`<p class="dsw">מסימות נוספות בלי שיבוץ: ${need.map(r=>esc(r.l)).join(' · ')}</p>`:''}
  ${odd.length?`<p class="dsw">משובצים, אבל בנוכחות לא 1: ${odd.map(o=>esc(o.n)+' ('+esc(NOK_NAMES[o.v]||o.v)+')').join(' · ')}</p>`:''}
- <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום:</div>${(()=>{const g=[['m','מומחים'],['t','מתמחים'],['','ללא תפקיד מוגדר']].map(([k,t])=>{const a=free.filter(p=>(roleOf(p.n)||'')===k);return a.length?`<div class="fgr"><span class="fgl">${t} · ${a.length}</span><div class="fchips">${a.map(chip).join('')}</div></div>`:''}).join('');return g||'<span class="nrh">—</span>'})()}
+ <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום. כדי להחזיר מישהו לרשימה – גוררים את שמו מהלוח לכאן:</div>${(()=>{const g=[['m','מומחים'],['t','מתמחים'],['','ללא תפקיד מוגדר']].map(([k,t])=>{const a=free.filter(p=>(roleOf(p.n)||'')===k);return a.length?`<div class="fgr"><span class="fgl">${t} · ${a.length}</span><div class="fchips">${a.map(chip).join('')}</div></div>`:''}).join('');return g||'<span class="nrh">—</span>'})()}
  ${hn.length?`<div class="dsl">הערות לעובדים היום:</div><p class="dsh">${hn.map(p=>`<b>${esc(p.n)}</b> · ${esc(p.nt[d])}`).join('<br>')}</p>`:''}
  <p class="nrh">ירוק בגיליון הנוכחות מתעדכן לבד בכל ״פרסום לצוות״.</p></details>`}
 let drg=null;
 function dropTarget(x,y){const el=document.elementFromPoint(x,y);const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
 function drgMove(x,y){const g=drg.g;g.style.left=(x+12)+'px';g.style.top=(y+12)+'px';const t=dropTarget(x,y);
+ if(drg.src){const el=document.elementFromPoint(x,y);drg.back=!!(el&&el.closest('#dayside'));$('#dayside').classList.toggle('dropon',drg.back)}
  document.querySelectorAll('#board .row.dropon').forEach(r=>{if(!t||r!==t.row)r.classList.remove('dropon')});if(t)t.row.classList.add('dropon');drg.t=t;drg.y=y}
 function drgStart(x,y){drg.on=true;const g=document.createElement('div');g.className='dragg';g.textContent=drg.n;document.body.appendChild(g);drg.g=g;drgMove(x,y);
  const tick=()=>{if(!drg||!drg.on)return;const y=drg.y;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);drg.raf=requestAnimationFrame(tick)};drg.raf=requestAnimationFrame(tick)}
-function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon').forEach(r=>r.classList.remove('dropon'));
+function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon').forEach(r=>r.classList.remove('dropon'));$('#dayside').classList.remove('dropon');
+ if(d.src){d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);if(!drop||staff)return;
+  if(d.back){snap();edRemove(d.n,d.src);afterEdit(null);say(d.n+' הוחזר/ה לרשימת הפנויים.');return}
+  if(d.t&&!(d.t.t.i===d.src.i&&d.t.t.r===d.src.r)){snap();edRemove(d.n,d.src);edAdd(d.n,d.t.t);afterEdit(null);say(d.n+' הועבר/ה ל'+d.t.l+'.')}return}
  d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);
  if(drop&&d.t&&!staff){snap();edAdd(d.n,d.t.t);afterEdit(null);say(d.n+' שובץ/ה ב'+d.t.l+'.')}}
 $('#dayside').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchip');if(!c||staff||e.button>0)return;
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch'};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},280)});
+/* remove one occurrence of a name from a place (row i, room r) */
+function edRemove(n,src){const row=raw.rows[src.i];if(!row||!row.p[day])return;const ps=row.p[day],g=roomGroups(ps);const k=ps.findIndex((p,j)=>p.n===n&&(src.r==null||g[j]===src.r));if(k<0)return;
+ const q=ps[k],r=src.r;
+ if(r!=null&&isNum(q.c||'')&&!ps.some((p,j)=>j!==k&&isNum(p.c||'')&&+p.c===r)){ /* the room number sat on this person: hand it to a roommate, or keep the room as an empty slot */
+  const o=ps.findIndex((p,j)=>j!==k&&g[j]===r&&!p.c);if(o>=0)ps[o].c=String(r);else{row.rn=[...new Set([...(row.rn||[]),r])];row.keep=1}}
+ ps.splice(k,1)}
+$('#board').addEventListener('pointerdown',e=>{const c=e.target.closest('.nm[data-n]');if(!c||staff||e.button>0||!$('#dayside')||$('#dayside').hidden)return;const row=c.closest('.row'),b=row&&row.querySelector('.addp:not(.addnt)');if(!b||b.dataset.k)return;
+ drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch',src:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r}};
+ if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},380)});
 addEventListener('pointermove',e=>{if(!drg)return;if(drg.on){drgMove(e.clientX,e.clientY);return}
  const dist=Math.hypot(e.clientX-drg.x,e.clientY-drg.y);if(drg.touch){if(dist>10){clearTimeout(drg.lp);drg=null}return}if(dist>6)drgStart(e.clientX,e.clientY)});
 addEventListener('pointerup',()=>drgEnd(true));addEventListener('pointercancel',()=>drgEnd(false));
 addEventListener('touchmove',e=>{if(drg&&drg.on)e.preventDefault()},{passive:false});
-addEventListener('contextmenu',e=>{if(drg||e.target.closest&&e.target.closest('.fchip'))e.preventDefault()});
+addEventListener('contextmenu',e=>{if(drg||e.target.closest&&e.target.closest('.fchip,#board .nm'))e.preventDefault()});
+addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#board .nm[data-dragged]');if(c){e.stopPropagation();e.preventDefault()}},true);
 /* after publishing: mark in the sheet who is placed that day (the green marks) */
 async function nokMark(iso){const [y,m,d]=iso.split('-').map(Number);if(!phKey)return '';const K=n=>phNorm(n),who=new Set([...model.who.keys()].map(K));
  for(let t=0;t<3;t++){try{const g=await nokGet(y,m);if(!g.M)return '';let ch=0;
