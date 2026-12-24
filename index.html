@@ -348,7 +348,9 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .row.need{background:color-mix(in srgb,#f59e0b 14%,var(--bg));box-shadow:inset 3px 0 0 #f59e0b}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:600;color:light-dark(#b45309,#fbbf24)}
-.or{font-size:13px;color:var(--mute)}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.or{font-size:13px;color:var(--mute)}
+.drsl:empty{display:none}.drsl{margin-bottom:12px}.drsi{display:flex;gap:6px;margin:5px 0}.drsi .btn:first-child{flex:1;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.drsi small{font-size:12px;color:var(--mute);font-weight:400}
+#drsst{font-size:13px;color:var(--mute)}#drsst:empty{display:none}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
 @media print{#dayside{display:none!important}}
 #tpl{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:10px 14px 30px}
 #tpl>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:5}#tpl h2{margin:0;font-size:19px}
@@ -402,7 +404,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
   </div>
   <div class="brow b2">
-  <span id="pubst"></span><span id="msg"></span><span class="sp"></span>
+  <span id="pubst"></span><span id="drsst" class="ao"></span><span id="msg"></span><span class="sp"></span>
   <details class="pmenu ao" id="pmenu"><summary class="btn">🖨️ הדפסה ו-PDF ▾</summary><div class="dd">
    <button class="btn" id="print" type="button" hidden>🖨️ הדפסה</button>
    <button class="btn" id="pdf" type="button">⬇️ הורדת PDF ‏(A4)</button>
@@ -855,7 +857,7 @@ $('#vb').addEventListener('click',()=>setView('board'));
 $('#vp').addEventListener('click',()=>setView('prev'));
 try{$('#bw').checked=localStorage.getItem(LSB)!=='0'}catch(_){$('#bw').checked=true}
 $('#bw').addEventListener('change',()=>{try{localStorage.setItem(LSB,$('#bw').checked?'1':'0')}catch(_){}});
-$('#note').addEventListener('input',()=>{try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');if(!model)return;o[model.iso]=$('#note').value;localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}showRem();if(view==='prev')preview()});
+$('#note').addEventListener('input',()=>{drsTouch();try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');if(!model)return;o[model.iso]=$('#note').value;localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}showRem();if(view==='prev')preview()});
 $('#pdf').addEventListener('click',makePdf);
 $('#print').addEventListener('click',()=>{const h=$('#host');h.innerHTML=sheet($('#bw').checked);fit(h);window.print()});
 addEventListener('beforeprint',()=>{if(!model)return;const h=$('#host');h.innerHTML=sheet(!!$('#bw')?.checked);fit(h)});
@@ -967,7 +969,7 @@ async function publish(){
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
-  const p={raw:rawFirst(raw),note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
   let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
@@ -976,6 +978,7 @@ async function publish(){
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
   if(fields.ops){opsEnc[iso]=fields.ops.stringValue; if(opsPend[iso]){opsPlain[iso]=opsBuild(opsPend[iso],model);delete opsPend[iso]} opsReview()}
   try{opsNote+=await nokMark(iso)}catch(_){}
+  if(raw.dk===iso){clearTimeout(DRS.t);delete raw.dk;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsMark('');drsDrop(iso)}
   cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
   if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה'+opsNote) }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.'+opsNote) } }
   if(opsPend[iso]){ /* the operations were not saved with the schedule: keep the warning next to the save button */
@@ -1157,7 +1160,7 @@ function edAdd(n,t){
  if(!row.p[day].some(p=>p.n===n)) row.p[day].push({n});
 }
 function afterEdit(n){
- try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
+ try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){} drsTouch();
  render(); pubStatus(); const done=idx.some(x=>x.iso===model.iso);
  say(done?'השינוי נשמר. הצוות יראה אותו אחרי ״פרסום לצוות״.':'השינוי נשמר.');
  if(n&&(model.who.has(n)||model.away.has(n))) person(n); else $('#person').hidden=true;
@@ -1188,7 +1191,7 @@ function fillEd(){const s=$('#edday');if(!s)return;s.innerHTML='<option value=""
 $('#edday').addEventListener('focus',fillEd);$('#edday').addEventListener('pointerdown',fillEd);
 $('#edday').addEventListener('change',async e=>{const iso=e.target.value;e.target.value='';if(!iso)return;
  say('טוען…'); try{ const p=await loadDay(iso); if(!p||!p.raw) throw new Error('לא נמצא');
-  raw=JSON.parse(JSON.stringify(p.raw)); const k=(raw.dates||[]).findIndex(d=>d[0]+'-'+String(d[1]).padStart(2,'0')+'-'+String(d[2]).padStart(2,'0')===iso); day=k<0?0:k;
+  raw=JSON.parse(JSON.stringify(p.raw)); delete raw.dk; drsMark(''); const k=(raw.dates||[]).findIndex(d=>d[0]+'-'+String(d[1]).padStart(2,'0')+'-'+String(d[2]).padStart(2,'0')===iso); day=k<0?0:k;
   try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=p.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){} noteFor=null;
   undoStack=[];$('#undo').hidden=true; try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
   render(); pubStatus(); say('נטען הסידור שפורסם. לוחצים על שם כדי לשנות שיבוץ, ואחר כך ״פרסום לצוות״.');
@@ -1862,12 +1865,12 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
  return {raw:{file:'טיוטה · '+iso.split('-').reverse().join('/'),dates:[[y,m,d]],rows,remarks:rem,created:'',draft:1,dw:warn},log,notes,warn}}
 function nextWork(){const t=new Date();t.setDate(t.getDate()+1);while(t.getDay()===5||t.getDay()===6)t.setDate(t.getDate()+1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
- el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>🗓️ טיוטת יום חדשה</h3>
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>🗓️ טיוטת יום</h3>
  <p class="nrh">הטיוטה נבנית מקובץ משמרות החודשי (תורנים, כוננים, ססיות), מגיליון הנוכחות (סטטוסים, מסימות נוספות, הערה למחלקה) וממקומות העבודה של אותו יום בשבוע הקודם. אחר כך משבצים ומפרסמים כרגיל.</p>
- <form class="drf"><label class="nrl0">תאריך<input type="date" class="drd" value="${nextWork()}" required></label>
+ <div class="drsl"></div><form class="drf"><label class="nrl0">תאריך<input type="date" class="drd" value="${nextWork()}" required></label>
  <label class="btn" style="text-align:center">⬆️ קובץ משמרות חודשי<input type="file" class="vh drm" accept=".xls,.html,.htm"></label><p class="nrh drmsg" aria-live="polite"></p>
  <button class="btn pri" type="submit">בניית הטיוטה</button></form>`;
- const f=el.querySelector('.drf'),msg=f.querySelector('.drmsg');
+ const f=el.querySelector('.drf'),msg=f.querySelector('.drmsg');(async()=>{if(phDoc===undefined)await loadPhones();if(phKey)drsList(el.querySelector('.drsl'))})();
  const info=async()=>{const iso=f.querySelector('.drd').value;if(!iso)return;const [y,m]=iso.split('-').map(Number);msg.textContent='בודק…';
   if(phDoc===undefined)await loadPhones();if(!phKey){msg.textContent='קודם הקלידו את קוד המחלקה ב״📋 נוכחות״.';return}
   const [N,S]=await Promise.all([nokCached(y,m,true),mshCached(y,m,true)]);
@@ -1875,10 +1878,12 @@ function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
  f.querySelector('.drd').addEventListener('change',info);info();
  f.querySelector('.drm').addEventListener('change',async e=>{const x=e.target.files[0];e.target.value='';if(x){const M=await mshUpload(x,msg);if(M)setTimeout(info,1800)}});
  f.addEventListener('submit',async e=>{e.preventDefault();const iso=f.querySelector('.drd').value;if(!iso)return;
-  if(raw&&undoStack.length&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;
+  const sv=(DRS.idx||{})[iso];
+  if(sv&&confirm('ל'+iso.split('-').reverse().join('/')+' כבר יש טיוטה שמורה (נשמרה '+drsWhen(sv.at)+(sv.by?' · '+sv.by:'')+').\n\nאישור – להמשיך את הטיוטה השמורה.\nביטול – לבנות מחדש (השמורה תוחלף).')){drsOpen(iso);return}
+  if(raw&&undoStack.length&&!raw.dk&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;
   msg.textContent='בונה טיוטה…';try{const r=await draftBuild(iso);
-   raw=r.raw;day=0;undoStack=[];$('#undo').hidden=true;noteFor=null;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
-   el.hidden=true;render();pubStatus();say(r.warn.length?'⚠︎ הטיוטה חלקית: '+r.warn.join(' · '):'הטיוטה מוכנה – '+r.log.join(' · ')+'. משבצים בגרירה או ב״+״ ומפרסמים.',r.warn.length>0);scrollTo(0,0);if(r.warn.length)alert('⚠︎ הטיוטה חלקית:\n\n• '+r.warn.join('\n• '))}
+   raw=r.raw;raw.dk=iso;day=0;undoStack=[];$('#undo').hidden=true;noteFor=null;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
+   el.hidden=true;render();pubStatus();drsSave(true);say(r.warn.length?'⚠︎ הטיוטה חלקית: '+r.warn.join(' · '):'הטיוטה מוכנה – '+r.log.join(' · ')+'. משבצים בגרירה או ב״+״ ומפרסמים.',r.warn.length>0);scrollTo(0,0);if(r.warn.length)alert('⚠︎ הטיוטה חלקית:\n\n• '+r.warn.join('\n• '))}
   catch(err){msg.textContent='שגיאה: '+(err.message||err)}})}
 /* admin panel above the board: who works today by the sheet, who is still free, notes and mismatches */
 let sideFor='';
@@ -2002,6 +2007,39 @@ async function tplFromDraft(){if(!model||!raw)return;const wd=new Date(model.iso
   for(const e of rns.length?rns.map(rn=>({t:r.t,l:r.l,rn})):[{t:r.t,l:r.l}]){const k=tplKey(e);if(!seen.has(k)){seen.add(k);L.push({...e,on:true})}}}
  try{const g=await cfgGetEnc('tpl');const T=g.M||{v:1,w:{}};T.w[wd]=L;T.at=Date.now();await cfgPutEnc('tpl',T,g.ut);say('✓ נשמרה תבנית ליום '+DAYS[wd]+': '+L.length+' מקומות.')}
  catch(e){say('שגיאה בשמירת התבנית: '+(e.message||e),1)}}
+
+/* ---------- saved drafts: config/drf-YYYY-MM-DD (encrypted), index in config/drafts; any admin, any device ---------- */
+const DRS={ut:{},t:null,busy:false,again:false,idx:null};
+const myName=()=>{try{return (JSON.parse(atob(auth.it.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||'').split('@')[0]}catch(_){return ''}};
+const drsWhen=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+async function drsIndex(fn){for(let k=0;k<4;k++){const g=await cfgGetEnc('drafts');const L=g.M||{};if(!fn){DRS.idx=L;return L}fn(L);try{await cfgPutEnc('drafts',L,g.ut);DRS.idx=L;return L}catch(e){if(!e.conflict)throw e}}throw new Error('conflict')}
+/* called after every change of an open saved draft */
+function drsTouch(){if(!raw||!raw.dk||staff)return;clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
+function drsMark(t){const e=$('#drsst');if(e)e.textContent=t}
+async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=raw.dk,key='drf-'+iso;
+ const doc={raw,note:clean($('#note').value),at:Date.now(),by:myName()};
+ try{let ut=DRS.ut[iso];if(ut===undefined||force)ut=(await cfgGetEnc(key)).ut;
+  try{DRS.ut[iso]=await cfgPutEnc(key,doc,ut)}
+  catch(e){if(!e.conflict)throw e;const g=await cfgGetEnc(key);
+   if(g.M&&!confirm('מנהל/ת אחר/ת ('+(g.M.by||'?')+') שמר/ה שינויים בטיוטה ל'+iso.split('-').reverse().join('/')+' ב-'+drsWhen(g.M.at)+'.\n\nאישור – לטעון את הגרסה שלו/ה (השינויים האחרונים שלכם כאן יאבדו).\nביטול – לשמור את הגרסה שלכם מעליה.')){DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
+   else if(g.M){DRS.busy=false;drsOpen(iso,g);return}else DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
+  await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ הטיוטה נשמרה '+drsWhen(doc.at))}
+ catch(e){drsMark('');say('⚠︎ הטיוטה לא נשמרה: '+(e.message||e),1)}
+ DRS.busy=false;if(DRS.again){DRS.again=false;drsSave()}}
+async function drsOpen(iso,g){say('טוען טיוטה…');try{g=g||await cfgGetEnc('drf-'+iso);if(!g.M)throw new Error('הטיוטה לא נמצאה');
+  raw=g.M.raw;raw.dk=iso;DRS.ut[iso]=g.ut;day=0;undoStack=[];$('#undo').hidden=true;
+  try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=g.M.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}noteFor=null;
+  try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}$('#person').hidden=true;render();pubStatus();scrollTo(0,0);
+  say('נטענה הטיוטה ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.')}
+ catch(e){say('לא ניתן לטעון את הטיוטה: '+(e.message||e),1)}}
+async function drsDrop(iso){try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)await fetch(CONFIG_URL+'/drf-'+iso+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}catch(_){}
+ delete DRS.ut[iso];await drsIndex(L=>{delete L[iso]}).catch(()=>{})}
+async function drsList(box){box.innerHTML='<p class="nrh">טוען טיוטות שמורות…</p>';let L;try{L=await drsIndex()}catch(e){box.innerHTML='';return}
+ const ks=Object.keys(L).sort();if(!ks.length){box.innerHTML='';return}
+ box.innerHTML='<div class="dsl">טיוטות שמורות</div>'+ks.map(iso=>{const [y,m,d]=iso.split('-');return `<div class="drsi"><button type="button" class="btn" data-open="${iso}"><b>${d}/${m}/${y}</b> · ${DAYS[new Date(+y,m-1,+d).getDay()]}<small>נשמרה ${drsWhen(L[iso].at)}${L[iso].by?' · '+esc(L[iso].by):''}</small></button><button type="button" class="btn" data-drop="${iso}" aria-label="מחיקת הטיוטה ${d}/${m}">🗑️</button></div>`}).join('')+'<p class="or">או טיוטה חדשה:</p>';
+ box.onclick=async e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-drop]');
+  if(o){if(raw&&undoStack.length&&!raw.dk&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;drsOpen(o.dataset.open)}
+  if(x&&confirm('למחוק את הטיוטה ל'+x.dataset.drop.split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
 
 /* admin: the log */
 async function fbLoad(){
