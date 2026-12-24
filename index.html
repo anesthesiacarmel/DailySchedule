@@ -365,7 +365,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 #dayside.dropon{outline:3px dashed var(--teal);outline-offset:2px}
 html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #board .row.dropon{outline:3px solid var(--teal);outline-offset:-3px;background:color-mix(in srgb,var(--teal) 12%,var(--bg))}
-.addp.addedit{min-width:36px;padding:0 8px}
+.lbw{display:flex;align-items:flex-start;gap:6px;min-width:0}.lbw>.lb{min-width:0}.addp.addedit{flex:none;min-width:30px;min-height:28px;padding:0 6px;font-size:14px;opacity:.75}.addp.addedit:hover{opacity:1}
 .addp.slot{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:600}
 #nokmshinfo .bad{color:var(--red);font-weight:700}
 
@@ -673,7 +673,7 @@ function render(){
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&row.i!=null&&raw.rows[row.i]&&raw.rows[row.i].need&&!row.p.length?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${lblOf(s.k,row)}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&row.i!=null&&raw.rows[row.i]&&raw.rows[row.i].need&&!row.p.length?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  if(!staff)daySide().catch(()=>{}); else $('#dayside').hidden=true;
@@ -818,9 +818,9 @@ function slotsFor(s,row){if(staff||row.i==null||!model)return [];const n=row.p.l
  if(s.k==='rooms'){if(n>=2)return [];if(!n)return ['מומחה','מתמחה'];const r=roleOf(row.p[0].n);return [r==='m'?'מתמחה':r==='t'?'מומחה':'שיבוץ']}
  if(s.k==='icu'&&row===model.S.icu[0]&&n<4)return Array(4-n).fill('שיבוץ');return []}
 function addBtn(s,row){ const sl=slotsFor(s,row);
- if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button><button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה">✎</button>`;
+ if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>`;
  if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
- return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button><button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה">✎</button>` }
+ return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>` }
 let allNamesList=null;
 async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
  $('#allnames').innerHTML=allNamesList.map(n=>`<option value="${esc(n)}">`).join(''); return allNamesList }
@@ -829,7 +829,7 @@ function addTo(a){
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>הוספה: ${esc(a.dataset.l)}</h3>
  <form class="addf"><input class="addn" list="allnames" placeholder="שם עובד – מקלידים או בוחרים מהרשימה" autocomplete="off" aria-label="שם עובד"><button class="btn pri" type="submit">הוספה</button></form><div class="phe addmsg" aria-live="polite"></div>`;
  el._target=a.dataset.k?{k:a.dataset.k}:{i:+a.dataset.i,r:a.dataset.r===''?null:+a.dataset.r};
- knownNames().catch(()=>{}); setTimeout(()=>el.querySelector('.addn').focus(),50);
+ knownNames().catch(()=>{}); setTimeout(()=>el.querySelector('.addn')?.focus(),50);
 }
 $('#person').addEventListener('submit',e=>{const f=e.target.closest('.addf');if(!f||staff)return;e.preventDefault();
  const el=$('#person'), n=clean(f.querySelector('.addn').value), m=el.querySelector('.addmsg');
@@ -1873,7 +1873,7 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  ${hn.length?`<div class="dsl">הערות לעובדים היום:</div><p class="dsh">${hn.map(p=>`<b>${esc(p.n)}</b> · ${esc(p.nt[d])}`).join('<br>')}</p>`:''}
  <p class="nrh">ירוק בגיליון הנוכחות מתעדכן לבד בכל ״פרסום לצוות״.</p><button type="button" class="btn" id="tplfromday">🧩 שמירת מקומות העבודה של היום כתבנית ליום ${DAYS[new Date(model.iso).getDay()]}</button></details>`}
 let drg=null;
-function dropTarget(x,y){const el=document.elementFromPoint(x,y);const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt):not(.addedit)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
 function drgMove(x,y){const g=drg.g;g.style.left=(x+12)+'px';g.style.top=(y+12)+'px';const t=dropTarget(x,y);
  if(drg.src){const el=document.elementFromPoint(x,y);drg.back=!!(el&&el.closest('#dayside'));$('#dayside').classList.toggle('dropon',drg.back)}
  document.querySelectorAll('#board .row.dropon').forEach(r=>{if(!t||r!==t.row)r.classList.remove('dropon')});if(t)t.row.classList.add('dropon');drg.t=t;drg.y=y}
@@ -1894,7 +1894,7 @@ function edRemove(n,src){const row=raw.rows[src.i];if(!row||!row.p[day])return;c
  if(r!=null&&isNum(q.c||'')&&!ps.some((p,j)=>j!==k&&isNum(p.c||'')&&+p.c===r)){ /* the room number sat on this person: hand it to a roommate, or keep the room as an empty slot */
   const o=ps.findIndex((p,j)=>j!==k&&g[j]===r&&!p.c);if(o>=0)ps[o].c=String(r);else{row.rn=[...new Set([...(row.rn||[]),r])];row.keep=1}}
  ps.splice(k,1)}
-$('#board').addEventListener('pointerdown',e=>{const c=e.target.closest('.nm[data-n]');if(!c||staff||e.button>0||!$('#dayside')||$('#dayside').hidden)return;const row=c.closest('.row'),b=row&&row.querySelector('.addp:not(.addnt)');if(!b||b.dataset.k)return;
+$('#board').addEventListener('pointerdown',e=>{const c=e.target.closest('.nm[data-n]');if(!c||staff||e.button>0||!$('#dayside')||$('#dayside').hidden)return;const row=c.closest('.row'),b=row&&row.querySelector('.addp:not(.addnt):not(.addedit)');if(!b||b.dataset.k)return;
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch',src:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r}};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},380)});
 addEventListener('pointermove',e=>{if(!drg)return;if(drg.on){drgMove(e.clientX,e.clientY);return}
