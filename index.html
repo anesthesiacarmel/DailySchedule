@@ -2045,7 +2045,7 @@ async function drsList(box){box.innerHTML='<p class="nrh">טוען טיוטות 
   if(x&&confirm('למחוק את הטיוטה ל'+x.dataset.drop.split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
 
 /* ---------- backup: every document of the database to one file (encrypted parts stay encrypted), restore from it ---------- */
-const BKP_COLS=['days','public','config','reports','subs'],BKP_DAYS=7,DOCS_URL=DAYS_URL.replace(/\/days$/,'');
+const BKP_COLS=['days','public','config','reports','subs'],BKP_DAYS=30,DOCS_URL=DAYS_URL.replace(/\/days$/,'');
 const BKP_URL=CONFIG_URL+'/bkp';
 async function bkpList(col){const out=[];let pt='';
  do{const r=await fetch(DOCS_URL+'/'+col+'?pageSize=300&key='+FB.apiKey+(pt?'&pageToken='+encodeURIComponent(pt):''),{cache:'no-store',headers:{Authorization:'Bearer '+await token()}});
