@@ -1156,7 +1156,7 @@ function depClash(g,tg,M){if(!/^rooms\|/.test(tg)||!g.dep)return '';const r=M.S.
  const bd=r.l.split(' · ').slice(1).join(' · ');return depCode(bd)===depCode(g.dep)?'':bd}
 const gHead=(g,tg)=>(g.dep||g.site)+' · חדר '+(/^rooms\|/.test(tg||'')?tg.split('|')[1]:g.room)+(g.fr&&g.fr!=='בוקר'?' · '+g.fr:'');
 /* operation-level rules for קצ"ת: prostate biopsies are the Fusion session */
-const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i},{re:/SEGMENTAL RESECTION OF LUNG/i,row:/^ריאות/},{re:/BIOPSY OF MEDIASTINUM/i,row:/^ריאות/},{re:/LAMINECTOMY|VERTEBRAL AUGMENTATION|VERTEBROPLASTY|KYPHOPLASTY|DISCECTOMY|SPINAL FUSION/i,row:/^גב$/}];
+const OP_RULES=[{re:/BIOPSY OF PROSTATE/i,row:/^fusion$/i},{re:/RADICAL PROSTATECTOMY/i,row:/^robot$/i},{re:/SEGMENTAL RESECTION OF LUNG/i,row:/^ריאות/},{re:/BIOPSY OF MEDIASTINUM/i,row:/^ריאות/},{re:/LAMINECTOMY|VERTEBRAL AUGMENTATION|VERTEBROPLASTY|KYPHOPLASTY|DISCECTOMY|SPINAL FUSION/i,row:/^גב$/}];
 function opSplit(g,M){const out=[];let rest=g.o;
  if(!isCs(g)){const r=M.S.services.find(r=>CS_RE.test(r.l)),re=/קיסרי\s*דחוף/;const hit=r?rest.filter(o=>re.test(o.x)):[];
   if(hit.length){out.push({tg:tgtOf('services',r),o:hit});rest=rest.filter(o=>!re.test(o.x))}}
