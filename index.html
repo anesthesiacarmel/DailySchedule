@@ -305,6 +305,39 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
  #host{position:static}
  #host .sheet{box-shadow:none}
 }
+
+#nok{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:10px 14px 30px}
+body.nokon{overflow:hidden}
+#nok>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:5}
+#nok h2{margin:0;font-size:19px}.nktag{font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:2px 9px}
+#nokst{font-size:13px;color:var(--mute)}#nokst.bad{color:var(--red);font-weight:600}
+.nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}#nokmsg{color:var(--ink);font-weight:600}
+.nokwait,.noklock{padding:30px 10px;text-align:center}.noklock form{display:flex;gap:8px;justify-content:center}.noklock input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nokerr{color:var(--red)}
+.nkw{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:10px}
+table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
+.nkg th,.nkg td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);text-align:center;min-width:31px;height:30px;padding:0 2px;cursor:pointer;position:relative}
+.nkg thead th{position:sticky;top:0;background:var(--bg);z-index:2;font-weight:700}.nkg thead tr.w th{top:31px;color:var(--mute);font-weight:400;font-size:12px;cursor:default}
+.nkg .nkn{position:sticky;right:0;background:var(--bg);z-index:1;text-align:right;width:118px;min-width:118px;max-width:118px;padding:0 8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nkg .nkn small{display:block;font-size:10.5px;font-weight:400;color:var(--mute);line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.nkg thead .nkn{z-index:3}.nkg .we{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}.nkg th.ho{color:var(--red)}.nkg th.td{box-shadow:inset 0 0 0 2px var(--teal)}
+.nkg th.dn::after{content:"";position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#e11d48}
+.k1{color:var(--teal)}.k0{color:var(--mute)}.kh{background:color-mix(in srgb,#2563eb 14%,var(--bg));color:light-dark(#1d4ed8,#93b4ff)}.km{background:var(--redbg);color:var(--red)}
+.kt{background:color-mix(in srgb,#7c3aed 14%,var(--bg));color:light-dark(#6d28d9,#c4a7ff)}.kl{background:color-mix(in srgb,#f59e0b 16%,var(--bg));color:light-dark(#b45309,#fbbf24)}.kx{background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+.nkg td.as,.nklg .as{background:color-mix(in srgb,#16a34a 30%,var(--bg));font-weight:800;color:light-dark(#14532d,#bbf7d0)}
+.nkg td.hn::after,.nklg .hn::before{content:"";position:absolute;top:0;left:0;border:5px solid transparent;border-top-color:#e11d48;border-left-color:#e11d48}
+.nkg td.nkn.hn::after{display:none}
+.nkg tr.sum td{font-weight:700;cursor:default}.nkg tr.sum td.rq{cursor:pointer;color:var(--teal)}.nkg td.neg{color:var(--red)}.nkg td.pos{color:light-dark(#15803d,#4ade80)}
+.nkg tr.sec td{background:var(--panel);font-weight:700;cursor:default}.nkg tr.ex td.on{background:color-mix(in srgb,#facc15 40%,var(--bg));font-weight:700}
+.lnk{font:inherit;font-size:13px;color:var(--teal);background:none;border:0;padding:0;cursor:pointer;font-weight:700}
+.nklg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}.nklg span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;position:relative}.nklg .hn{padding-inline-start:14px}
+#nokpop{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.25);padding:12px 14px}
+#nokpop h4{margin:0 26px 8px 0;font-size:15px}#nokpop .x{position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mute)}
+.nkc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.nkc button{font:inherit;font-weight:700;font-size:14px;min-height:38px;border:1px solid var(--line);border-radius:7px;cursor:pointer;color:inherit;background:var(--chip)}
+.nkc button.k1,.nkc button.k0{background:var(--chip)}.nkc button.on{outline:3px solid var(--teal);outline-offset:-2px}
+#nokpop input:not([type=checkbox]){width:100%;font:inherit;font-size:16px;margin-top:8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
+.nka{display:flex;margin-top:8px;font-size:14px}.nkb{display:flex;gap:6px;margin-top:8px}.nkb .btn{flex:1}
+@media(max-width:600px){#nok>header .btn{min-height:36px;padding:3px 9px;font-size:13.5px}#nok h2{font-size:16px}.nkg .nkn{width:92px;min-width:92px;max-width:92px;padding:0 5px}}
+@media print{#nok,#nokpop{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -336,6 +369,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
    <button class="btn" id="print" type="button" hidden>🖨️ הדפסה</button>
    <button class="btn" id="pdf" type="button">⬇️ הורדת PDF ‏(A4)</button>
    <label class="ck" title="כותרות שחורות ומסגרות להדפסה במדפסת שחור-לבן"><input type="checkbox" id="bw"> בשחור-לבן</label></div></details>
+  <button class="btn ao" id="nokbtn" type="button">📋 נוכחות</button>
   <button class="btn ghost ao" id="asstaff" type="button">👁 צפייה כעובד</button>
   <button class="btn ghost ao" id="out" type="button">יציאה</button>
   <select class="btn" id="daysel" hidden aria-label="יום"></select>
@@ -440,6 +474,16 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <input id="lpw" type="password" autocomplete="current-password" placeholder="password" required aria-label="סיסמה">
 <div id="lerr"></div><div class="row"><button class="btn pri" type="submit" id="lgo">כניסה</button><button class="btn" type="button" id="lx">ביטול</button></div></form></div>
 <aside id="person" hidden aria-live="polite"></aside>
+<section id="nok" class="ao" hidden aria-label="נוכחות">
+ <header><h2 id="noktitle">📋 נוכחות</h2><span class="nktag">מנהלים בלבד · מוצפן</span><span id="nokst" aria-live="polite"></span><span class="sp"></span>
+  <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button>
+  <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button>
+  <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
+ <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmsg" class="nokh" aria-live="polite"></p>
+ <div id="nokgrid"></div>
+ <div class="nklg"><span class="k1">1 עובד</span><span class="k1 as">1 משובץ</span><span class="k0">0 לא עובד</span><span class="kh">ח חופש</span><span class="km">מ מחלה</span><span class="kt">ת אחרי תורנות</span><span class="kl">ל / ה לימודים / השתלמות</span><span class="kx">ר · חל · מח · פ · ס · צ רוטציה · חל״ת · חלקיות · פקולטה · סטודנטים · מילואים</span><span class="hn">הערה</span></div>
+</section>
+<div id="nokpop" hidden></div>
 <div id="prevbar" hidden><span>כך הצוות רואה את הסידור</span><button class="btn" id="back" type="button">חזרה לניהול</button></div>
 <div id="host" aria-hidden="true"></div>
 <script>
@@ -1479,6 +1523,176 @@ $('#roleset').addEventListener('toggle',()=>{if($('#roleset').open)roleTab()});
 $('#rolesave').addEventListener('click',async()=>{const m=$('#rolemsg');if(!phKey){m.textContent='חסר קוד המחלקה';return}
  const r={};for(const row of document.querySelectorAll('#rolelist .rr')){const v=(row.querySelector('input:checked')||{}).value;if(v)r[row.dataset.n]=v}
  try{m.textContent='שומר…';await encPut('roles',r);roles=r;if(model)render();const c=Object.values(r);m.textContent='✓ נשמר · מומחים '+c.filter(x=>x==='m').length+' · מתמחים '+c.filter(x=>x==='t').length}catch(e){m.textContent='שגיאה: '+(e.message||e)}});
+/* ---------- attendance sheet (נוכחות): admins only, config/nok-YYYY-MM, encrypted with the department code ---------- */
+const NOK_MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const NOK_CODES=['1','0','ח','מ','ת','ל','ה','ר','חל','מח','פ','ס','צ'];
+const NOK_NAMES={'1':'עובד','0':'לא עובד','ח':'חופש','מ':'מחלה','ת':'אחרי תורנות','ל':'לימודים','ה':'השתלמות','ר':'רוטציה','חל':'חל״ת','מח':'חלקיות משרה','פ':'פקולטה','ס':'סטודנטים','צ':'מילואים'};
+const NOK_CLS={'1':'k1','0':'k0','ח':'kh','מ':'km','ת':'kt','ל':'kl','ה':'kl','ר':'kx','חל':'kx','מח':'kx','פ':'kx','ס':'kx','צ':'kx'};
+const nokName=s=>clean(String(s??'').replace(/['´]/g,'׳'));
+const nokKey=(y,m)=>'nok-'+y+'-'+String(m).padStart(2,'0');
+const nokDays=(y,m)=>new Date(y,m,0).getDate();
+const nokIso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const b64big=u8=>{let s='';const a=new Uint8Array(u8);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let NK={y:0,m:0,M:null,ut:null,ops:[],busy:false,timer:0};
+async function nokGet(y,m){const r=await fetch(CONFIG_URL+'/'+nokKey(y,m)+'?key='+FB.apiKey,{cache:'no-store',headers:{Authorization:'Bearer '+await token()}});
+ if(r.status===404)return {M:null,ut:null}; if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(errText(j.error&&j.error.status||('HTTP '+r.status)))}
+ const j=await r.json(),s=j.fields&&j.fields.data&&j.fields.data.stringValue; if(!s)return {M:null,ut:j.updateTime};
+ const d=JSON.parse(s); if(!phKey||!phDoc||d.salt!==phDoc.salt)throw new Error('הגיליון מוצפן בקוד מחלקה אחר');
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},phKey,unb64u(d.ct)); return {M:JSON.parse(new TextDecoder().decode(pt)),ut:j.updateTime}}
+async function nokPut(M,ut){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},phKey,new TextEncoder().encode(JSON.stringify(M)));
+ const pre=ut?'&currentDocument.updateTime='+encodeURIComponent(ut):'&currentDocument.exists=false';
+ const r=await fetch(CONFIG_URL+'/'+nokKey(M.y,M.m)+'?key='+FB.apiKey+pre,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify({v:1,salt:phDoc.salt,iv:b64u(iv),ct:b64big(ct)})},at:{integerValue:String(Date.now())}}})});
+ if(r.ok)return (await r.json()).updateTime; const j=await r.json().catch(()=>({})),st=j.error&&j.error.status;
+ if(st==='FAILED_PRECONDITION'||st==='ALREADY_EXISTS'||st==='NOT_FOUND'){const e=new Error('conflict');e.conflict=1;throw e} throw new Error(errText(st||('HTTP '+r.status)))}
+/* one edit = one op; on a conflict with another admin's save the ops are replayed on the fresh copy */
+function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n):null,i=o.d-1;
+ switch(o.t){
+  case 'c': if(p){p.c[i]=o.v;if(o.v!=='1')p.a=(p.a||[]).filter(x=>x!==o.d)} break;
+  case 'nt': if(p){p.nt=p.nt||{};if(o.v)p.nt[o.d]=o.v;else delete p.nt[o.d]} break;
+  case 'a': if(p){p.a=(p.a||[]).filter(x=>x!==o.d);if(o.v)p.a.push(o.d)} break;
+  case 'mn': if(p){if(o.v)p.mn=o.v;else delete p.mn} break;
+  case 'dn': M.dn=M.dn||{};if(o.v)M.dn[o.d]=o.v;else delete M.dn[o.d]; break;
+  case 'rq': M.rq=M.rq||{};if(o.v!=='')M.rq[o.d]=+o.v;else delete M.rq[o.d]; break;
+  case 'ex': {const e=M.ex.find(e=>e.l===o.l);if(e){e.d=e.d.filter(x=>x!==o.d);if(o.v)e.d.push(o.d)}} break;
+  case 'exadd': if(!M.ex.some(e=>e.l===o.l))M.ex.push({l:o.l,d:[]}); break;
+  case 'exdel': M.ex=M.ex.filter(e=>e.l!==o.l); break;
+  case 'add': if(!P(o.n))M.st.push({n:o.n,c:Array(M.nd).fill(''),x:o.x?1:undefined}); break;
+  case 'del': M.st=M.st.filter(q=>q.n!==o.n); break;
+ }}
+function nokDo(o){if(!NK.M)return;nokApply(NK.M,o);NK.ops.push(o);nokDraw();clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900)}
+async function nokSave(){if(NK.busy||!NK.ops.length)return;NK.busy=true;const ops=NK.ops.slice();nokState('שומר…');
+ try{NK.ut=await nokPut(NK.M,NK.ut);NK.ops=NK.ops.slice(ops.length);nokState('✓ נשמר')}
+ catch(e){if(e.conflict){try{const f=await nokGet(NK.y,NK.m);NK.ut=f.ut;if(f.M){for(const o of NK.ops)nokApply(f.M,o);NK.M=f.M}nokDraw();NK.busy=false;return nokSave()}catch(e2){nokState('שגיאה: '+(e2.message||e2),1)}}
+  else nokState('שגיאה בשמירה: '+(e.message||e)+' · השינויים לא נשמרו',1)}
+ NK.busy=false; if(NK.ops.length&&!$('#nokst').classList.contains('bad'))NK.timer=setTimeout(nokSave,900)}
+function nokState(t,bad){const el=$('#nokst');if(!el)return;el.textContent=t;el.classList.toggle('bad',!!bad)}
+/* ---- XLSX import (the sheet the admins kept in Excel) ---- */
+function nokParse(wb){const out=[];
+ for(const sn of wb.SheetNames){const mi=NOK_MON.indexOf(sn.trim());if(mi<0)continue;const ws=wb.Sheets[sn];if(!ws||!ws['!ref'])continue;
+  const rg=XLSX.utils.decode_range(ws['!ref']),C=(r,c)=>ws[XLSX.utils.encode_cell({r,c})],V=(r,c)=>{const x=C(r,c);return x==null||x.v==null?'':String(x.v).trim()};
+  const cm=x=>{if(!x||!x.c||!x.c.length)return '';let t=x.c.map(k=>k.t||'').join('\n').replace(/\r/g,'');const l=t.split('\n');if(l.length>1&&/:\s*$/.test(l[0]))l.shift();return clean(l.join(' '))};
+  let hr=-1;for(let r=rg.s.r;r<=Math.min(rg.e.r,10);r++)if(V(r,1)==='תאריך'){hr=r;break} if(hr<0)continue;
+  const dc={};for(let c=2;c<=rg.e.c;c++){const v=+V(hr,c);if(v>=1&&v<=31&&!dc[v])dc[v]=c}
+  let y=(V(0,1).match(/20\d\d/)||[])[0];y=+(y||new Date().getFullYear());const m=mi+1,nd=nokDays(y,m);
+  const M={v:1,y,m,nd,st:[],dn:{},ex:[],rq:{}};
+  for(let d=1;d<=nd;d++){const t=dc[d]!=null&&cm(C(hr,dc[d]));if(t)M.dn[d]=t}
+  let r=hr+2,mode='st';
+  for(;r<=rg.e.r;r++){const b=V(r,1);if(!b)continue;
+   if(/^סה"?כ נמצא/.test(b)){mode='tot';continue} if(/^נדרש מתוכנן/.test(b)){for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v!==''&&!isNaN(+v))M.rq[d]=+v}mode='ex';continue}
+   if(/^סה"?כ נדרש/.test(b)){mode='tot';continue} if(/^balance/i.test(b)){mode='x';continue}
+   if(mode==='ex'){const e={l:clean(b),d:[]};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v&&v!=='0')e.d.push(d)}M.ex.push(e);continue}
+   if(mode==='tot')continue; if(/^\d+$/.test(b))continue;
+   const p={n:nokName(b),c:[],a:[]};if(!p.n||M.st.some(q=>q.n===p.n))continue; if(mode==='x')p.x=1;
+   const mn=cm(C(r,1))||cm(C(r,dc[nd]+1));if(mn)p.mn=mn;
+   for(let d=1;d<=nd;d++){const x=dc[d]!=null?C(r,dc[d]):null;const v=x&&x.v!=null?String(x.v).trim():'';p.c.push(v);
+    const t=cm(x);if(t){p.nt=p.nt||{};p.nt[d]=t}
+    const rgb=x&&x.s&&x.s.fgColor&&x.s.fgColor.rgb;if(v==='1'&&rgb&&/00B050$/i.test(rgb))p.a.push(d)}
+   if(!p.a.length)delete p.a; M.st.push(p)}
+  out.push(M)}
+ return out}
+async function nokImport(f){const m=$('#nokmsg');m.textContent='קורא את הקובץ…';
+ try{await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellStyles:true}),ms=nokParse(wb);
+  if(!ms.length){m.textContent='לא נמצאו בקובץ גיליונות חודשים (ינואר…דצמבר) עם שורת "תאריך".';return}
+  const ex=[];for(const M of ms){const g=await nokGet(M.y,M.m);M._ut=g.ut;if(g.M)ex.push(NOK_MON[M.m-1])}
+  if(ex.length&&!confirm('החודשים האלה כבר קיימים באפליקציה ויוחלפו בנתוני הקובץ:\n'+ex.join(', ')+'\n\nלהמשיך?')){m.textContent='הייבוא בוטל.';return}
+  let n=0;for(const M of ms){const ut=M._ut;delete M._ut;m.textContent='שומר '+NOK_MON[M.m-1]+' '+M.y+'…';await nokPut(M,ut);n++}
+  m.textContent='✓ יובאו '+n+' חודשים: '+ms.map(M=>NOK_MON[M.m-1]).join(', ')+' '+ms[0].y+' · '+ms.reduce((a,M)=>a+M.st.length,0)+' שורות עובדים';
+  const t=ms.find(M=>M.y===NK.y&&M.m===NK.m)||ms[ms.length-1];await nokLoad(t.y,t.m)}
+ catch(e){m.textContent='שגיאה בייבוא: '+(e.message||e)}}
+async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ…';
+ try{await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();let n=0;
+  for(let mm=1;mm<=12;mm++){const {M}=await nokGet(NK.y,mm);if(!M)continue;n++;const dw='אבגדהוש';
+   const A=[[NOK_MON[mm-1]+' '+M.y],['תאריך',...Array.from({length:M.nd},(_,i)=>i+1)],['יום בשבוע',...Array.from({length:M.nd},(_,i)=>dw[new Date(M.y,mm-1,i+1).getDay()])]];
+   const body=M.st.filter(p=>!p.x),xs=M.st.filter(p=>p.x);
+   body.forEach(p=>A.push([p.n,...p.c.map(v=>/^\d+$/.test(v)?+v:v)]));
+   A.push(['סה"כ נמצא',...Array.from({length:M.nd},(_,i)=>nokFound(M,i+1))]);A.push(['נדרש מתוכנן',...Array.from({length:M.nd},(_,i)=>M.rq[i+1]??'')]);
+   M.ex.forEach(e=>A.push([e.l,...Array.from({length:M.nd},(_,i)=>e.d.includes(i+1)?1:'')]));
+   A.push(['סה"כ נדרש',...Array.from({length:M.nd},(_,i)=>nokNeed(M,i+1)??'')]);A.push(['Balance',...Array.from({length:M.nd},(_,i)=>{const q=nokNeed(M,i+1);return q==null?'':nokFound(M,i+1)-q})]);
+   xs.forEach(p=>A.push([p.n,...p.c.map(v=>/^\d+$/.test(v)?+v:v)]));
+   const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:14}];
+   const put=(r,c,t)=>{const a=XLSX.utils.encode_cell({r,c});ws[a]=ws[a]||{t:'s',v:''};ws[a].c=[{a:'',t}];ws[a].c.hidden=true};
+   for(const d in M.dn)put(1,+d,M.dn[d]);
+   const rowOf=p=>p.x?3+body.length+4+M.ex.length+xs.indexOf(p):3+body.indexOf(p);
+   for(const p of M.st){if(p.mn)put(rowOf(p),0,p.mn);for(const d in p.nt||{})put(rowOf(p),+d,p.nt[d])}
+   ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,NOK_MON[mm-1])}
+  if(!n){m.textContent='אין חודשים שמורים לשנה '+NK.y;return}
+  wb.Workbook={Views:[{RTL:true}]};XLSX.writeFile(wb,'נוכחות '+NK.y+'.xlsx');m.textContent='✓ הקובץ ירד ('+n+' חודשים). צבעים לא נשמרים בקובץ.'}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}}
+const nokFound=(M,d)=>M.st.filter(p=>!p.x&&p.c[d-1]==='1').length;
+const nokNeed=(M,d)=>M.rq[d]==null?null:M.rq[d]+M.ex.filter(e=>e.d.includes(d)).length;
+/* ---- screen ---- */
+async function nokOpen(){const el=$('#nok');el.hidden=false;document.body.classList.add('nokon');
+ if(!NK.y){const t=new Date();NK.y=t.getFullYear();NK.m=t.getMonth()+1}
+ if(phDoc===undefined)await loadPhones(); if(!phKey){nokLock();return} await nokLoad(NK.y,NK.m)}
+function nokLock(){$('#nokgrid').innerHTML=`<div class="noklock"><p>הגיליון מוצפן בקוד המחלקה. הקלידו את הקוד פעם אחת במכשיר הזה:</p><form id="nokcode"><input type="password" autocomplete="off" placeholder="קוד מחלקה"><button class="btn pri">פתיחה</button></form><p class="nokerr"></p></div>`;
+ $('#nokcode').addEventListener('submit',async e=>{e.preventDefault();const ok=await unlockPhones(e.target.querySelector('input').value);if(ok)nokLoad(NK.y,NK.m);else $('.noklock .nokerr').textContent=phDoc?'קוד שגוי':'קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.'})}
+async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים עוד לא נשמרו. לעבור בכל זאת?'))return}
+ NK.y=y;NK.m=m;NK.M=null;NK.ops=[];$('#noktitle').textContent='📋 נוכחות · '+NOK_MON[m-1]+' '+y;$('#nokgrid').innerHTML='<p class="nokwait">טוען…</p>';nokState('');
+ try{const g=await nokGet(y,m);NK.M=g.M;NK.ut=g.ut}catch(e){$('#nokgrid').innerHTML='<p class="nokwait">שגיאה: '+esc(e.message||e)+'</p>';return}
+ if(NK.M&&NK.M.ex==null)NK.M.ex=[]; nokDraw()}
+async function nokNew(){const py=NK.m===1?NK.y-1:NK.y,pm=NK.m===1?12:NK.m-1;let P=null;try{P=(await nokGet(py,pm)).M}catch(_){}
+ const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
+ M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn});
+ try{NK.ut=await nokPut(M,null);NK.M=M;nokDraw();nokState(P?'✓ נוצר – העובדים והמסימות הועתקו מ'+NOK_MON[pm-1]:'✓ נוצר')}catch(e){nokState('שגיאה: '+(e.message||e),1)}}
+function nokDraw(){const M=NK.M,g=$('#nokgrid');
+ if(!M){g.innerHTML=`<div class="noklock"><p>אין עדיין גיליון ל${NOK_MON[NK.m-1]} ${NK.y}.</p><button class="btn pri" id="noknew" type="button">יצירת החודש</button><p class="nokh">העובדים והמסימות הנוספות יועתקו מהחודש הקודם, התאים יהיו ריקים. או ייבאו את קובץ ה-Excel.</p></div>`;$('#noknew').onclick=nokNew;return}
+ const dw='אבגדהוש',ti=new Date(),tod=ti.getFullYear()===M.y&&ti.getMonth()+1===M.m?ti.getDate():0,D=Array.from({length:M.nd},(_,i)=>i+1);
+ const we=d=>{const w=new Date(M.y,M.m-1,d).getDay();return w===5||w===6},hol=d=>{const s=nokIso(M.y,M.m,d);return HOL.h[s]||HOL.e[s]||''};
+ const dc=d=>(we(d)?'we ':'')+(hol(d)?'ho ':'')+(d===tod?'td ':'');
+ let h='<table class="nkg"><thead><tr><th class="nkn">שם</th>'+D.map(d=>`<th class="${dc(d)}${M.dn[d]?'dn':''}" data-dn="${d}" title="${esc([hol(d),M.dn[d]].filter(Boolean).join(' · ')||'הערה למחלקה')}">${d}</th>`).join('')+'</tr>';
+ h+='<tr class="w"><th class="nkn"></th>'+D.map(d=>`<th class="${dc(d)}">${dw[new Date(M.y,M.m-1,d).getDay()]}</th>`).join('')+'</tr></thead><tbody>';
+ const row=p=>`<tr><td class="nkn${p.mn?' hn':''}" data-p="${esc(p.n)}" title="${esc(p.mn||'')}">${esc(p.n)}${p.mn?`<small>${esc(p.mn)}</small>`:''}</td>`+D.map(d=>{const v=p.c[d-1]||'',nt=p.nt&&p.nt[d],a=p.a&&p.a.includes(d);
+   return `<td class="${NOK_CLS[v]||(v?'kx':'')} ${a?'as':''} ${nt?'hn':''} ${we(d)&&!v?'we':''}" data-p="${esc(p.n)}" data-d="${d}"${nt?` title="${esc(nt)}"`:''}>${esc(v)}</td>`}).join('')+'</tr>';
+ h+=M.st.filter(p=>!p.x).map(row).join('');
+ h+=`<tr class="sum"><td class="nkn">נמצא (1)</td>${D.map(d=>`<td>${we(d)&&!M.rq[d]?'':nokFound(M,d)}</td>`).join('')}</tr>`;
+ h+=`<tr class="sum"><td class="nkn">נדרש מתוכנן</td>${D.map(d=>`<td class="rq" data-rq="${d}">${M.rq[d]??''}</td>`).join('')}</tr>`;
+ h+=`<tr class="sec"><td class="nkn">מסימות נוספות</td><td colspan="${M.nd}"></td></tr>`;
+ h+=M.ex.map(e=>`<tr class="ex"><td class="nkn" data-exl="${esc(e.l)}">${esc(e.l)}</td>${D.map(d=>`<td class="${e.d.includes(d)?'on':''}" data-ex="${esc(e.l)}" data-d="${d}">${e.d.includes(d)?1:''}</td>`).join('')}</tr>`).join('');
+ h+=`<tr class="ex"><td class="nkn"><button class="lnk" id="nokexadd" type="button">+ מסימה נוספת</button></td><td colspan="${M.nd}"></td></tr>`;
+ h+=`<tr class="sum"><td class="nkn">סה״כ נדרש</td>${D.map(d=>`<td>${nokNeed(M,d)??''}</td>`).join('')}</tr>`;
+ h+=`<tr class="sum"><td class="nkn">Balance</td>${D.map(d=>{const q=nokNeed(M,d);if(q==null)return '<td></td>';const b=nokFound(M,d)-q;return `<td class="${b<0?'neg':b>0?'pos':''}">${b>0?'+'+b:b}</td>`}).join('')}</tr>`;
+ const xs=M.st.filter(p=>p.x);if(xs.length)h+=`<tr class="sec"><td class="nkn">נוספים (לא נספרים)</td><td colspan="${M.nd}"></td></tr>`+xs.map(row).join('');
+ h+=`<tr><td class="nkn"><button class="lnk" id="nokpadd" type="button">+ עובד</button></td><td colspan="${M.nd}"></td></tr></tbody></table>`;
+ const sx=g.querySelector('.nkw')?g.querySelector('.nkw').scrollLeft:null,sy=g.querySelector('.nkw')?g.querySelector('.nkw').scrollTop:0;
+ g.innerHTML='<div class="nkw">'+h+'</div>';const w=g.querySelector('.nkw');
+ if(sx!=null){w.scrollLeft=sx;w.scrollTop=sy}else if(tod){const th=w.querySelector('th.td');if(th)w.scrollLeft=th.offsetLeft-w.clientWidth+240}}
+function nokPop(html,at){const p=$('#nokpop');p.innerHTML='<button class="x" type="button" aria-label="סגירה">×</button>'+html;p.hidden=false;
+ const r=at.getBoundingClientRect(),W=Math.min(320,innerWidth-16);p.style.width=W+'px';const left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));p.style.left=left+'px';
+ const ph=p.offsetHeight;p.style.top=(r.bottom+ph+8<innerHeight?r.bottom+4:Math.max(8,r.top-ph-4))+'px';if(matchMedia('(pointer:fine)').matches)setTimeout(()=>p.querySelector('input:not([type=checkbox])')?.focus(),30)}
+const nokPopClose=()=>{$('#nokpop').hidden=true};
+function nokCell(td){const M=NK.M,n=td.dataset.p,d=+td.dataset.d,p=M.st.find(q=>q.n===n);if(!p)return;const v=p.c[d-1]||'',nt=(p.nt&&p.nt[d])||'',a=p.a&&p.a.includes(d);
+ nokPop(`<h4>${esc(n)} · ${'אבגדהוש'[new Date(M.y,M.m-1,d).getDay()]}׳ ${d}/${M.m}</h4><div class="nkc">${NOK_CODES.map(c=>`<button type="button" class="${NOK_CLS[c]}${c===v?' on':''}" data-c="${c}" title="${NOK_NAMES[c]}">${c}</button>`).join('')}<button type="button" data-c="" title="ריק"${!v?' class="on"':''}>∅</button></div>
+ <label class="ck nka"><input type="checkbox" id="nkas"${a?' checked':''}${v!=='1'?' disabled':''}> כבר משובץ (ירוק)</label>
+ <input id="nknt" maxlength="200" placeholder="הערה לעובד ליום הזה" value="${esc(nt)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button></div><p class="nokh">${esc(NOK_NAMES[v]||'')}</p>`,td);
+ let cv=v;const P=$('#nokpop');
+ P.querySelectorAll('.nkc button').forEach(b=>b.onclick=()=>{cv=b.dataset.c;P.querySelectorAll('.nkc button').forEach(x=>x.classList.toggle('on',x===b));$('#nkas').disabled=cv!=='1';P.querySelector('.nokh').textContent=NOK_NAMES[cv]||'';if($('#nknt').value===nt&&cv!==v&&!a){nokDo({t:'c',n,d,v:cv});nokPopClose()}});
+ const ok=()=>{const t=clean($('#nknt').value),as=$('#nkas').checked&&cv==='1';if(cv!==v)nokDo({t:'c',n,d,v:cv});if(t!==nt)nokDo({t:'nt',n,d,v:t});if(as!==!!a&&cv==='1')nokDo({t:'a',n,d,v:as});nokPopClose()};
+ $('#nkok').onclick=ok;$('#nknt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
+function nokText(at,title,val,help,save,extra){nokPop(`<h4>${esc(title)}</h4><input id="nktx" maxlength="200" value="${esc(val)}" placeholder="${esc(help)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button>${extra||''}</div>`,at);
+ const ok=()=>{save(clean($('#nktx').value));nokPopClose()};$('#nkok').onclick=ok;$('#nktx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
+$('#nokbtn').addEventListener('click',nokOpen);
+$('#nokclose').addEventListener('click',async()=>{clearTimeout(NK.timer);if(NK.ops.length)await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים לא נשמרו. לסגור בכל זאת?'))return;$('#nok').hidden=true;nokPopClose();document.body.classList.remove('nokon')});
+$('#nokprev').addEventListener('click',()=>nokLoad(NK.m===1?NK.y-1:NK.y,NK.m===1?12:NK.m-1));
+$('#noknext').addEventListener('click',()=>nokLoad(NK.m===12?NK.y+1:NK.y,NK.m===12?1:NK.m+1));
+$('#nokfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)nokImport(f)});
+$('#nokexp').addEventListener('click',nokExport);
+$('#nokpop').addEventListener('click',e=>{if(e.target.closest('.x'))nokPopClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nokpop').hidden)nokPopClose()});
+$('#nokgrid').addEventListener('click',e=>{const M=NK.M;if(!M)return;const t=e.target;
+ const td=t.closest('td[data-d][data-p]');if(td){nokCell(td);return}
+ const ex=t.closest('td[data-ex]');if(ex){const e1=M.ex.find(x=>x.l===ex.dataset.ex),d=+ex.dataset.d;nokDo({t:'ex',l:ex.dataset.ex,d,v:!e1.d.includes(d)});return}
+ const dn=t.closest('th[data-dn]');if(dn){const d=+dn.dataset.dn;nokText(dn,'הערה לכל המחלקה · '+d+'/'+M.m,M.dn[d]||'','למשל: רענון ECMO 14:00',v=>{if(v!==(M.dn[d]||''))nokDo({t:'dn',d,v})});return}
+ const rq=t.closest('td[data-rq]');if(rq){const d=+rq.dataset.rq;nokText(rq,'נדרש מתוכנן · '+d+'/'+M.m,M.rq[d]??'','מספר',v=>{v=v.replace(/\D/g,'');if(v!==String(M.rq[d]??''))nokDo({t:'rq',d,v})});return}
+ const nm=t.closest('td.nkn[data-p]');if(nm){const n=nm.dataset.p,p=M.st.find(q=>q.n===n);nokText(nm,n+' · הערה לכל החודש',p.mn||'','למשל: ICU, כאב, רוטציה',v=>{if(v!==(p.mn||''))nokDo({t:'mn',n,v})},'<button class="btn" id="nkdel" type="button">הסרה מהחודש</button>');
+  $('#nkdel').onclick=()=>{if(confirm('להסיר את '+n+' מגיליון '+NOK_MON[M.m-1]+'?')){nokDo({t:'del',n});nokPopClose()}};return}
+ const exl=t.closest('td[data-exl]');if(exl){const l=exl.dataset.exl;nokText(exl,'מסימה נוספת',l,'',v=>{},'<button class="btn" id="nkdel" type="button">מחיקת השורה</button>');$('#nktx').disabled=true;$('#nkok').hidden=true;
+  $('#nkdel').onclick=()=>{if(confirm('למחוק את השורה "'+l+'" מהחודש?')){nokDo({t:'exdel',l});nokPopClose()}};return}
+ if(t.id==='nokexadd'){nokText(t,'מסימה נוספת חדשה','','למשל: אנגיו, ESD, קיסרי',v=>{if(v)nokDo({t:'exadd',l:v})});return}
+ if(t.id==='nokpadd'){nokText(t,'עובד חדש בגיליון','','שם משפחה כמו בסידור',v=>{v=nokName(v);if(v&&!M.st.some(q=>q.n===v))nokDo({t:'add',n:v})});return}
+});
+addEventListener('beforeunload',e=>{if(NK.ops.length){e.preventDefault();e.returnValue=''}});
+
 /* admin: the log */
 async function fbLoad(){
  const out=[];let tok='';
