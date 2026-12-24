@@ -345,6 +345,14 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .row.need{background:color-mix(in srgb,#f59e0b 14%,var(--bg));box-shadow:inset 3px 0 0 #f59e0b}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:600;color:light-dark(#b45309,#fbbf24)}
 .or{font-size:13px;color:var(--mute)}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
 @media print{#dayside{display:none!important}}
+.dswarn{margin:8px 0;padding:8px 12px;border-radius:9px;background:var(--redbg);color:var(--red);font-weight:700;border:1px solid color-mix(in srgb,var(--red) 40%,var(--bg))}
+.fgr{margin:4px 0 8px}.fgl{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:3px}
+.fchip{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dragg{position:fixed;z-index:20;pointer-events:none;background:var(--teal);color:#fff;font-weight:700;padding:5px 12px;border-radius:9px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
+#board .row.dropon{outline:3px solid var(--teal);outline-offset:-3px;background:color-mix(in srgb,var(--teal) 12%,var(--bg))}
+.addp.slot{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:600}
+#nokmshinfo .bad{color:var(--red);font-weight:700}
+
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -489,7 +497,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
   <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button>
   <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
   <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
- <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmsg" class="nokh" aria-live="polite"></p>
+ <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
  <div id="nokgrid"></div>
  <div class="nklg"><span class="k1">1 עובד</span><span class="k1 as">1 משובץ</span><span class="k0">0 לא עובד</span><span class="kh">ח חופש</span><span class="km">מ מחלה</span><span class="kt">ת אחרי תורנות</span><span class="kl">ל / ה לימודים / השתלמות</span><span class="kx">ר · חל · מח · פ · ס · צ רוטציה · חל״ת · חלקיות · פקולטה · סטודנטים · מילואים</span><span class="hn">הערה</span></div>
 </section>
@@ -765,7 +773,12 @@ $('#person').addEventListener('submit',e=>{const f=e.target.closest('.nrf');if(!
  const p={n};if(r)p.c=String(r);
  if(ex){if(!ex.p[day])ex.p[day]=[];ex.p[day].push(p)}else raw.rows.push({t:c.t,l,s:c.s||0,p:raw.dates.map((_,i)=>i===day?[p]:[]),add:1});
  afterEdit(n);allNamesList=null;el.hidden=true});
-function addBtn(s,row){ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
+function slotsFor(s,row){if(staff||row.i==null||!model)return [];const n=row.p.length;
+ if(s.k==='rooms'){if(n>=2)return [];if(!n)return ['מומחה','מתמחה'];const r=roleOf(row.p[0].n);return [r==='m'?'מתמחה':r==='t'?'מומחה':'שיבוץ']}
+ if(s.k==='icu'&&row===model.S.icu[0]&&n<4)return Array(4-n).fill('שיבוץ');return []}
+function addBtn(s,row){ const sl=slotsFor(s,row);
+ if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>`;
+ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
  return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>` }
 let allNamesList=null;
 async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
@@ -1644,7 +1657,9 @@ function nokLock(){$('#nokgrid').innerHTML=`<div class="noklock"><p>הגיליו
 async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים עוד לא נשמרו. לעבור בכל זאת?'))return}
  NK.y=y;NK.m=m;NK.M=null;NK.ops=[];$('#noktitle').textContent='📋 נוכחות · '+NOK_MON[m-1]+' '+y;$('#nokgrid').innerHTML='<p class="nokwait">טוען…</p>';nokState('');
  try{const g=await nokGet(y,m);NK.M=g.M;NK.ut=g.ut}catch(e){$('#nokgrid').innerHTML='<p class="nokwait">שגיאה: '+esc(e.message||e)+'</p>';return}
- if(NK.M&&NK.M.ex==null)NK.M.ex=[]; nokDraw()}
+ if(NK.M&&NK.M.ex==null)NK.M.ex=[]; nokDraw(); mshInfo()}
+async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
+ el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`}
 async function nokNew(){const py=NK.m===1?NK.y-1:NK.y,pm=NK.m===1?12:NK.m-1;let P=null;try{P=(await nokGet(py,pm)).M}catch(_){}
  const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
  M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn});
@@ -1739,18 +1754,19 @@ async function mshUpload(f,msgEl){msgEl.textContent='קורא את הקובץ…
 const NOK2ST={'ח':'חופש','מ':'מחלה','ל':'לימודים','ה':'כנס/ השתלמות','ר':'רוטציה','ת':'לאחר תורנות','מח':'חלקיות משרה','צ':'מילואים','פ':'פקולטה'};
 const exTok=s=>String(s).toLowerCase().split(/[\s\\\/\-+,.()]+/).filter(t=>t.length>1&&!['חדר','ילד','ילדים','מבוגר','מבוגרים','בוקר','ערב'].includes(t));
 function exMatch(rows,l){const t=exTok(l);return rows.find(r=>!r.s&&!STATUS[r.l]&&r.l!=='אחראי'&&exTok(r.l).some(x=>t.includes(x)))}
-async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),log=[];
+async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new Date(y,m-1,d).getDay(),log=[];let warn=[];
  const N=await nokCached(y,m,true),S=await mshCached(y,m,true);
  /* places of work: the latest published day on the same weekday, without names */
  const prev=idx.filter(x=>x.iso<iso&&new Date(x.iso).getDay()===wd).map(x=>x.iso).pop()||idx.filter(x=>new Date(x.iso).getDay()===wd).map(x=>x.iso).pop();
  const rows=[{t:'',l:'אחראי',s:0,p:[[]]}];
  if(prev){const P=await loadDay(prev);const R=P&&P.raw;const k=R?Math.max(0,R.dates.findIndex(x=>x[0]+'-'+String(x[1]).padStart(2,'0')+'-'+String(x[2]).padStart(2,'0')===prev)):0;
-  if(R)for(const r of R.rows){if(r.s||STATUS[r.l]||r.l==='אחראי')continue;const ps=r.p[k]||[];
+  if(R)for(const r of R.rows){if(r.s||STATUS[r.l]||r.l==='אחראי')continue;const ps=(r.p[k]||[]).filter(p=>p.n&&!(isNum(p.n)&&!p.c));if(!ps.length)continue;
    const rn=[...new Set([...(r.rn||[]),...ps.filter(p=>isNum(p.c||'')).map(p=>+p.c)])].sort((a,b)=>a-b);
    if(rows.some(x=>x.l===r.l&&x.t===r.t&&JSON.stringify(x.rn||[])===JSON.stringify(rn)))continue;
    const o={t:r.t,l:r.l,s:0,p:[[]],keep:1};if(rn.length)o.rn=rn;rows.push(o)}
   log.push('מקומות עבודה: כמו ב'+DAYS[wd]+' '+prev.split('-').reverse().join('/'))}
- else log.push('⚠︎ אין סידור קודם ליום '+DAYS[wd]+' – מקומות העבודה ריקים, הוסיפו עם ״+ מקום עבודה חדש״');
+
+ else warn.push('אין סידור קודם ליום '+DAYS[wd]+' – מקומות העבודה ריקים, הוסיפו עם ״+ מקום עבודה חדש״');
  /* statuses and extra places from the attendance sheet */
  const notes=[];let rem='';
  if(N){const di=d-1;const st={};
@@ -1760,11 +1776,11 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
   for(const L in st)rows.push({t:'ב"ח יום',l:L,s:0,p:[st[L]]});
   for(const e of N.ex)if(e.d.includes(d)){let r=exMatch(rows,e.l);if(!r){r={t:'חדרים',l:e.l,s:0,p:[[]],keep:1,add:1};rows.push(r)}r.need=1;notes.push('מסימה נוספת: '+e.l+(r.l!==e.l?' → '+r.l:''))}
   rem=N.dn&&N.dn[d]||'';log.push('סטטוסים ומסימות נוספות: מגיליון הנוכחות')}
- else log.push('⚠︎ אין גיליון נוכחות ל'+NOK_MON[m-1]+' – בלי סטטוסים ומסימות נוספות');
+ else warn.push('אין גיליון נוכחות ל'+NOK_MON[m-1]+' '+y+' – בלי סטטוסים, מסימות נוספות ורשימת פנויים');
  /* duty, on-call and sessions from the monthly file; its own status columns are left out – the sheet is the source for those */
  if(S&&S.d[d]){for(const l of S.cols){const ps=S.d[d][l];if(!ps||STATUS[l])continue;rows.push({t:'ב"ח יום',l,s:1,p:[ps.map(p=>({...p}))]})}log.push('תורנים, כוננים וססיות: מקובץ משמרות')}
- else log.push('⚠︎ אין קובץ משמרות ל'+NOK_MON[m-1]+' – בלי תורנים, כוננים וססיות');
- return {raw:{file:'טיוטה · '+iso.split('-').reverse().join('/'),dates:[[y,m,d]],rows,remarks:rem,created:'',draft:1},log,notes}}
+ else warn.push(S?'בקובץ משמרות אין את היום '+d+' – בלי תורנים, כוננים וססיות':'אין קובץ משמרות ל'+NOK_MON[m-1]+' '+y+' – בלי תורנים, כוננים וססיות. טענו אותו ב״📋 נוכחות״ ← ״⬆️ קובץ משמרות חודשי״ ובנו את הטיוטה מחדש');
+ return {raw:{file:'טיוטה · '+iso.split('-').reverse().join('/'),dates:[[y,m,d]],rows,remarks:rem,created:'',draft:1,dw:warn},log,notes,warn}}
 function nextWork(){const t=new Date();t.setDate(t.getDate()+1);while(t.getDay()===5||t.getDay()===6)t.setDate(t.getDate()+1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>🗓️ טיוטת יום חדשה</h3>
@@ -1783,28 +1799,48 @@ function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
   if(raw&&undoStack.length&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;
   msg.textContent='בונה טיוטה…';try{const r=await draftBuild(iso);
    raw=r.raw;day=0;undoStack=[];$('#undo').hidden=true;noteFor=null;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
-   el.hidden=true;render();pubStatus();say('הטיוטה מוכנה – '+r.log.join(' · ')+'. משבצים ב״+ הוספה״ ומפרסמים.');scrollTo(0,0)}
+   el.hidden=true;render();pubStatus();say(r.warn.length?'⚠︎ הטיוטה חלקית: '+r.warn.join(' · '):'הטיוטה מוכנה – '+r.log.join(' · ')+'. משבצים בגרירה או ב״+״ ומפרסמים.',r.warn.length>0);scrollTo(0,0);if(r.warn.length)alert('⚠︎ הטיוטה חלקית:\n\n• '+r.warn.join('\n• '))}
   catch(err){msg.textContent='שגיאה: '+(err.message||err)}})}
 /* admin panel above the board: who works today by the sheet, who is still free, notes and mismatches */
 let sideFor='';
+let rolesTried=false;
 async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||!isoOk(model.iso)){el.hidden=true;return}
  const [y,m,d]=model.iso.split('-').map(Number);if(phDoc===undefined)await loadPhones();if(!phKey){el.hidden=true;return}
- const N=await nokCached(y,m);if(!N||!model){el.hidden=true;return}
+ if(!rolesTried){rolesTried=true;if(!Object.keys(roles||{}).length){await loadVac().catch(()=>{});if(Object.keys(roles||{}).length){render();return}}}
+ const N=await nokCached(y,m),dw=raw&&raw.draft&&raw.dw||[];
+ if(!N||!model){if(dw.length){el.hidden=false;el.innerHTML=`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`}else el.hidden=true;return}
  const di=d-1,K=n=>phNorm(n),who=new Set([...model.who.keys()].map(K)),away=new Map([...model.away.entries()].map(([n,l])=>[K(n),l]));
  const work=N.st.filter(p=>p.c[di]==='1'),free=work.filter(p=>!who.has(K(p.n))&&!away.has(K(p.n))),asg=work.filter(p=>who.has(K(p.n)));
  const whoN=new Map([...model.who.entries()].map(([n,l])=>[K(n),l]));
  /* on-call from home is fine on a day off, as in the board's own check */
- const odd=N.st.filter(p=>{const v=p.c[di]||'';return v&&v!=='1'&&!(v==='ת'||v==='מח')&&(whoN.get(K(p.n))||[]).some(x=>x.sec!=='כוננים')}).map(p=>({n:p.n,v:p.c[di]}));
+ const odd=N.st.filter(p=>{const v=p.c[di]||'';return v&&v!=='1'&&!(v==='ת'||v==='מח'||v==='ס')&&(whoN.get(K(p.n))||[]).some(x=>x.sec!=='כוננים')}).map(p=>({n:p.n,v:p.c[di]}));
  const req=nokNeed(N,d),hn=N.st.filter(p=>p.nt&&p.nt[d]),need=model.S?Object.values(model.S).flat().filter(r=>r.i!=null&&raw.rows[r.i]&&raw.rows[r.i].need&&!r.p.length):[];
  const chip=p=>`<button type="button" class="fchip" data-n="${esc(p.n)}" title="${esc((p.nt&&p.nt[d])||'')}">${esc(p.n)}${p.nt&&p.nt[d]?`<i> · ${esc(p.nt[d])}</i>`:''}</button>`;
- el.hidden=false;const open=el.querySelector('details')?.open??true;
- el.innerHTML=`<details${open?' open':''}><summary>👥 נוכחות היום: עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length} · <b>${free.length?'פנויים '+free.length:'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}</summary>
+ el.hidden=false;const open=el.querySelector('details')?.open??true;const mN=free.filter(p=>roleOf(p.n)==='m').length,tN=free.filter(p=>roleOf(p.n)==='t').length;
+ el.innerHTML=(dw.length?`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`:'')+`<details${open?' open':''}><summary>👥 נוכחות היום: עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length} · <b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}</summary>
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 ${esc(N.dn[d])}</p>`:''}
  ${need.length?`<p class="dsw">מסימות נוספות בלי שיבוץ: ${need.map(r=>esc(r.l)).join(' · ')}</p>`:''}
  ${odd.length?`<p class="dsw">משובצים, אבל בנוכחות לא 1: ${odd.map(o=>esc(o.n)+' ('+esc(NOK_NAMES[o.v]||o.v)+')').join(' · ')}</p>`:''}
- <div class="dsl">פנויים (1 בנוכחות ולא משובצים):</div><div class="fchips">${free.map(chip).join('')||'<span class="nrh">—</span>'}</div>
+ <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום:</div>${(()=>{const g=[['m','מומחים'],['t','מתמחים'],['','ללא תפקיד מוגדר']].map(([k,t])=>{const a=free.filter(p=>(roleOf(p.n)||'')===k);return a.length?`<div class="fgr"><span class="fgl">${t} · ${a.length}</span><div class="fchips">${a.map(chip).join('')}</div></div>`:''}).join('');return g||'<span class="nrh">—</span>'})()}
  ${hn.length?`<div class="dsl">הערות לעובדים היום:</div><p class="dsh">${hn.map(p=>`<b>${esc(p.n)}</b> · ${esc(p.nt[d])}`).join('<br>')}</p>`:''}
  <p class="nrh">ירוק בגיליון הנוכחות מתעדכן לבד בכל ״פרסום לצוות״.</p></details>`}
+let drg=null;
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
+function drgMove(x,y){const g=drg.g;g.style.left=(x+12)+'px';g.style.top=(y+12)+'px';const t=dropTarget(x,y);
+ document.querySelectorAll('#board .row.dropon').forEach(r=>{if(!t||r!==t.row)r.classList.remove('dropon')});if(t)t.row.classList.add('dropon');drg.t=t;drg.y=y}
+function drgStart(x,y){drg.on=true;const g=document.createElement('div');g.className='dragg';g.textContent=drg.n;document.body.appendChild(g);drg.g=g;drgMove(x,y);
+ const tick=()=>{if(!drg||!drg.on)return;const y=drg.y;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);drg.raf=requestAnimationFrame(tick)};drg.raf=requestAnimationFrame(tick)}
+function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon').forEach(r=>r.classList.remove('dropon'));
+ d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);
+ if(drop&&d.t&&!staff){snap();edAdd(d.n,d.t.t);afterEdit(null);say(d.n+' שובץ/ה ב'+d.t.l+'.')}}
+$('#dayside').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchip');if(!c||staff||e.button>0)return;
+ drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch'};
+ if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},280)});
+addEventListener('pointermove',e=>{if(!drg)return;if(drg.on){drgMove(e.clientX,e.clientY);return}
+ const dist=Math.hypot(e.clientX-drg.x,e.clientY-drg.y);if(drg.touch){if(dist>10){clearTimeout(drg.lp);drg=null}return}if(dist>6)drgStart(e.clientX,e.clientY)});
+addEventListener('pointerup',()=>drgEnd(true));addEventListener('pointercancel',()=>drgEnd(false));
+addEventListener('touchmove',e=>{if(drg&&drg.on)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>{if(drg||e.target.closest&&e.target.closest('.fchip'))e.preventDefault()});
 /* after publishing: mark in the sheet who is placed that day (the green marks) */
 async function nokMark(iso){const [y,m,d]=iso.split('-').map(Number);if(!phKey)return '';const K=n=>phNorm(n),who=new Set([...model.who.keys()].map(K));
  for(let t=0;t<3;t++){try{const g=await nokGet(y,m);if(!g.M)return '';let ch=0;
@@ -1812,8 +1848,8 @@ async function nokMark(iso){const [y,m,d]=iso.split('-').map(Number);if(!phKey)r
    if(!ch)return '';await nokPut(g.M,g.ut);NOKC[nokKey(y,m)]=g.M;if(NK.M&&NK.y===y&&NK.m===m&&!NK.ops.length){NK.M=g.M;NK.ut=null;}return ' · הנוכחות עודכנה'}
   catch(e){if(!e.conflict)return ' (הנוכחות לא עודכנה)'}}return ' (הנוכחות לא עודכנה)'}
 $('#draftbtn').addEventListener('click',()=>{if(!staff)draftForm()});
-$('#nokmsh').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)mshUpload(f,$('#nokmsg'))});
-$('#dayside').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b||staff)return;const n=b.dataset.n;
+$('#nokmsh').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f){await mshUpload(f,$('#nokmsg'));mshInfo()}});
+$('#dayside').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b||staff||b.dataset.dragged)return;const n=b.dataset.n;
  const el=$('#person');el.hidden=false;el._fname=n;const T=edTargets(),G=[...new Set(T.map(t=>t.g))].filter(g=>g!=='סטטוס צוות');
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(n)}</h3><p class="nrh">לשבץ ב:</p><select class="fsel btn" style="width:100%"><option value="">בחרו מקום…</option>${G.map(g=>`<optgroup label="${esc(g)}">${T.map((t,k)=>t.g===g?`<option value="${k}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('')}</select>`;
  el.querySelector('.fsel').addEventListener('change',ev=>{const t=T[+ev.target.value];if(!t)return;snap();edAdd(n,t);afterEdit(n)})});
