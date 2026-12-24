@@ -243,7 +243,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .lbn{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.3}
 .ednotes{display:flex;flex-direction:column;gap:6px}.ednl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ednote{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 .addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
-.nrf,.rnf{display:flex;flex-direction:column;gap:10px}.rnf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.nrf,.rnf,.plf{display:flex;flex-direction:column;gap:10px}.plf label{display:flex;flex-direction:column;gap:4px;font-weight:600}.rnf input,.plf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
 .nm:hover{border-color:var(--teal)}
 .nm.hit{background:var(--hl);border-color:transparent}
@@ -365,6 +365,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 #dayside.dropon{outline:3px dashed var(--teal);outline-offset:2px}
 html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #board .row.dropon{outline:3px solid var(--teal);outline-offset:-3px;background:color-mix(in srgb,var(--teal) 12%,var(--bg))}
+.addp.addedit{min-width:36px;padding:0 8px}
 .addp.slot{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:600}
 #nokmshinfo .bad{color:var(--red);font-weight:700}
 
@@ -764,7 +765,7 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
-for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){if(a.classList.contains('addnt')){if(!staff)rowNoteForm(a)}else addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){if(a.classList.contains('addnt')){if(!staff)rowNoteForm(a)}else if(a.classList.contains('addedit')){if(!staff)placeForm(a)}else addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
 /* a new place of work in a section, for the shown day only: how the row must look so the section picks it up */
 const NEWROW={rooms:{t:'חדרים',room:1},day:{t:'ב"ח יום'},icu:{t:'חדרים',pre:'טיפול נמרץ '},services:{t:'חדרים'},duty:{t:'ב"ח יום',s:1,pre:'תורן '},sessions:{t:'ב"ח יום',s:1}};
 function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person');el.hidden=false;
@@ -775,6 +776,25 @@ function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person
  <label>עובד/ת<input class="nrn" list="allnames" required autocomplete="off" placeholder="מקלידים או בוחרים מהרשימה"></label>
  <button class="btn pri" type="submit">הוספת המקום</button></form><div class="phe nrmsg" aria-live="polite"></div>`;
  el._newk=k;knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.nrl')?.focus(),50)}
+/* change or remove a place of work for the shown day only (templates are not touched) */
+function placeForm(a){const el=$('#person');el.hidden=false;const i=+a.dataset.i,r=a.dataset.r===''?null:+a.dataset.r,row=raw.rows[i];if(!row)return;
+ const base=row.l.replace(/^[.\s]+|[.\s]+$/g,''),ps=(row.p[day]||[]),g=roomGroups(ps),n=ps.filter((p,j)=>r==null||g[j]===r).filter(p=>p.n).length;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>✎ ${esc(a.dataset.l)}</h3><p class="nrh">השינוי רק ליום המוצג (${esc(model.date)}). התבנית השבועית לא משתנה.</p>
+ <form class="plf">${r!=null?`<label>מספר חדר<input class="plr" inputmode="numeric" value="${r}"></label>`:''}<label>שם המקום<input class="pll" value="${esc(base)}" autocomplete="off"></label><button class="btn pri" type="submit">שמירה</button></form>
+ <button class="btn" type="button" id="plrm" style="width:100%;margin-top:10px">🗑️ הסרת המקום מהיום הזה${n?' ('+n+' ישובצו מחדש)':''}</button>`;
+ el._pl={i,r};setTimeout(()=>el.querySelector('.pll')?.focus(),50)}
+/* the people of one place (row i, room r) on the shown day, taken out of the row */
+function placeTake(i,r){const row=raw.rows[i],ps=row.p[day]||[],g=roomGroups(ps),out=[],keep=[];ps.forEach((p,j)=>(r==null||g[j]===r?out:keep).push(p));row.p[day]=keep;if(r!=null&&row.rn)row.rn=row.rn.filter(x=>x!==r);return out}
+function placeSave(i,r,l,nr){const row=raw.rows[i];if(!row||!l)return;const multi=raw.dates.length>1||(r!=null&&(new Set(roomGroups(row.p[day]||[]).filter(x=>x!=null)).size>1||(row.rn||[]).some(x=>x!==r)));
+ if(!multi&&r==null){row.l=l;return}
+ if(!multi&&r!=null){row.l=l;const ps=row.p[day]||[];ps.forEach(p=>{if(isNum(p.c||'')&&+p.c===r)p.c=String(nr)});if(row.rn)row.rn=row.rn.map(x=>x===r?nr:x);if(!ps.some(p=>isNum(p.c||''))){row.rn=[...new Set([...(row.rn||[]).filter(x=>x!==r),nr])];row.keep=1}
+  if(row.xn&&row.xn[day+'|'+r]!=null&&nr!==r){row.xn[day+'|'+nr]=row.xn[day+'|'+r];delete row.xn[day+'|'+r]}return}
+ const ps=placeTake(i,r).map(p=>r!=null&&isNum(p.c||'')?{...p,c:String(nr)}:p),o={t:row.t,l,s:0,p:raw.dates.map((_,k)=>k===day?ps:[]),keep:1,add:1};
+ if(r!=null&&!ps.some(p=>isNum(p.c||'')))o.rn=[nr];raw.rows.push(o)}
+$('#person').addEventListener('submit',e=>{const f=e.target.closest('.plf');if(!f||staff)return;e.preventDefault();const {i,r}=$('#person')._pl,l=clean(f.querySelector('.pll').value);
+ const nr=f.querySelector('.plr')?parseInt(f.querySelector('.plr').value,10):null;if(!l||(r!=null&&!(nr>0)))return;snap();placeSave(i,r,l,nr);afterEdit(null);say('המקום עודכן ליום הזה.')});
+$('#person').addEventListener('click',e=>{if(e.target.id!=='plrm'||staff)return;const {i,r}=$('#person')._pl,row=raw.rows[i];if(!row)return;
+ snap();placeTake(i,r);if(!(row.rn||[]).length&&!(row.p[day]||[]).length)row.keep=0;afterEdit(null);say('המקום הוסר מהיום הזה. מי ששובץ בו חזר לרשימת הפנויים.')});
 function rowNoteForm(a){const el=$('#person');el.hidden=false;const row={i:+a.dataset.i,r:a.dataset.r===''?null:+a.dataset.r};
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>הערה: ${esc(a.dataset.l)}</h3><p class="nrh">ההערה מופיעה מתחת לשם המקום, רק ביום המוצג (${esc(model.date)}). כדי למחוק – רוקנו את השדה.</p>
  <form class="rnf"><input class="rnt" maxlength="120" value="${esc(rowNote(row))}" placeholder="למשל: מתחיל בשעה 10:00" autocomplete="off"><button class="btn pri" type="submit">שמירת ההערה</button></form>`;
@@ -798,9 +818,9 @@ function slotsFor(s,row){if(staff||row.i==null||!model)return [];const n=row.p.l
  if(s.k==='rooms'){if(n>=2)return [];if(!n)return ['מומחה','מתמחה'];const r=roleOf(row.p[0].n);return [r==='m'?'מתמחה':r==='t'?'מומחה':'שיבוץ']}
  if(s.k==='icu'&&row===model.S.icu[0]&&n<4)return Array(4-n).fill('שיבוץ');return []}
 function addBtn(s,row){ const sl=slotsFor(s,row);
- if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>`;
+ if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button><button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה">✎</button>`;
  if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
- return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>` }
+ return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button><button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה">✎</button>` }
 let allNamesList=null;
 async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
  $('#allnames').innerHTML=allNamesList.map(n=>`<option value="${esc(n)}">`).join(''); return allNamesList }
