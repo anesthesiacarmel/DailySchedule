@@ -240,6 +240,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 @media(max-width:600px){#opsrev .og{grid-template-columns:1fr}}
 .row.dim{display:none}
 .nms{display:flex;flex-wrap:wrap;gap:4px}
+.addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
+.nrf{display:flex;flex-direction:column;gap:10px}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
 .nm:hover{border-color:var(--teal)}
 .nm.hit{background:var(--hl);border-color:transparent}
@@ -582,7 +584,7 @@ function render(){
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${lblOf(s.k,row)}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}</section>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${lblOf(s.k,row)}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  const f=[raw.file&&('קובץ: '+raw.file),raw.created].filter(Boolean);
@@ -674,6 +676,28 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
 for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+/* a new place of work in a section, for the shown day only: how the row must look so the section picks it up */
+const NEWROW={rooms:{t:'חדרים',room:1},day:{t:'ב"ח יום'},icu:{t:'חדרים',pre:'טיפול נמרץ '},services:{t:'חדרים'},duty:{t:'ב"ח יום',s:1,pre:'תורן '},sessions:{t:'ב"ח יום',s:1}};
+function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person');el.hidden=false;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>מקום עבודה חדש · ${esc(sec.t)}</h3>
+ <p class="nrh">המקום נוסף רק ליום המוצג (${esc(model.date)}). כדי שיופיע בלוח צריך לשבץ בו לפחות עובד/ת אחד/ת.</p>
+ <form class="nrf"><label>שם המקום${c.pre?` <small>(יתחיל ב״${esc(c.pre.trim())}״)</small>`:''}<input class="nrl" required autocomplete="off" placeholder="${k==='services'?'למשל: אנרגיות':k==='rooms'?'מחלקה, למשל: כירורגיה':'שם המקום'}"></label>
+ ${c.room?'<label>מספר חדר<input class="nrr" type="number" min="1" max="99" required inputmode="numeric"></label>':''}
+ <label>עובד/ת<input class="nrn" list="allnames" required autocomplete="off" placeholder="מקלידים או בוחרים מהרשימה"></label>
+ <button class="btn pri" type="submit">הוספת המקום</button></form><div class="phe nrmsg" aria-live="polite"></div>`;
+ el._newk=k;knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.nrl')?.focus(),50)}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.addrow');if(b&&!staff)newRowForm(b.dataset.sec)});
+$('#person').addEventListener('submit',e=>{const f=e.target.closest('.nrf');if(!f||staff)return;e.preventDefault();
+ const el=$('#person'),k=el._newk,c=NEWROW[k],m=el.querySelector('.nrmsg');let l=clean(f.querySelector('.nrl').value);const n=clean(f.querySelector('.nrn').value),r=c.room?+f.querySelector('.nrr').value:null;
+ if(!l||!n||(c.room&&!r)){m.textContent='חסרים פרטים';return}
+ if(c.pre&&!l.startsWith(c.pre.trim()))l=c.pre+l;
+ if(STATUS[l]||l==='אחראי'){m.textContent='השם הזה שמור לסטטוס צוות – בחרו שם אחר';return}
+ const known=(allNamesList||[]).some(x=>phNorm(x)===phNorm(n));
+ if(!known&&!f.dataset.ok){f.dataset.ok='1';m.textContent='השם „'+n+'” לא מופיע בסידורים. אם זה נכון – לחצו שוב.';return}
+ snap();const ex=raw.rows.find(x=>x.l===l&&(x.t||'')===c.t&&(x.s||0)===(c.s||0));
+ const p={n};if(r)p.c=String(r);
+ if(ex){if(!ex.p[day])ex.p[day]=[];ex.p[day].push(p)}else raw.rows.push({t:c.t,l,s:c.s||0,p:raw.dates.map((_,i)=>i===day?[p]:[]),add:1});
+ afterEdit(n);allNamesList=null;el.hidden=true});
 function addBtn(s,row){ if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
  return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button>` }
 let allNamesList=null;
