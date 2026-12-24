@@ -240,6 +240,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 @media(max-width:600px){#opsrev .og{grid-template-columns:1fr}}
 .row.dim{display:none}
 .nms{display:flex;flex-wrap:wrap;gap:4px}
+.ednotes{display:flex;flex-direction:column;gap:6px}.ednl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ednote{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 .addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
 .nrf{display:flex;flex-direction:column;gap:10px}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
@@ -568,7 +569,7 @@ function build(r,d){
 
 /* ---------- rendering ---------- */
 function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso),v=!staff&&!f&&(()=>{try{return onVac(p.n,model.iso)}catch(_){return false}})();return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${f?' fbm':v?' vacm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':v?' title="בחופשה מאושרת"':''}>${f?'✉️ ':v?'🏖️ ':''}${esc(p.n)}</button>`}).join('')}
-function notes(row){return row.p.filter(p=>p.c||p.h).map(p=>esc(p.n+' · '+[p.h,p.c].filter(Boolean).join(' '))).join('<br>')}
+function notes(row){return row.p.filter(p=>p.c||p.h||p.x).map(p=>esc(p.n+' · '+[p.h,p.c,p.x].filter(Boolean).join(' '))).join('<br>')}
 function render(){
  $('#loading').hidden=!!(raw&&raw.rows); if(!raw||!raw.rows){model=null;$('#board').innerHTML='';$('#teach').innerHTML='';return}
  model=build(raw,day); const M=model; opsCnt=opsCounts(M);
@@ -1002,12 +1003,16 @@ function editBox(n,at,aw){
  const opts='<option value="-">+ בחרו מקום להוספה…</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${T.map((t,j)=>t.g===g?`<option value="${j}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('');
  const one=edEnts.length===1;
  const from=edEnts.length?edEnts.map((a,j)=>`<label class="ck"><input type="checkbox" class="edrm" value="${j}"${one?' checked':''}> ${esc(a.l)} · ${esc(a.sec)}</label>`).join(''):'<div>אין שיבוץ היום</div>';
+ const nts=edEnts.map((a,j)=>{if(a.k)return '';const q=edP(n,a);if(!q)return '';const v=q.c&&!isNum(q.c)?q.c:q.x||'';return `<label class="ednl">${esc(a.l)} · ${esc(a.sec)}<input class="ednote" data-j="${j}" value="${esc(v)}" maxlength="80" placeholder="למשל: עד שעה 10" autocomplete="off"></label>`}).join('');
  return `<div class="ed"><b>עריכת השיבוץ ליום הזה</b>
+ ${nts?`<div>הערה לשיבוץ: <small>(מופיעה מתחת לשורה, למשל ״עד שעה 10״)</small></div><div class="ednotes">${nts}</div><div class="row2"><button class="btn ednsave" type="button">שמירת ההערה</button></div>`:''}
  <div>להסיר מ:</div><div class="edfrom">${from}</div>
  <div>להוסיף ל: <small>(אפשר לבחור כמה מקומות, אחד אחרי השני)</small></div><div class="edadd"></div><select class="edto" aria-label="מקום להוספה">${opts}</select>
  <div class="row2"><button class="btn pri edgo" type="button">שמירת השינוי</button></div>
  <div class="phe edmsg" aria-live="polite"></div></div>`;
 }
+/* the person's entry in the raw schedule for one of their assignments today */
+function edP(n,a){const row=raw.rows[a.i];if(!row)return null;const ps=row.p[day]||[];if(a.r!=null){const g=roomGroups(ps);return ps.find((p,k)=>p.n===n&&g[k]===a.r)||null}return ps.find(p=>p.n===n)||null}
 function snap(){undoStack.push(JSON.stringify(raw));if(undoStack.length>30)undoStack.shift();$('#undo').hidden=false}
 function edRemove(n,a){
  if(a.k){ for(const row of raw.rows) if(STATUS[row.l]===a.k&&row.p[day]) row.p[day]=row.p[day].filter(p=>p.n!==n); return }
@@ -1033,6 +1038,10 @@ function afterEdit(n){
 }
 $('#person').addEventListener('click',e=>{
  if(staff) return;
+ const ns=e.target.closest('.ednsave');if(ns){const n=$('#person h3').textContent;snap();
+  for(const i of ns.closest('.ed').querySelectorAll('.ednote')){const a=edEnts[+i.dataset.j],q=a&&edP(n,a);if(!q)continue;const v=clean(i.value);
+   if(q.c&&!isNum(q.c)){if(v)q.c=v;else delete q.c}else{if(v)q.x=v;else delete q.x}}
+  afterEdit(n);return}
  const del=e.target.closest('.edchip .rm'); if(del){del.parentNode.remove();return}
  const go=e.target.closest('.edgo'); if(!go) return;
  const n=$('#person h3').textContent, box=go.closest('.ed');
