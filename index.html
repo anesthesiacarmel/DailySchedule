@@ -1639,6 +1639,8 @@ function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n)
   case 'mn': if(p){if(o.v)p.mn=o.v;else delete p.mn} break;
   case 'dn': M.dn=M.dn||{};if(o.v)M.dn[o.d]=o.v;else delete M.dn[o.d]; break;
   case 'rq': M.rq=M.rq||{};if(o.v!=='')M.rq[o.d]=+o.v;else delete M.rq[o.d]; break;
+  case 'rqm': case 'rqt': {const k=o.t;M[k]=M[k]||{};M.rq=M.rq||{};if(o.v!=='')M[k][o.d]=+o.v;else delete M[k][o.d];const a=M.rqm&&M.rqm[o.d],b=M.rqt&&M.rqt[o.d];if(a==null&&b==null)delete M.rq[o.d];else M.rq[o.d]=(a||0)+(b||0)} break;
+  case 'g': if(p){if(o.v)p.g=o.v;else delete p.g} break;
   case 'ex': {const e=M.ex.find(e=>e.l===o.l);if(e){e.d=e.d.filter(x=>x!==o.d);if(o.v)e.d.push(o.d)}} break;
   case 'exadd': if(!M.ex.some(e=>e.l===o.l))M.ex.push({l:o.l,d:[]}); break;
   case 'exdel': M.ex=M.ex.filter(e=>e.l!==o.l); break;
@@ -1662,19 +1664,26 @@ function nokParse(wb){const out=[];
   let y=(V(0,1).match(/20\d\d/)||[])[0];y=+(y||new Date().getFullYear());const m=mi+1,nd=nokDays(y,m);
   const M={v:1,y,m,nd,st:[],dn:{},ex:[],rq:{}};
   for(let d=1;d<=nd;d++){const t=dc[d]!=null&&cm(C(hr,dc[d]));if(t)M.dn[d]=t}
-  let r=hr+2,mode='st';
+  let r=hr+2,mode='st',grp='m';const rdn=()=>{const o={};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v!==''&&!isNaN(+v))o[d]=+v}return o};
   for(;r<=rg.e.r;r++){const b=V(r,1);if(!b)continue;
+   /* the 2027 layout: specialists, their totals, residents, their totals, then the common totals */
+   if(/^מומחים בחופש|^מומחים נמצאים|^נמצא מומחים/.test(b)){M.lay=2;mode='mid';continue} if(/^נדרש מומחים/.test(b)){M.lay=2;M.rqm=rdn();mode='mid';continue}
+   if(/^מתמחים בחופש|^מתמחים נמצאים|^נמצא מתמחים/.test(b)){mode='mid2';continue} if(/^נדרש מתמחים/.test(b)){M.rqt=rdn();mode='mid2';continue}
+   if(/^balance/i.test(b)&&mode==='mid'){mode='st';grp='t';continue} if(/^balance/i.test(b)&&mode==='mid2'){mode='tot';continue}
+   if(mode==='mid'||mode==='mid2')continue;
    if(/^סה"?כ נמצא/.test(b)){mode='tot';continue} if(/^נדרש מתוכנן/.test(b)){for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v!==''&&!isNaN(+v))M.rq[d]=+v}mode='ex';continue}
    if(/^סה"?כ נדרש/.test(b)){mode='tot';continue} if(/^balance/i.test(b)){mode='x';continue}
    if(mode==='ex'){const e={l:clean(b),d:[]};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v&&v!=='0')e.d.push(d)}M.ex.push(e);continue}
    if(mode==='tot')continue; if(/^\d+$/.test(b))continue;
-   const p={n:nokName(b),c:[],a:[]};if(!p.n||M.st.some(q=>q.n===p.n)||nokGone(p.n))continue; if(mode==='x')p.x=1;
+   const p={n:nokName(b),c:[],a:[]};if(!p.n||M.st.some(q=>q.n===p.n)||nokGone(p.n))continue; if(mode==='x')p.x=1;else p._g=grp;
    const nf=C(r,1)&&C(r,1).s&&C(r,1).s.fgColor&&C(r,1).s.fgColor.rgb;if(nf&&mode==='st')p._f=nf.slice(-6).toUpperCase();
    const mn=cm(C(r,1))||cm(C(r,dc[nd]+1));if(mn)p.mn=mn;
    for(let d=1;d<=nd;d++){const x=dc[d]!=null?C(r,dc[d]):null;const v=x&&x.v!=null?String(x.v).trim():'';p.c.push(v);
     const t=cm(x);if(t){p.nt=p.nt||{};p.nt[d]=t}
     const rgb=x&&x.s&&x.s.fgColor&&x.s.fgColor.rgb;if(v==='1'&&rgb&&/00B050$/i.test(rgb))p.a.push(d)}
    if(!p.a.length)delete p.a; M.st.push(p)}
+  for(const p of M.st){if(M.lay===2&&p._g)p.g=p._g;delete p._g}
+  if(M.lay===2){M.rqm=M.rqm||{};M.rqt=M.rqt||{};for(let d=1;d<=nd;d++){const a=M.rqm[d],b=M.rqt[d];if(a!=null||b!=null)M.rq[d]=(a||0)+(b||0)}}
   out.push(M)}
  return out}
 /* in the Excel sheet specialists and residents differ by the colour of the name cell: the first staff row's colour = specialists */
@@ -1701,15 +1710,19 @@ async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ
   for(let mm=1;mm<=12;mm++){const {M}=await nokGet(NK.y,mm);if(!M)continue;n++;const dw='אבגדהוש';
    const A=[[NOK_MON[mm-1]+' '+M.y],['תאריך',...Array.from({length:M.nd},(_,i)=>i+1)],['יום בשבוע',...Array.from({length:M.nd},(_,i)=>dw[new Date(M.y,mm-1,i+1).getDay()])]];
    const body=M.st.filter(p=>!p.x),xs=M.st.filter(p=>p.x);
-   body.forEach(p=>A.push([p.n,...p.c.map(v=>/^\d+$/.test(v)?+v:v)]));
+   const RW={},PR=p=>{RW[p.n]=A.length;A.push([p.n,...p.c.map(v=>/^\d+$/.test(v)?+v:v)])},LN=(l,f)=>A.push([l,...Array.from({length:M.nd},(_,i)=>f(i+1)??'')]);
+   if(M.lay===2){const gOf=p=>p.g||roleOf(p.n),cnt=(L,d,v)=>L.filter(p=>p.c[d-1]===v).length;
+    for(const [k,l1,l2,l3] of [['m','מומחים בחופש','מומחים נמצאים','נדרש מומחים'],['t','מתמחים בחופש','נמצא מתמחים','נדרש מתמחים']]){const L=body.filter(p=>k==='m'?gOf(p)==='m':gOf(p)!=='m');const q=M['rq'+k]||{};
+     L.forEach(PR);LN(l1,d=>cnt(L,d,'ח'));LN(l2,d=>cnt(L,d,'1'));LN(l3,d=>q[d]);LN('Balance',d=>q[d]==null?'':cnt(L,d,'1')-q[d])}}
+   else body.forEach(PR);
    A.push(['סה"כ נמצא',...Array.from({length:M.nd},(_,i)=>nokFound(M,i+1))]);A.push(['נדרש מתוכנן',...Array.from({length:M.nd},(_,i)=>M.rq[i+1]??'')]);
    M.ex.forEach(e=>A.push([e.l,...Array.from({length:M.nd},(_,i)=>e.d.includes(i+1)?1:'')]));
    A.push(['סה"כ נדרש',...Array.from({length:M.nd},(_,i)=>nokNeed(M,i+1)??'')]);A.push(['Balance',...Array.from({length:M.nd},(_,i)=>{const q=nokNeed(M,i+1);return q==null?'':nokFound(M,i+1)-q})]);
-   xs.forEach(p=>A.push([p.n,...p.c.map(v=>/^\d+$/.test(v)?+v:v)]));
+   xs.forEach(PR);
    const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:14}];
    const put=(r,c,t)=>{const a=XLSX.utils.encode_cell({r,c});ws[a]=ws[a]||{t:'s',v:''};ws[a].c=[{a:'',t}];ws[a].c.hidden=true};
    for(const d in M.dn)put(1,+d,M.dn[d]);
-   const rowOf=p=>p.x?3+body.length+4+M.ex.length+xs.indexOf(p):3+body.indexOf(p);
+   const rowOf=p=>RW[p.n];
    for(const p of M.st){if(p.mn)put(rowOf(p),0,p.mn);for(const d in p.nt||{})put(rowOf(p),+d,p.nt[d])}
    ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,NOK_MON[mm-1])}
   if(!n){m.textContent='אין חודשים שמורים לשנה '+NK.y;return}
@@ -1732,8 +1745,9 @@ async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSa
 async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
  el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
 async function nokNew(){const py=NK.m===1?NK.y-1:NK.y,pm=NK.m===1?12:NK.m-1;let P=null;try{P=(await nokGet(py,pm)).M}catch(_){}
- const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).filter(p=>!nokGone(p.n)).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
- M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn});
+ const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).filter(p=>!nokGone(p.n)).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn,g:p.g})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
+ if(P&&P.lay===2){M.lay=2;M.rqm={};M.rqt={}}
+ M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn;if(!p.g)delete p.g});
  try{NK.ut=await nokPut(M,null);NK.M=M;nokDraw();nokState(P?'✓ נוצר – העובדים והמסימות הועתקו מ'+NOK_MON[pm-1]:'✓ נוצר')}catch(e){nokState('שגיאה: '+(e.message||e),1)}}
 function nokDraw(){const M=NK.M,g=$('#nokgrid');
  if(!M){g.innerHTML=`<div class="noklock"><p>אין עדיין גיליון ל${NOK_MON[NK.m-1]} ${NK.y}.</p><button class="btn pri" id="noknew" type="button">יצירת החודש</button><p class="nokh">העובדים והמסימות הנוספות יועתקו מהחודש הקודם, התאים יהיו ריקים. או ייבאו את קובץ ה-Excel.</p></div>`;$('#noknew').onclick=nokNew;return}
@@ -1747,10 +1761,22 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  const row=p=>`<tr>${nc(p)}`+D.map(d=>{const v=p.c[d-1]||'',nt=p.nt&&p.nt[d],a=p.a&&p.a.includes(d);
    return `<td class="${NOK_CLS[v]||(v?'kx':'')} ${a?'as':''} ${nt?'hn':''} ${we(d)&&!v?'we':''}" data-p="${esc(p.n)}" data-d="${d}"${nt?` title="${esc(nt)}"`:''}>${esc(v)}</td>`}).join('')+nc(p,1)+'</tr>';
  const body=M.st.filter(p=>!p.x&&!nokGone(p.n));
+ const sr=(lab,f,cls)=>`<tr class="sum"><td class="nkn">${lab}</td>${D.map(d=>{const v=f(d);return v&&typeof v==='object'?v.h:`<td${cls?` class="${cls(d)}"`:''}>${v??''}</td>`}).join('')}<td class="nkn nkl">${lab}</td></tr>`;
+ const bal=(fd,nd2)=>d=>{const q=nd2(d);if(q==null)return {h:'<td></td>'};const b=fd(d)-q;return {h:`<td class="${b<0?'neg':b>0?'pos':''}">${b>0?'+'+b:b}</td>`}};
+ if(M.lay===2){const gOf=p=>p.g||roleOf(p.n),cnt=(L,d,v)=>L.filter(p=>p.c[d-1]===v).length;
+  const blk=(L,k,l1,l2,l3)=>L.map(row).join('')+sr(l1,d=>cnt(L,d,'ח'))+sr(l2,d=>cnt(L,d,'1'))+
+   sr(l3,d=>({h:`<td class="rq" data-rqx="${k}" data-d="${d}">${(M['rq'+k]||{})[d]??''}</td>`}))+sr('Balance',bal(d=>cnt(L,d,'1'),d=>(M['rq'+k]||{})[d]));
+  const A=body.filter(p=>gOf(p)==='m'),T=body.filter(p=>gOf(p)==='t'),U=body.filter(p=>gOf(p)!=='m'&&gOf(p)!=='t');
+  h+=blk(A,'m','מומחים בחופש','מומחים נמצאים','נדרש מומחים')+blk(T,'t','מתמחים בחופש','נמצא מתמחים','נדרש מתמחים');
+  if(U.length)h+=sec(NOK_GRP[2][1]+' · '+U.length)+U.map(row).join('');
+  h+=sr('סה״כ נמצא',d=>nokFound(M,d))+sr('נדרש מתוכנן',d=>M.rq[d])}
+ else{
  for(const [k,t] of NOK_GRP){const a=body.filter(p=>{const r=roleOf(p.n);return k?r===k:r!=='m'&&r!=='t'});if(!a.length)continue;
   h+=sec(t+' · '+a.length,k?'':'<label class="lnk nkrf">או: קריאת השיוך מקובץ ה-Excel של הנוכחות (לפי צבע השם; הגיליון לא משתנה)<input type="file" accept=".xlsx,.xls" hidden></label>')+a.map(row).join('')}
+ }
+ if(M.lay!==2){
  h+=`<tr class="sum"><td class="nkn">נמצא (1)</td>${D.map(d=>`<td>${we(d)&&!M.rq[d]?'':nokFound(M,d)}</td>`).join('')}<td class="nkn nkl">נמצא (1)</td></tr>`;
- h+=`<tr class="sum"><td class="nkn">נדרש מתוכנן</td>${D.map(d=>`<td class="rq" data-rq="${d}">${M.rq[d]??''}</td>`).join('')}<td class="nkn nkl">נדרש מתוכנן</td></tr>`;
+ h+=`<tr class="sum"><td class="nkn">נדרש מתוכנן</td>${D.map(d=>`<td class="rq" data-rq="${d}">${M.rq[d]??''}</td>`).join('')}<td class="nkn nkl">נדרש מתוכנן</td></tr>`;}
  h+=sec('מסימות נוספות');
  h+=M.ex.map(e=>`<tr class="ex"><td class="nkn" data-exl="${esc(e.l)}">${esc(e.l)}</td>${D.map(d=>`<td class="${e.d.includes(d)?'on':''}" data-ex="${esc(e.l)}" data-d="${d}">${e.d.includes(d)?1:''}</td>`).join('')}<td class="nkn nkl" data-exl="${esc(e.l)}">${esc(e.l)}</td></tr>`).join('');
  h+=`<tr class="ex"><td class="nkn"><button class="lnk" id="nokexadd" type="button">+ מסימה נוספת</button></td><td colspan="${M.nd}"></td><td class="nkn nkl"></td></tr>`;
@@ -1791,11 +1817,12 @@ $('#nokgrid').addEventListener('click',e=>{const M=NK.M;if(!M)return;const t=e.t
  const td=t.closest('td[data-d][data-p]');if(td){nokCell(td);return}
  const ex=t.closest('td[data-ex]');if(ex){const e1=M.ex.find(x=>x.l===ex.dataset.ex),d=+ex.dataset.d;nokDo({t:'ex',l:ex.dataset.ex,d,v:!e1.d.includes(d)});return}
  const dn=t.closest('th[data-dn]');if(dn){const d=+dn.dataset.dn;nokText(dn,'הערה לכל המחלקה · '+d+'/'+M.m,M.dn[d]||'','למשל: רענון ECMO 14:00',v=>{if(v!==(M.dn[d]||''))nokDo({t:'dn',d,v})});return}
+ const rx=t.closest('td[data-rqx]');if(rx){const k=rx.dataset.rqx,d=+rx.dataset.d,o=M['rq'+k]||{};nokText(rx,(k==='m'?'נדרש מומחים':'נדרש מתמחים')+' · '+d+'/'+M.m,o[d]??'','מספר',v=>{v=v.replace(/\D/g,'');if(v!==String(o[d]??''))nokDo({t:'rq'+k,d,v})});return}
  const rq=t.closest('td[data-rq]');if(rq){const d=+rq.dataset.rq;nokText(rq,'נדרש מתוכנן · '+d+'/'+M.m,M.rq[d]??'','מספר',v=>{v=v.replace(/\D/g,'');if(v!==String(M.rq[d]??''))nokDo({t:'rq',d,v})});return}
  const nm=t.closest('td.nkn[data-p]');if(nm){const n=nm.dataset.p,p=M.st.find(q=>q.n===n);nokText(nm,n+' · הערה לכל החודש',p.mn||'','למשל: ICU, כאב, רוטציה',v=>{if(v!==(p.mn||''))nokDo({t:'mn',n,v})},'<button class="btn" id="nkdel" type="button">הסרה מהחודש</button>');
   const r0=roleOf(n);$('#nokpop').insertAdjacentHTML('beforeend',`<div class="nkrole"><span>שיוך:</span>${[['m','מומחה'],['t','מתמחה']].map(([k,l])=>`<button type="button" class="btn${r0===k?' pri':''}" data-role="${k}">${l}</button>`).join('')}<button type="button" class="btn" data-role="x" title="יוסר מכל חודש שנפתח, ולא יחזור גם בייבוא">🚪 עזב/ה את המחלקה</button></div>`);
   $('#nokpop').querySelectorAll('[data-role]').forEach(b=>b.onclick=async()=>{const v=b.dataset.role;if(v==='x'&&!confirm(n+' לא עובד/ת יותר במחלקה?\nהשם יוסר מהגיליון של כל חודש שנפתח, ולא יחזור גם בייבוא מ-Excel.'))return;
-   b.disabled=true;try{await rolesMerge({[n]:v},false)}catch(e){alert('שגיאה: '+(e.message||e));b.disabled=false;return}nokPopClose();if(v==='x')nokDo({t:'del',n});else nokDraw();if(model)render()});
+   b.disabled=true;try{await rolesMerge({[n]:v},false)}catch(e){alert('שגיאה: '+(e.message||e));b.disabled=false;return}nokPopClose();if(v==='x')nokDo({t:'del',n});else if(NK.M&&NK.M.lay===2)nokDo({t:'g',n,v});else nokDraw();if(model)render()});
   $('#nkdel').onclick=()=>{if(confirm('להסיר את '+n+' מגיליון '+NOK_MON[M.m-1]+'?')){nokDo({t:'del',n});nokPopClose()}};return}
  const exl=t.closest('td[data-exl]');if(exl){const l=exl.dataset.exl;nokText(exl,'מסימה נוספת',l,'',v=>{},'<button class="btn" id="nkdel" type="button">מחיקת השורה</button>');$('#nktx').disabled=true;$('#nkok').hidden=true;
   $('#nkdel').onclick=()=>{if(confirm('למחוק את השורה "'+l+'" מהחודש?')){nokDo({t:'exdel',l});nokPopClose()}};return}
