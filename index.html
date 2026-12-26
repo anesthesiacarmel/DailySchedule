@@ -1687,7 +1687,7 @@ async function nokImport(f){const m=$('#nokmsg');m.textContent='קורא את ה
   let n=0;for(const M of ms){const ut=M._ut;delete M._ut;m.textContent='שומר '+NOK_MON[M.m-1]+' '+M.y+'…';await nokPut(M,ut);n++}
   let rn=0;try{rn=await rolesMerge(RG,true)}catch(_){}
   m.textContent='✓ יובאו '+n+' חודשים: '+ms.map(M=>NOK_MON[M.m-1]).join(', ')+' '+ms[0].y+' · '+ms.reduce((a,M)=>a+M.st.length,0)+' שורות עובדים'+(rn?' · שיוך מומחה/מתמחה נקבע ל-'+rn:'');
-  const t=ms.find(M=>M.y===NK.y&&M.m===NK.m)||ms[ms.length-1];await nokLoad(t.y,t.m)}
+  const t=ms.find(M=>M.y===NK.y&&M.m===NK.m)||ms[0];await nokLoad(t.y,t.m)}
  catch(e){m.textContent='שגיאה בייבוא: '+(e.message||e)}}
 /* only the specialist/resident split from the Excel file; the sheet itself is not touched */
 async function nokRolesImport(f){const m=$('#nokmsg');m.textContent='קורא את השיוך מהקובץ…';
@@ -1729,7 +1729,7 @@ async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSa
  if(!Object.keys(roles||{}).length)await loadVac().catch(()=>{});
  nokDraw(); if(NK.M)for(const p of NK.M.st.filter(p=>nokGone(p.n)))nokDo({t:'del',n:p.n}); mshInfo()}
 async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
- el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`}
+ el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
 async function nokNew(){const py=NK.m===1?NK.y-1:NK.y,pm=NK.m===1?12:NK.m-1;let P=null;try{P=(await nokGet(py,pm)).M}catch(_){}
  const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).filter(p=>!nokGone(p.n)).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
  M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn});
