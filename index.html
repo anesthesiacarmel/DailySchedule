@@ -375,7 +375,8 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 #dayside.dropon{outline:3px dashed var(--teal);outline-offset:2px}
 html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #board .row.dropon{outline:3px solid var(--teal);outline-offset:-3px;background:color-mix(in srgb,var(--teal) 12%,var(--bg))}
-.lbw{display:flex;align-items:flex-start;gap:6px;min-width:0}.lbw>.lb{min-width:0}.addp.addedit{flex:none;min-width:30px;min-height:28px;padding:0 6px;font-size:14px;opacity:.75}.addp.addedit:hover{opacity:1}
+.lbw{display:flex;align-items:flex-start;gap:6px;min-width:0}.lbw>.lb{min-width:0}.addp.addnt{min-width:36px;padding:0 6px}.addp{padding:0 8px}
+.addp.addedit{flex:none;min-width:30px;min-height:28px;padding:0 6px;font-size:14px;opacity:.75}.addp.addedit:hover{opacity:1}
 .addp.slot{border-color:color-mix(in srgb,var(--teal) 45%,var(--line));color:var(--teal);font-weight:600}
 #nokmshinfo .bad{color:var(--red);font-weight:700}
 
@@ -830,9 +831,9 @@ function slotsFor(s,row){if(staff||row.i==null||!model)return [];const n=row.p.l
  if(s.k==='rooms'){if(n>=2)return [];if(!n)return ['מומחה','מתמחה'];const r=roleOf(row.p[0].n);return [r==='m'?'מתמחה':r==='t'?'מומחה':'שיבוץ']}
  if(s.k==='icu'&&row===model.S.icu[0]&&n<4)return Array(4-n).fill('שיבוץ');return []}
 function addBtn(s,row){ const sl=slotsFor(s,row);
- if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>`;
+ if(sl.length)return sl.map(t=>`<button type="button" class="addp slot" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ ${t}</button>`).join('')+`<button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה" aria-label="הערה למקום העבודה">📝</button>`;
  if(s.k==='status') return `<button type="button" class="addp" data-k="${esc(STATUS[row.l]||row.l)}" data-l="${esc(row.l)}">+ הוספה</button>`;
- return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה">📝 הערה</button>` }
+ return row.i==null?'':`<button type="button" class="addp" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}">+ הוספה</button><button type="button" class="addp addnt" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="הערה למקום העבודה" aria-label="הערה למקום העבודה">📝</button>` }
 let allNamesList=null;
 async function knownNames(){ if(!allNamesList){ const set=new Set(await allNames()); if(phones) for(const k of Object.keys(phones)) set.add(k); allNamesList=[...set].sort((a,b)=>a.localeCompare(b,'he')) }
  $('#allnames').innerHTML=allNamesList.map(n=>`<option value="${esc(n)}">`).join(''); return allNamesList }
