@@ -310,7 +310,8 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 body.nokon{overflow:hidden}
 #nok>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:5}
 #nok h2{margin:0;font-size:19px}.nktag{font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:2px 9px}
-#nokst{font-size:13px;color:var(--mute)}#nokst.bad{color:var(--red);font-weight:600}
+#nokst{font-size:13px;color:var(--mute)}
+.nokjump{display:inline-flex;gap:4px}.nokjump select{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer}#nokst.bad{color:var(--red);font-weight:600}
 .nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}#nokmsg{color:var(--ink);font-weight:600}
 .nokwait,.noklock{padding:30px 10px;text-align:center}.noklock form{display:flex;gap:8px;justify-content:center}.noklock input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nokerr{color:var(--red)}
 .nkw{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:10px}
@@ -521,7 +522,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <aside id="person" hidden aria-live="polite"></aside>
 <section id="nok" class="ao" hidden aria-label="נוכחות">
  <header><h2 id="noktitle">📋 נוכחות</h2><span class="nktag">מנהלים בלבד · מוצפן</span><span id="nokst" aria-live="polite"></span><span class="sp"></span>
-  <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button>
+  <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button><span class="nokjump"><select id="nokmsel" aria-label="חודש"></select><select id="nokysel" aria-label="שנה"></select></span>
   <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
   <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
  <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
@@ -1723,7 +1724,7 @@ async function nokOpen(){const el=$('#nok');el.hidden=false;document.body.classL
 function nokLock(){$('#nokgrid').innerHTML=`<div class="noklock"><p>הגיליון מוצפן בקוד המחלקה. הקלידו את הקוד פעם אחת במכשיר הזה:</p><form id="nokcode"><input type="password" autocomplete="off" placeholder="קוד מחלקה"><button class="btn pri">פתיחה</button></form><p class="nokerr"></p></div>`;
  $('#nokcode').addEventListener('submit',async e=>{e.preventDefault();const ok=await unlockPhones(e.target.querySelector('input').value);if(ok)nokLoad(NK.y,NK.m);else $('.noklock .nokerr').textContent=phDoc?'קוד שגוי':'קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.'})}
 async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים עוד לא נשמרו. לעבור בכל זאת?'))return}
- NK.y=y;NK.m=m;NK.M=null;NK.ops=[];$('#noktitle').textContent='📋 נוכחות · '+NOK_MON[m-1]+' '+y;$('#nokgrid').innerHTML='<p class="nokwait">טוען…</p>';nokState('');
+ NK.y=y;NK.m=m;NK.M=null;NK.ops=[];nokJumpSet();$('#noktitle').textContent='📋 נוכחות · '+NOK_MON[m-1]+' '+y;$('#nokgrid').innerHTML='<p class="nokwait">טוען…</p>';nokState('');
  try{const g=await nokGet(y,m);NK.M=g.M;NK.ut=g.ut}catch(e){$('#nokgrid').innerHTML='<p class="nokwait">שגיאה: '+esc(e.message||e)+'</p>';return}
  if(NK.M&&NK.M.ex==null)NK.M.ex=[];
  if(!Object.keys(roles||{}).length)await loadVac().catch(()=>{});
@@ -1776,6 +1777,9 @@ function nokText(at,title,val,help,save,extra){nokPop(`<h4>${esc(title)}</h4><in
  const ok=()=>{save(clean($('#nktx').value));nokPopClose()};$('#nkok').onclick=ok;$('#nktx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
 $('#nokbtn').addEventListener('click',nokOpen);
 $('#nokclose').addEventListener('click',async()=>{clearTimeout(NK.timer);if(NK.ops.length)await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים לא נשמרו. לסגור בכל זאת?'))return;$('#nok').hidden=true;nokPopClose();document.body.classList.remove('nokon')});
+function nokJumpSet(){const ms=$('#nokmsel'),ys=$('#nokysel');if(!ms.options.length)ms.innerHTML=NOK_MON.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+ const t=new Date().getFullYear(),Y=[];for(let y=Math.min(2026,NK.y);y<=Math.max(t+2,NK.y);y++)Y.push(y);ys.innerHTML=Y.map(y=>`<option value="${y}">${y}</option>`).join('');ms.value=NK.m;ys.value=NK.y}
+for(const id of ['#nokmsel','#nokysel'])$(id).addEventListener('change',()=>{const y=+$('#nokysel').value,m=+$('#nokmsel').value;if(y!==NK.y||m!==NK.m)nokLoad(y,m)});
 $('#nokprev').addEventListener('click',()=>nokLoad(NK.m===1?NK.y-1:NK.y,NK.m===1?12:NK.m-1));
 $('#noknext').addEventListener('click',()=>nokLoad(NK.m===12?NK.y+1:NK.y,NK.m===12?1:NK.m+1));
 $('#nokfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)nokImport(f)});
