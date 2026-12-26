@@ -624,7 +624,7 @@ function build(r,d){
   if(STATUS[L]){addSt(L,ps);continue}
   if(row.s){
    const k=/^תורן/.test(L)?'duty':/^כונן/.test(L)?'oncall':'sessions';
-   const q=ps.filter(p=>!(isNum(p.n)&&!p.c)); if(q.length){ if(k==='oncall'&&!/^כונן\s*[12]$/.test(L)) extra.push({l:L,p:q,i:ri}); else S[k].push({l:L,p:q,i:ri}) } continue}
+   const q=ps.filter(p=>!(isNum(p.n)&&!p.c)); if(q.length||(row.keep&&!staff)){ if(k==='oncall'&&!/^כונן\s*[12]$/.test(L)) extra.push({l:L,p:q,i:ri}); else S[k].push({l:L,p:q,i:ri}) } continue}
   if(/חדרים/.test(row.t)&&(ps.some(p=>isNum(p.c||''))||(row.rn&&row.rn.length&&!staff))){
    const nm=L.replace(/^[.\s]+|[.\s]+$/g,''); const groups=staff||!row.rn?[]:row.rn.map(r=>({r,p:[]}));let cur=null,pend=[];
    for(const p of ps){ if(isNum(p.c||'')){ const g=groups.find(g=>g.r===+p.c); if(g){g.p.push(p);cur=g}else{cur={r:+p.c,p:[...pend,p]};groups.push(cur)} pend=[] } else if(cur)cur.p.push(p); else pend.push(p) }
