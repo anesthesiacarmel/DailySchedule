@@ -1961,7 +1961,9 @@ function edRemove(n,src){
  const q=ps[k],r=src.r==null?null:g[k];
  if(r!=null&&isNum(q.c||'')&&!ps.some((p,j)=>j!==k&&isNum(p.c||'')&&+p.c===r)){ /* the room number sat on this person: hand it to a roommate, or keep the room as an empty slot */
   const o=ps.findIndex((p,j)=>j!==k&&g[j]===r&&!p.c);if(o>=0)ps[o].c=String(r);else{row.rn=[...new Set([...(row.rn||[]),r])];row.keep=1}}
- ps.splice(k,1)}
+ ps.splice(k,1);
+ /* the last person left: the place itself stays (empty, for someone else); only ✎ → remove place takes it away */
+ if(!ps.some(p=>p.n))row.keep=1}
 $('#board').addEventListener('pointerdown',e=>{const c=e.target.closest('.nm[data-n]');if(!c||staff||e.button>0||!$('#dayside')||$('#dayside').hidden)return;const row=c.closest('.row'),b=row&&row.querySelector('.addp:not(.addnt):not(.addedit)');if(!b||b.dataset.k)return;
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch',src:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r}};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},380)});
