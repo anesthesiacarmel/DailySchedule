@@ -1149,14 +1149,6 @@ function editBox(n,at,aw){
 /* the person's entry in the raw schedule for one of their assignments today */
 function edP(n,a){const row=raw.rows[a.i];if(!row)return null;const ps=row.p[day]||[];if(a.r!=null){const g=roomGroups(ps);return ps.find((p,k)=>p.n===n&&g[k]===a.r)||null}return ps.find(p=>p.n===n)||null}
 function snap(){undoStack.push(JSON.stringify(raw));if(undoStack.length>30)undoStack.shift();$('#undo').hidden=false}
-function edRemove(n,a){
- if(a.k){ for(const row of raw.rows) if(STATUS[row.l]===a.k&&row.p[day]) row.p[day]=row.p[day].filter(p=>p.n!==n); return }
- const row=raw.rows[a.i], ps=row.p[day]||[];
- if(a.r!=null){ const g=roomGroups(ps); const j=ps.findIndex((p,k)=>p.n===n&&g[k]===a.r); if(j<0) return;
-  if(isNum(ps[j].c||'')){ let nx=ps.findIndex((p,k)=>k>j&&g[k]===a.r&&!isNum(p.c||''));if(nx<0)nx=ps.findIndex((p,k)=>k<j&&g[k]===a.r&&!isNum(p.c||'')); if(nx>=0) ps[nx]={...ps[nx],c:ps[j].c}; else { ps[j]={n:'',c:ps[j].c}; return } }
-  ps.splice(j,1); return }
- row.p[day]=ps.filter(p=>p.n!==n);
-}
 function edAdd(n,t){
  if(t.k){ let row=raw.rows.find(r=>r.l===t.k)||raw.rows.find(r=>STATUS[r.l]===t.k);
   if(!row){row={t:'',l:t.k,s:0,p:raw.dates.map(()=>[])};raw.rows.push(row)}
@@ -1961,8 +1953,12 @@ $('#dayside').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchi
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch'};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},280)});
 /* remove one occurrence of a name from a place (row i, room r) */
-function edRemove(n,src){const row=raw.rows[src.i];if(!row||!row.p[day])return;const ps=row.p[day],g=roomGroups(ps);const k=ps.findIndex((p,j)=>p.n===n&&(src.r==null||g[j]===src.r));if(k<0)return;
- const q=ps[k],r=src.r;
+/* remove one assignment of a name: a status (src.k) or a place (row src.i, room src.r) */
+function edRemove(n,src){
+ if(src.k){for(const row of raw.rows)if(STATUS[row.l]===src.k&&row.p[day])row.p[day]=row.p[day].filter(p=>p.n!==n);return}
+ const row=raw.rows[src.i];if(!row||!row.p[day])return;const ps=row.p[day],g=roomGroups(ps);let k=ps.findIndex((p,j)=>p.n===n&&(src.r==null||g[j]===src.r));
+ if(k<0)k=ps.findIndex(p=>p.n===n); if(k<0)return;
+ const q=ps[k],r=src.r==null?null:g[k];
  if(r!=null&&isNum(q.c||'')&&!ps.some((p,j)=>j!==k&&isNum(p.c||'')&&+p.c===r)){ /* the room number sat on this person: hand it to a roommate, or keep the room as an empty slot */
   const o=ps.findIndex((p,j)=>j!==k&&g[j]===r&&!p.c);if(o>=0)ps[o].c=String(r);else{row.rn=[...new Set([...(row.rn||[]),r])];row.keep=1}}
  ps.splice(k,1)}
