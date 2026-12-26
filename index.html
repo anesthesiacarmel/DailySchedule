@@ -190,6 +190,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #loading{padding:40px 0;font-size:18px;color:var(--mute);text-align:center}
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff;text-decoration:none}
 #pubst{color:var(--mute);font-size:14px}
+#pubst.warn{color:light-dark(#b45309,#fbbf24);font-weight:700;background:light-dark(#fef3c7,rgb(251 191 36/.12));border-radius:8px;padding:3px 10px}
 #pubst.ok{color:light-dark(#1f7a44,#6fd69b);font-weight:600}
 .btn[disabled]{opacity:.55;cursor:progress}
 #msg{color:var(--mute);font-size:14px}
@@ -970,7 +971,9 @@ function pubStatus(){
  $('#pub').hidden=false;
  const iso=model&&model.iso, done=iso&&idx.find(x=>x.iso===iso);
  if(!model){st.className='';st.textContent='';wa.hidden=true;return}
- if(!done){st.className='';st.textContent='היום הזה ('+model.date+') עדיין לא פורסם לצוות';wa.hidden=true;return}
+ const pend=raw&&raw.dk===iso;
+ if(!done){st.className=pend?'warn':'';st.textContent='היום הזה ('+model.date+') עדיין לא פורסם לצוות'+(pend?' · השינויים נשמרים לבד':'');wa.hidden=true;return}
+ if(pend){st.className='warn';st.textContent='⚠︎ יש שינויים ב-'+model.date+' שנשמרו אבל עוד לא פורסמו לצוות – הצוות רואה את הגרסה הקודמת. לסיום: ״פרסום לצוות״.';wa.hidden=true;return}
  st.className='ok';st.textContent='פורסם לצוות: '+model.date+' (עודכן '+fmtT(done.at)+')';
  wa.hidden=false; wa.href='https://wa.me/?text='+encodeURIComponent('סידור עבודה יומי '+model.date+' '+model.dn+'\n'+SITE_URL+'#'+model.iso);
 }
@@ -1193,6 +1196,8 @@ function fillEd(){const s=$('#edday');if(!s)return;s.innerHTML='<option value=""
 $('#edday').addEventListener('focus',fillEd);$('#edday').addEventListener('pointerdown',fillEd);
 $('#edday').addEventListener('change',async e=>{const iso=e.target.value;e.target.value='';if(!iso)return;
  say('טוען…'); try{ const p=await loadDay(iso); if(!p||!p.raw) throw new Error('לא נמצא');
+  let L={};try{L=await drsIndex()}catch(_){}
+  if(L[iso]){const w=L[iso];if(confirm('ל-'+iso.split('-').reverse().join('/')+' יש שינויים שנשמרו ועוד לא פורסמו לצוות (נשמרו '+drsWhen(w.at)+(w.by?' · '+w.by:'')+').\n\nאישור – להמשיך מהם.\nביטול – לפתוח את הגרסה שפורסמה ולמחוק את השינויים השמורים.')){await drsOpen(iso);return}await drsDrop(iso)}
   raw=JSON.parse(JSON.stringify(p.raw)); delete raw.dk; drsMark(''); const k=(raw.dates||[]).findIndex(d=>d[0]+'-'+String(d[1]).padStart(2,'0')+'-'+String(d[2]).padStart(2,'0')===iso); day=k<0?0:k;
   try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=p.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){} noteFor=null;
   undoStack=[];$('#undo').hidden=true; try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
@@ -2052,7 +2057,7 @@ const myName=()=>{try{return (JSON.parse(atob(auth.it.split('.')[1].replace(/-/g
 const drsWhen=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 async function drsIndex(fn){for(let k=0;k<4;k++){const g=await cfgGetEnc('drafts');const L=g.M||{};if(!fn){DRS.idx=L;return L}fn(L);try{await cfgPutEnc('drafts',L,g.ut);DRS.idx=L;return L}catch(e){if(!e.conflict)throw e}}throw new Error('conflict')}
 /* called after every change of an open saved draft */
-function drsTouch(){if(!raw||!raw.dk||staff)return;clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
+function drsTouch(){if(!raw||staff)return;if(!raw.dk){if(!model||!isoOk(model.iso))return;raw.dk=model.iso;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}}pubStatus();clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
 function drsMark(t){const e=$('#drsst');if(e)e.textContent=t}
 async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=raw.dk,key='drf-'+iso;
  const doc={raw,note:clean($('#note').value),at:Date.now(),by:myName()};
@@ -2061,7 +2066,7 @@ async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=tru
   catch(e){if(!e.conflict)throw e;const g=await cfgGetEnc(key);
    if(g.M&&!confirm('מנהל/ת אחר/ת ('+(g.M.by||'?')+') שמר/ה שינויים בטיוטה ל'+iso.split('-').reverse().join('/')+' ב-'+drsWhen(g.M.at)+'.\n\nאישור – לטעון את הגרסה שלו/ה (השינויים האחרונים שלכם כאן יאבדו).\nביטול – לשמור את הגרסה שלכם מעליה.')){DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
    else if(g.M){DRS.busy=false;drsOpen(iso,g);return}else DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
-  await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ הטיוטה נשמרה '+drsWhen(doc.at))}
+  await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ נשמר '+drsWhen(doc.at))}
  catch(e){drsMark('');say('⚠︎ הטיוטה לא נשמרה: '+(e.message||e),1)}
  DRS.busy=false;if(DRS.again){DRS.again=false;drsSave()}}
 async function drsOpen(iso,g){say('טוען טיוטה…');try{g=g||await cfgGetEnc('drf-'+iso);if(!g.M)throw new Error('הטיוטה לא נמצאה');
@@ -2074,7 +2079,7 @@ async function drsDrop(iso){try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)awai
  delete DRS.ut[iso];await drsIndex(L=>{delete L[iso]}).catch(()=>{})}
 async function drsList(box){box.innerHTML='<p class="nrh">טוען טיוטות שמורות…</p>';let L;try{L=await drsIndex()}catch(e){box.innerHTML='';return}
  const ks=Object.keys(L).sort();if(!ks.length){box.innerHTML='';return}
- box.innerHTML='<div class="dsl">טיוטות שמורות</div>'+ks.map(iso=>{const [y,m,d]=iso.split('-');return `<div class="drsi"><button type="button" class="btn" data-open="${iso}"><b>${d}/${m}/${y}</b> · ${DAYS[new Date(+y,m-1,+d).getDay()]}<small>נשמרה ${drsWhen(L[iso].at)}${L[iso].by?' · '+esc(L[iso].by):''}</small></button><button type="button" class="btn" data-drop="${iso}" aria-label="מחיקת הטיוטה ${d}/${m}">🗑️</button></div>`}).join('')+'<p class="or">או טיוטה חדשה:</p>';
+ box.innerHTML='<div class="dsl">טיוטות שמורות</div>'+ks.map(iso=>{const [y,m,d]=iso.split('-');return `<div class="drsi"><button type="button" class="btn" data-open="${iso}"><b>${d}/${m}/${y}</b> · ${DAYS[new Date(+y,m-1,+d).getDay()]}<small>${idx.some(x=>x.iso===iso)?'שינויים שלא פורסמו · ':''}נשמרה ${drsWhen(L[iso].at)}${L[iso].by?' · '+esc(L[iso].by):''}</small></button><button type="button" class="btn" data-drop="${iso}" aria-label="מחיקת הטיוטה ${d}/${m}">🗑️</button></div>`}).join('')+'<p class="or">או טיוטה חדשה:</p>';
  box.onclick=async e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-drop]');
   if(o){if(raw&&undoStack.length&&!raw.dk&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;drsOpen(o.dataset.open)}
   if(x&&confirm('למחוק את הטיוטה ל'+x.dataset.drop.split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
