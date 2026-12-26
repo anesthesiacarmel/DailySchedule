@@ -783,10 +783,10 @@ for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=
 const NEWROW={rooms:{t:'חדרים',room:1},day:{t:'ב"ח יום'},icu:{t:'חדרים',pre:'טיפול נמרץ '},services:{t:'חדרים'},duty:{t:'ב"ח יום',s:1,pre:'תורן '},sessions:{t:'ב"ח יום',s:1}};
 function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person');el.hidden=false;
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>מקום עבודה חדש · ${esc(sec.t)}</h3>
- <p class="nrh">המקום נוסף רק ליום המוצג (${esc(model.date)}). כדי שיופיע בלוח צריך לשבץ בו לפחות עובד/ת אחד/ת.</p>
- <form class="nrf"><label>שם המקום${c.pre?` <small>(יתחיל ב״${esc(c.pre.trim())}״)</small>`:''}<input class="nrl" required autocomplete="off" placeholder="${k==='services'?'למשל: אנרגיות':k==='rooms'?'מחלקה, למשל: כירורגיה':'שם המקום'}"></label>
+ <p class="nrh">המקום נוסף רק ליום המוצג (${esc(model.date)}). את העובד/ת אפשר לשבץ עכשיו או אחר כך (״+ הוספה״ בשורה, או גרירה). מקום ריק הצוות לא רואה.</p>
+ <form class="nrf"><label>שם המקום${c.pre?` <small>(יתחיל ב״${esc(c.pre.trim())}״)</small>`:''}<input class="nrl" required autocomplete="off" placeholder="${k==='services'?'למשל: אנגיו':k==='rooms'?'מחלקה, למשל: כירורגיה':'שם המקום'}"></label>
  ${c.room?'<label>מספר חדר<input class="nrr" type="number" min="1" max="99" required inputmode="numeric"></label>':''}
- <label>עובד/ת<input class="nrn" list="allnames" required autocomplete="off" placeholder="מקלידים או בוחרים מהרשימה"></label>
+ <label>עובד/ת <small>(לא חובה)</small><input class="nrn" list="allnames" autocomplete="off" placeholder="אפשר להשאיר ריק ולשבץ אחר כך"></label>
  <button class="btn pri" type="submit">הוספת המקום</button></form><div class="phe nrmsg" aria-live="polite"></div>`;
  el._newk=k;knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.nrl')?.focus(),50)}
 /* change or remove a place of work for the shown day only (templates are not touched) */
@@ -818,13 +818,17 @@ $('#person').addEventListener('submit',e=>{const f=e.target.closest('.rnf');if(!
 $('#board').addEventListener('click',e=>{const b=e.target.closest('.addrow');if(b&&!staff)newRowForm(b.dataset.sec)});
 $('#person').addEventListener('submit',e=>{const f=e.target.closest('.nrf');if(!f||staff)return;e.preventDefault();
  const el=$('#person'),k=el._newk,c=NEWROW[k],m=el.querySelector('.nrmsg');let l=clean(f.querySelector('.nrl').value);const n=clean(f.querySelector('.nrn').value),r=c.room?+f.querySelector('.nrr').value:null;
- if(!l||!n||(c.room&&!r)){m.textContent='חסרים פרטים';return}
+ if(!l||(c.room&&!r)){m.textContent='חסרים פרטים';return}
  if(c.pre&&!l.startsWith(c.pre.trim()))l=c.pre+l;
  if(STATUS[l]||l==='אחראי'){m.textContent='השם הזה שמור לסטטוס צוות – בחרו שם אחר';return}
  const known=(allNamesList||[]).some(x=>phNorm(x)===phNorm(n));
- if(!known&&!f.dataset.ok){f.dataset.ok='1';m.textContent='השם „'+n+'” לא מופיע בסידורים. אם זה נכון – לחצו שוב.';return}
+ if(n&&!known&&!f.dataset.ok){f.dataset.ok='1';m.textContent='השם „'+n+'” לא מופיע בסידורים. אם זה נכון – לחצו שוב.';return}
  snap();const ex=raw.rows.find(x=>x.l===l&&(x.t||'')===c.t&&(x.s||0)===(c.s||0));
  const p={n};if(r)p.c=String(r);
+ if(!n){ /* an empty place: shown to the admins with ״+ הוספה״, filled later */
+  if(ex){if(!ex.p[day])ex.p[day]=[];ex.keep=1;if(r)ex.rn=[...new Set([...(ex.rn||[]),r])]}
+  else{const o={t:c.t,l,s:c.s||0,p:raw.dates.map(()=>[]),add:1,keep:1};if(r)o.rn=[r];raw.rows.push(o)}
+  afterEdit(null);el.hidden=true;say('המקום „'+l+'” נוסף. משבצים בו ב״+ הוספה״ או בגרירה.');return}
  if(ex){if(!ex.p[day])ex.p[day]=[];ex.p[day].push(p)}else raw.rows.push({t:c.t,l,s:c.s||0,p:raw.dates.map((_,i)=>i===day?[p]:[]),add:1});
  afterEdit(n);allNamesList=null;el.hidden=true});
 function slotsFor(s,row){if(staff||row.i==null||!model)return [];const n=row.p.length;
