@@ -350,7 +350,8 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 #dayside summary{cursor:pointer;padding:6px 0;font-size:14.5px}#dayside .bad{color:var(--red)}
 .dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
-.row.need{background:color-mix(in srgb,#f59e0b 14%,var(--bg));box-shadow:inset 3px 0 0 #f59e0b}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:600;color:light-dark(#b45309,#fbbf24)}
+.row.need{background:color-mix(in srgb,#dc2626 10%,var(--bg));box-shadow:inset -4px 0 0 #dc2626}.row.need .lb{color:light-dark(#b91c1c,#fca5a5)}.row.need .lb::before{content:"⚠︎ ";font-weight:800}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
+#emptyn{color:light-dark(#b91c1c,#fca5a5);font-weight:700;cursor:pointer;font-size:14px;background:none;border:0;font-family:inherit}#emptyn[hidden]{display:none}
 .or{font-size:13px;color:var(--mute)}
 .bkpw{color:var(--red);border-color:var(--red);font-weight:700}.bkpc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14.5px}.bkpc input{width:18px;height:18px}#person hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .drsl:empty{display:none}.drsl{margin-bottom:12px}.drsi{display:flex;gap:6px;margin:5px 0}.drsi .btn:first-child{flex:1;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.drsi small{font-size:12px;color:var(--mute);font-weight:400}
@@ -409,7 +410,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
   </div>
   <div class="brow b2">
-  <span id="pubst"></span><span id="drsst" class="ao"></span><span id="msg"></span><span class="sp"></span>
+  <span id="pubst"></span><span id="drsst" class="ao"></span><button type="button" id="emptyn" class="ao" hidden></button><span id="msg"></span><span class="sp"></span>
   <details class="pmenu ao" id="pmenu"><summary class="btn">🖨️ הדפסה ו-PDF ▾</summary><div class="dd">
    <button class="btn" id="print" type="button" hidden>🖨️ הדפסה</button>
    <button class="btn" id="pdf" type="button">⬇️ הורדת PDF ‏(A4)</button>
@@ -687,7 +688,7 @@ function render(){
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&row.i!=null&&raw.rows[row.i]&&raw.rows[row.i].need&&!row.p.length?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&s.k!=='status'&&row.i!=null&&!row.p.some(p=>p.n)?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  if(!staff)daySide().catch(()=>{}); else $('#dayside').hidden=true;
@@ -966,7 +967,10 @@ function startAdmin(){
  $('#loading').textContent='טענו קובץ XLS כדי להתחיל.';
  render(); pubStatus(); setTimeout(()=>{try{bkpWarn()}catch(_){}},1500);
 }
-function pubStatus(){
+function emptyPlaces(){if(!model||!model.S)return [];return SECS.filter(s=>s.k!=='status').flatMap(s=>(model.S[s.k]||[]).filter(r=>r.i!=null&&!r.p.some(p=>p.n)).map(r=>s.t+': '+r.l.replace(/^[.\s]+|[.\s]+$/g,'')))}
+function emptyMark(){const b=$('#emptyn');if(!b)return;const e=staff?[]:emptyPlaces();b.hidden=!e.length;b.textContent='⚠︎ '+e.length+(e.length===1?' מקום עבודה ללא שיבוץ':' מקומות עבודה ללא שיבוץ');b.title=e.join('\n')}
+$('#emptyn').addEventListener('click',()=>{const r=document.querySelector('#board .row.need');if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.animate([{outline:'3px solid #dc2626'},{outline:'3px solid transparent'}],{duration:1600})}});
+function pubStatus(){emptyMark();
  const st=$('#pubst'), wa=$('#wa');
  $('#pub').hidden=false;
  const iso=model&&model.iso, done=iso&&idx.find(x=>x.iso===iso);
@@ -979,6 +983,7 @@ function pubStatus(){
 }
 async function publish(){
  if(!model||!isoOk(model.iso)){say('יש לטעון קובץ XLS',1);return}
+ {const e=emptyPlaces();if(e.length&&!confirm('⚠︎ יש '+e.length+' מקומות עבודה בלי אף עובד/ת:\n\n• '+e.join('\n• ')+'\n\nהצוות לא יראה אותם. לפרסם בכל זאת?'))return}
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
