@@ -1182,11 +1182,23 @@ function edAdd(n,t){
  if(t.r!=null){ const g=roomGroups(row.p[day]); if(row.p[day].some((p,k)=>p.n===n&&g[k]===t.r)) return; row.p[day].push({n,c:String(t.r)}); return }
  if(!row.p[day].some(p=>p.n===n)) row.p[day].push({n});
 }
-function afterEdit(n){
+/* someone placed at work while the board has them in a staff status, or the attendance sheet has anything but 1 */
+const warnAck=new Set();
+async function statusWarn(n){if(!n||staff||!model)return;const iso=model.iso;
+ const aw=model.away.get(n)||[];let code='';
+ if(phKey&&isoOk(iso)){const [y,m,d]=iso.split('-').map(Number);const N=await nokCached(y,m);const p=N&&N.st.find(q=>phNorm(q.n)===phNorm(n));code=p?(p.c[d-1]||''):''}
+ if(!model||model.iso!==iso)return;
+ /* on-call from home on a day off or after a night duty is normal */
+ const at=(model.who.get(n)||[]).filter(x=>x.sec!=='לימודים'&&!(x.sec==='כוננים'&&!aw.length&&['','0','ת','מח'].includes(code)));
+ const why=[];if(aw.length)why.push('בסטטוס צוות: '+aw.join(', '));if(code&&code!=='1')why.push('בנוכחות: '+(NOK_NAMES[code]||code));
+ if(!at.length||!why.length)return;const key=iso+'|'+n+'|'+why.join();if(warnAck.has(key))return;
+ if(confirm('⚠︎ '+n+' – '+why.join(' · ')+'\n\nמשובץ/ת גם ב: '+at.map(x=>x.l.replace(/^[.\s]+|[.\s]+$/g,'')).join(', ')+'\n\nאישור – להשאיר את השיבוץ.\nביטול – לבטל את השינוי האחרון.'))warnAck.add(key);else $('#undo').click()}
+function afterEdit(n,noWarn){
  try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){} drsTouch();
  render(); pubStatus(); const done=idx.some(x=>x.iso===model.iso);
  say(done?'השינוי נשמר. הצוות יראה אותו אחרי ״פרסום לצוות״.':'השינוי נשמר.');
  if(n&&(model.who.has(n)||model.away.has(n))) person(n); else $('#person').hidden=true;
+ if(!noWarn)statusWarn(n).catch(()=>{});
 }
 $('#person').addEventListener('click',e=>{
  if(staff) return;
@@ -1209,7 +1221,7 @@ $('#person').addEventListener('click',e=>{
 $('#person').addEventListener('change',e=>{const sel=e.target.closest('.edto');if(!sel||sel.value==='-')return;const box=sel.closest('.ed'),v=sel.value;
  if(!box.querySelector(`.edchip[data-v="${v}"]`)){const t=window.__edT[+v],d=document.createElement('div');d.className='edchip';d.dataset.v=v;d.innerHTML=`<span>${esc(t.l)} · ${esc(t.g)}</span><button type="button" class="rm" aria-label="הסרה מהרשימה">×</button>`;box.querySelector('.edadd').appendChild(d)}
  sel.value='-'; box.querySelector('.edmsg').textContent=''});
-$('#undo').addEventListener('click',()=>{const s=undoStack.pop();if(!s)return;raw=JSON.parse(s);$('#undo').hidden=!undoStack.length;afterEdit($('#person').hidden?null:$('#person h3')?.textContent)});
+$('#undo').addEventListener('click',()=>{const s=undoStack.pop();if(!s)return;raw=JSON.parse(s);$('#undo').hidden=!undoStack.length;afterEdit($('#person').hidden?null:$('#person h3')?.textContent,true)});
 function fillEd(){const s=$('#edday');if(!s)return;s.innerHTML='<option value="">עריכת יום שפורסם…</option>'+[...idx].reverse().map(x=>{const [y,m,d]=x.iso.split('-');return `<option value="${x.iso}">${d}/${m}/${y} · ${DAYS[new Date(+y,m-1,+d).getDay()]}</option>`}).join('')}
 $('#edday').addEventListener('focus',fillEd);$('#edday').addEventListener('pointerdown',fillEd);
 $('#edday').addEventListener('change',async e=>{const iso=e.target.value;e.target.value='';if(!iso)return;
@@ -1981,9 +1993,9 @@ function drgStart(x,y){drg.on=true;const g=document.createElement('div');g.class
 function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon').forEach(r=>r.classList.remove('dropon'));$('#dayside').classList.remove('dropon');
  if(d.src){d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);if(!drop||staff)return;
   if(d.back){snap();edRemove(d.n,d.src);afterEdit(null);say(d.n+' הוחזר/ה לרשימת הפנויים.');return}
-  if(d.t&&!(d.t.t.i===d.src.i&&d.t.t.r===d.src.r)){snap();edRemove(d.n,d.src);edAdd(d.n,d.t.t);afterEdit(null);say(d.n+' הועבר/ה ל'+d.t.l+'.')}return}
+  if(d.t&&!(d.t.t.i===d.src.i&&d.t.t.r===d.src.r)){snap();edRemove(d.n,d.src);edAdd(d.n,d.t.t);afterEdit(null);statusWarn(d.n).catch(()=>{});say(d.n+' הועבר/ה ל'+d.t.l+'.')}return}
  d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);
- if(drop&&d.t&&!staff){snap();edAdd(d.n,d.t.t);afterEdit(null);say(d.n+' שובץ/ה ב'+d.t.l+'.')}}
+ if(drop&&d.t&&!staff){snap();edAdd(d.n,d.t.t);afterEdit(null);statusWarn(d.n).catch(()=>{});say(d.n+' שובץ/ה ב'+d.t.l+'.')}}
 $('#dayside').addEventListener('pointerdown',e=>{const c=e.target.closest('.fchip');if(!c||staff||e.button>0)return;
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch'};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},280)});
