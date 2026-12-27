@@ -244,7 +244,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .lbn{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px;line-height:1.3}
 .ednotes{display:flex;flex-direction:column;gap:6px}.ednl{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}.ednote{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
 .addrow{display:block;margin:6px 10px 10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.addrow:hover{color:var(--ink);border-color:var(--mute)}
-.nrf,.rnf,.plf{display:flex;flex-direction:column;gap:10px}.plf label{display:flex;flex-direction:column;gap:4px;font-weight:600}.rnf input,.plf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.nrf,.rnf,.plf,.rsf{display:flex;flex-direction:column;gap:10px}.plf label{display:flex;flex-direction:column;gap:4px;font-weight:600}.rnf input,.plf input,.rsf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nrf label{display:flex;flex-direction:column;gap:4px;font-weight:700}.nrf input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);font-weight:400}.nrh{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .nm{border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:15px;min-height:30px}
 .nm:hover{border-color:var(--teal)}
 .nm.hit{background:var(--hl);border-color:transparent}
@@ -352,6 +352,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .fchip .fev{color:light-dark(#6d28d9,#c4b5fd);font-style:normal;font-size:12px}
 .drun{display:flex;gap:6px;margin-top:6px}.drun input{flex:1;min-width:0}
+#respedit{min-height:30px;padding:0 8px;vertical-align:middle;font-size:15px}#resp.rsnone{color:light-dark(#b91c1c,#fca5a5)}
 .row.need{background:color-mix(in srgb,#dc2626 10%,var(--bg));box-shadow:inset -4px 0 0 #dc2626}.row.need .lb{color:light-dark(#b91c1c,#fca5a5)}.row.need .lb::before{content:"⚠︎ ";font-weight:800}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
 #emptyn{color:light-dark(#b91c1c,#fca5a5);font-weight:700;cursor:pointer;font-size:14px;background:none;border:0;font-family:inherit}#emptyn[hidden]{display:none}
 .or{font-size:13px;color:var(--mute)}
@@ -392,7 +393,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <div id="drop" hidden>שחררו כאן את קובץ הסידור</div>
 <header class="wrap">
  <div class="top"><div><h1>סידור עבודה יומי</h1><div class="dep">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dt"><div class="date" id="date"></div><div class="dn" id="dayname"></div><span class="newtag so" id="newtag" hidden></span></div></div>
- <div class="sub"><span class="resp">אחראי · <b id="resp"></b></span></div>
+ <div class="sub"><span class="resp">אחראי · <b id="resp"></b> <button type="button" id="respedit" class="addp ao" title="שינוי האחראי ליום הזה" aria-label="שינוי האחראי">✎</button></span></div>
  <nav id="daynav" class="so" hidden aria-label="בחירת יום"><button class="btn" id="dprev" type="button">→ הקודם</button><select class="btn" id="dsel" aria-label="תאריך"></select><button class="btn" id="dnext" type="button">הבא ←</button></nav>
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
@@ -680,7 +681,7 @@ function render(){
  model=build(raw,day); const M=model; opsCnt=opsCounts(M);
  if(noteFor!==M.iso){noteFor=M.iso;let v='';try{v=JSON.parse(localStorage.getItem(LSN)||'{}')[M.iso]||''}catch(_){}$('#note').value=v}
  showRem();
- $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||'—';
+ $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||(staff?'—':'— לא נבחר');$('#resp').classList.toggle('rsnone',!staff&&!M.resp.length);
  const cnt=k=>M.S[k].filter(r=>r.p.length).length;
  const working=M.who.size; const awayN=[...M.away.keys()].filter(n=>M.away.get(n).some(x=>AWAY.has(x))).length;
  const vacN=[...M.away.keys()].filter(n=>M.away.get(n).includes('חופש')).length;
@@ -812,6 +813,16 @@ $('#person').addEventListener('submit',e=>{const f=e.target.closest('.plf');if(!
  const nr=f.querySelector('.plr')?parseInt(f.querySelector('.plr').value,10):null;if(!l||(r!=null&&!(nr>0)))return;snap();placeSave(i,r,l,nr);afterEdit(null);say('המקום עודכן ליום הזה.')});
 $('#person').addEventListener('click',e=>{if(e.target.id!=='plrm'||staff)return;const {i,r}=$('#person')._pl,row=raw.rows[i];if(!row)return;
  snap();placeTake(i,r);if(!(row.rn||[]).length&&!(row.p[day]||[]).length)row.keep=0;afterEdit(null);say('המקום הוסר מהיום הזה. מי ששובץ בו חזר לרשימת הפנויים.')});
+/* the person in charge (אחראי) of the shown day */
+function respForm(){if(staff||!raw||!model)return;const el=$('#person');el.hidden=false;const cur=model.resp||[];
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>אחראי · ${esc(model.date)}</h3><p class="nrh">רק ליום המוצג. אפשר שם אחד או שניים; כדי להסיר – רוקנו את השדות.</p>
+ <form class="rsf"><input class="rs1" list="allnames" autocomplete="off" placeholder="אחראי/ת" value="${esc(cur[0]||'')}"><input class="rs2" list="allnames" autocomplete="off" placeholder="שני/ה (לא חובה)" value="${esc(cur[1]||'')}"><button class="btn pri" type="submit">שמירה</button></form>`;
+ knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.rs1')?.focus(),50)}
+$('#respedit').addEventListener('click',respForm);
+$('#person').addEventListener('submit',e=>{const f=e.target.closest('.rsf');if(!f||staff)return;e.preventDefault();
+ const ns=[...new Set([f.querySelector('.rs1').value,f.querySelector('.rs2').value].map(clean).filter(Boolean))];
+ snap();let row=raw.rows.find(r=>!r.s&&r.l==='אחראי');if(!row){row={t:'',l:'אחראי',s:0,p:raw.dates.map(()=>[])};raw.rows.unshift(row)}
+ row.p[day]=ns.map(n=>({n}));$('#person').hidden=true;afterEdit(ns[0]||null);say(ns.length?'אחראי: '+ns.join(' · '):'האחראי הוסר')});
 function rowNoteForm(a){const el=$('#person');el.hidden=false;const row={i:+a.dataset.i,r:a.dataset.r===''?null:+a.dataset.r};
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>הערה: ${esc(a.dataset.l)}</h3><p class="nrh">ההערה מופיעה מתחת לשם המקום, רק ביום המוצג (${esc(model.date)}). כדי למחוק – רוקנו את השדה.</p>
  <form class="rnf"><input class="rnt" maxlength="120" value="${esc(rowNote(row))}" placeholder="למשל: מתחיל בשעה 10:00" autocomplete="off"><button class="btn pri" type="submit">שמירת ההערה</button></form>`;
