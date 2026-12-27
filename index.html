@@ -104,11 +104,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #newlist{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
 #newlist .btn{border-color:#c2185b;color:light-dark(#a0124b,#ff8fb8);font-weight:700}
 #newlist .btn b{background:#c2185b;color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
-#a2hs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;background:#14181b;color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 40px rgb(0 0 0/.35);max-width:560px;margin:0 auto}
-#a2hs img{width:44px;height:44px;border-radius:10px;flex:none}
-#a2hs p{margin:0;flex:1;font-size:15px;line-height:1.4}
-#a2hs .btn{background:#fff;color:#14181b;border-color:#fff;padding:8px 14px}
-#a2hs .x{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+#a2hs,#pnh{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:7;background:#14181b;color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 40px rgb(0 0 0/.35);max-width:560px;margin:0 auto}
+#a2hs img,#pnh img{width:44px;height:44px;border-radius:10px;flex:none}
+#a2hs p,#pnh p{margin:0;flex:1;font-size:15px;line-height:1.4}
+#a2hs .btn,#pnh .btn{background:#fff;color:#14181b;border-color:#fff;padding:8px 14px}
+#a2hs .x,#pnh .x{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
 #inst{position:fixed;inset:0;z-index:60;background:#f5f9f8;overflow:auto;padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px))}
 #inst .iw{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 #inst .ih{display:flex;gap:14px;align-items:center}
@@ -581,6 +581,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <footer class="wrap" id="foot"></footer>
 <div class="wrap" id="admrow"><button class="lnk" id="adm" type="button">כניסה לניהול</button></div>
 <div id="inst" hidden role="dialog" aria-modal="true" aria-labelledby="insth"><div class="iw" id="instw"></div></div>
+<div id="pnh" class="so" hidden><img src="icon-180.png" alt=""><p>לקבל התראה על סידור חדש ועל שינויים?</p><button class="btn" id="pnhgo" type="button">🔔 הפעלה</button><button class="x" id="pnhx" type="button" aria-label="סגירה">×</button></div>
 <div id="a2hs" class="so" hidden><img src="icon-180.png" alt=""><p id="a2t"></p><button class="btn" id="a2go" type="button" hidden>התקנה</button><button class="x" id="a2x" type="button" aria-label="סגירה">×</button></div>
 <div id="login" hidden><form id="lform"><h2>כניסה לניהול</h2>
 <input id="lmail" type="email" autocomplete="username" placeholder="email" required aria-label="דוא״ל">
@@ -1100,6 +1101,12 @@ async function sendPush(body,url,tag,id,only){
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const iosNotInstalled=()=>(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!standalone();
 const subId=async ep=>b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep))).slice(0,40);
+/* in the installed app: once, offer to turn on notifications */
+function pnhShow(off){let no=false;try{no=!!localStorage.getItem('sidur.pnh.v1')}catch(_){}
+ $('#pnh').hidden=!(off&&!no&&staff&&standalone()&&$('#prevbar').hidden&&Notification.permission!=='denied')}
+const pnhOff=()=>{try{localStorage.setItem('sidur.pnh.v1','1')}catch(_){}$('#pnh').hidden=true};
+$('#pnhx').addEventListener('click',pnhOff);
+$('#pnhgo').addEventListener('click',()=>{pnhOff();$('#pushbtn').click()});
 function pmsg(t){const m=$('#pushmsg');m.hidden=!t;m.textContent=t||''}
 async function pushState(){
  const b=$('#pushbtn'), box=$('#pushbox');
@@ -1109,6 +1116,7 @@ async function pushState(){
  box.hidden=false;
  let on=false; try{const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{}); /* pick up a new sw.js (e.g. the notification badge) */const sub=reg&&await reg.pushManager.getSubscription();on=!!sub&&Notification.permission==='granted'}catch(_){}
  b.dataset.s=on?'on':'off'; b.className='btn'+(on?' on':''); b.textContent=on?'🔔 ההתראות פעילות · ביטול':'🔔 קבלת התראה על סידור חדש';
+ pnhShow(!on);
  try{const reg=await navigator.serviceWorker.getRegistration(),sub=on&&reg&&await reg.pushManager.getSubscription();$('#devcode').hidden=!sub;if(sub)$('#devcode').textContent='קוד מכשיר: '+(await subId(sub.endpoint)).slice(0,6)}catch(_){}
 }
 $('#pushbtn').addEventListener('click',async()=>{
@@ -1208,9 +1216,9 @@ function instShow(){
  const base=location.origin+location.pathname, st=a=>'<ol>'+a.map((t,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+t+'</span></li>').join('')+'</ol>';
  let b='';
  if(instDone) b='<div class="ibox"><p><b>✅ הותקן.</b> סגרו את הדפדפן ופתחו את הסידור מהאייקון ״סידור״ במסך הבית.</p></div>';
- else if(instSafari) b=st(['לוחצים על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (בגרסה חדשה: <b>⋯</b> ואז <b>שיתוף</b>)','גוללים למטה ובוחרים <b>״הוספה למסך הבית״</b>','לוחצים <b>״הוסף״</b> למעלה','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>']);
+ else if(instSafari) b=st(['לוחצים על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (בגרסה חדשה: <b>⋯</b> ואז <b>שיתוף</b>)','גוללים למטה ובוחרים <b>״הוספה למסך הבית״</b>','לוחצים <b>״הוסף״</b> למעלה','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>','שם לוחצים <b>🔔 ״קבלת התראה על סידור חדש״</b> ומאשרים <b>״אפשר״</b>']);
  else if(instIOS) b='<a class="ibig" href="x-safari-'+base+'?i=2">פתיחה ב-Safari</a><p>ההתקנה באייפון נעשית מ-Safari. אם הכפתור לא עובד: העתיקו את הקישור, פתחו את Safari והדביקו אותו.</p><button type="button" class="ilater" id="instcp">העתקת הקישור</button>';
- else if(instChrome) b=(bip?'<button type="button" class="ibig" id="instgo">⬇️ התקנה</button><p>או ידנית:</p>':'')+st(['לוחצים על התפריט <b>⋮</b> למעלה','בוחרים <b>״התקנת אפליקציה״</b> או <b>״הוספה למסך הבית״</b>','מאשרים <b>״התקנה״</b>','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>']);
+ else if(instChrome) b=(bip?'<button type="button" class="ibig" id="instgo">⬇️ התקנה</button><p>או ידנית:</p>':'')+st(['לוחצים על התפריט <b>⋮</b> למעלה','בוחרים <b>״התקנת אפליקציה״</b> או <b>״הוספה למסך הבית״</b>','מאשרים <b>״התקנה״</b>','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>','שם לוחצים <b>🔔 ״קבלת התראה על סידור חדש״</b> ומאשרים <b>״אפשר״</b>']);
  else b='<a class="ibig" href="intent://'+location.host+location.pathname+'?i=2#Intent;scheme=https;package=com.android.chrome;end">פתיחה ב-Chrome</a><p>ההתקנה הכי פשוטה מ-Chrome. אם אין Chrome: בתפריט הדפדפן בוחרים <b>״הוספה למסך הבית״</b>.</p>';
  $('#instw').innerHTML='<div class="ih"><img src="icon-180.png" alt=""><div><h2 id="insth">📲 התקנת הסידור בטלפון</h2><p>פעם אחת, פחות מדקה.</p></div></div>'+b
   +'<div class="ibox"><p>מעכשיו פותחים את הסידור <b>רק מהאייקון</b> – כך מקבלים התראות על סידור חדש, וקוד המחלקה נשמר.</p></div>'
