@@ -335,6 +335,10 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .nkg td.hn::after,.nklg .hn::before{content:"";position:absolute;top:0;left:0;border:5px solid transparent;border-top-color:#e11d48;border-left-color:#e11d48}
 .nkg td.nkn.hn::after{display:none}
 .nkg tr.sum td{font-weight:700;cursor:default}.nkg tr.sum td.rq{cursor:pointer;color:var(--teal)}.nkg td.neg{color:var(--red)}.nkg td.pos{color:light-dark(#15803d,#4ade80)}
+.nkg .cwe{background-image:linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent))!important}
+.nkg .cwk{border-right:2px solid color-mix(in srgb,var(--ink) 55%,transparent)!important}.nkg .cwf{border-right:1px dashed color-mix(in srgb,var(--ink) 45%,transparent)!important}
+@media (pointer:fine){.nkg .chv{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--teal) 12%,transparent)}.nkg th.chv{color:var(--teal);font-weight:800}}
+.nkg tr.ex td.hn{position:relative}.nkg tr.ex td.hn::after{content:"";position:absolute;top:0;left:0;border:5px solid transparent;border-top-color:#be123c;border-left-color:#be123c}
 .nkg tr.sec td{background:var(--panel);font-weight:700;cursor:default}.nkg tr.ex td.on{background:color-mix(in srgb,#facc15 40%,var(--bg));font-weight:700}
 .lnk{font:inherit;font-size:13px;color:var(--teal);background:none;border:0;padding:0;cursor:pointer;font-weight:700}
 .nklg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}.nklg span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;position:relative}.nklg .hn{padding-inline-start:14px}
@@ -1679,6 +1683,7 @@ function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n)
   case 'ex': {const e=M.ex.find(e=>e.l===o.l);if(e){e.d=e.d.filter(x=>x!==o.d);if(o.v)e.d.push(o.d)}} break;
   case 'exadd': if(!M.ex.some(e=>e.l===o.l))M.ex.push({l:o.l,d:[]}); break;
   case 'exdel': M.ex=M.ex.filter(e=>e.l!==o.l); break;
+  case 'exnt': {const e=M.ex.find(e=>e.l===o.l);if(e){e.nt=e.nt||{};if(o.v)e.nt[o.d]=o.v;else delete e.nt[o.d]}} break;
   case 'add': if(!P(o.n))M.st.push({n:o.n,c:Array(M.nd).fill(''),x:o.x?1:undefined}); break;
   case 'del': M.st=M.st.filter(q=>q.n!==o.n); break;
  }}
@@ -1813,7 +1818,7 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  h+=`<tr class="sum"><td class="nkn">נמצא (1)</td>${D.map(d=>`<td>${we(d)&&!M.rq[d]?'':nokFound(M,d)}</td>`).join('')}<td class="nkn nkl">נמצא (1)</td></tr>`;
  h+=`<tr class="sum"><td class="nkn">נדרש מתוכנן</td>${D.map(d=>`<td class="rq" data-rq="${d}">${M.rq[d]??''}</td>`).join('')}<td class="nkn nkl">נדרש מתוכנן</td></tr>`;}
  h+=sec('מסימות נוספות');
- h+=M.ex.map(e=>`<tr class="ex"><td class="nkn" data-exl="${esc(e.l)}">${esc(e.l)}</td>${D.map(d=>`<td class="${e.d.includes(d)?'on':''}" data-ex="${esc(e.l)}" data-d="${d}">${e.d.includes(d)?1:''}</td>`).join('')}<td class="nkn nkl" data-exl="${esc(e.l)}">${esc(e.l)}</td></tr>`).join('');
+ h+=M.ex.map(e=>`<tr class="ex"><td class="nkn" data-exl="${esc(e.l)}">${esc(e.l)}</td>${D.map(d=>{const nt=e.nt&&e.nt[d];return `<td class="${e.d.includes(d)?'on':''}${nt?' hn':''}" data-ex="${esc(e.l)}" data-d="${d}"${nt?` title="${esc(nt)}"`:''}>${e.d.includes(d)?1:''}</td>`}).join('')}<td class="nkn nkl" data-exl="${esc(e.l)}">${esc(e.l)}</td></tr>`).join('');
  h+=`<tr class="ex"><td class="nkn"><button class="lnk" id="nokexadd" type="button">+ מסימה נוספת</button></td><td colspan="${M.nd}"></td><td class="nkn nkl"></td></tr>`;
  h+=`<tr class="sum"><td class="nkn">סה״כ נדרש</td>${D.map(d=>`<td>${nokNeed(M,d)??''}</td>`).join('')}<td class="nkn nkl">סה״כ נדרש</td></tr>`;
  h+=`<tr class="sum"><td class="nkn">Balance</td>${D.map(d=>{const q=nokNeed(M,d);if(q==null)return '<td></td>';const b=nokFound(M,d)-q;return `<td class="${b<0?'neg':b>0?'pos':''}">${b>0?'+'+b:b}</td>`}).join('')}<td class="nkn nkl">Balance</td></tr>`;
@@ -1821,7 +1826,19 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  h+=`<tr><td class="nkn"><button class="lnk" id="nokpadd" type="button">+ עובד</button></td><td colspan="${M.nd}"></td><td class="nkn nkl"></td></tr></tbody></table>`;
  const sx=g.querySelector('.nkw')?g.querySelector('.nkw').scrollLeft:null,sy=g.querySelector('.nkw')?g.querySelector('.nkw').scrollTop:0;
  g.innerHTML='<div class="nkw">'+h+'</div>';const w=g.querySelector('.nkw');
+ /* every full-width row: Friday/Saturday shaded, a line before each Sunday (new week) and before Friday */
+ const full=M.nd+2;for(const tr of w.querySelectorAll('tr'))if(tr.cells.length===full)for(let d=1;d<=M.nd;d++){const c=tr.cells[d],wd=new Date(M.y,M.m-1,d).getDay();c.dataset.col=d;if(wd===5||wd===6)c.classList.add('cwe');if(wd===0&&d>1)c.classList.add('cwk');if(wd===5&&d>1)c.classList.add('cwf')}
  if(sx!=null){w.scrollLeft=sx;w.scrollTop=sy}else if(tod){const th=w.querySelector('th.td');if(th)w.scrollLeft=th.offsetLeft-w.clientWidth+240}}
+/* the column under the pointer is highlighted like the row */
+let nokHc=0;$('#nokgrid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-col]'),k=c?+c.dataset.col:0;if(k===nokHc)return;const g=$('#nokgrid');
+ g.querySelectorAll('.chv').forEach(x=>x.classList.remove('chv'));nokHc=k;if(k)g.querySelectorAll(`[data-col="${k}"]`).forEach(x=>x.classList.add('chv'))});
+$('#nokgrid').addEventListener('mouseleave',()=>{nokHc=0;$('#nokgrid').querySelectorAll('.chv').forEach(x=>x.classList.remove('chv'))});
+/* a new person goes into every later month that already has a sheet (months not made yet copy the one before) */
+async function nokForward(n,x){let y=NK.y,m=NK.m,cnt=0;nokState('מוסיף את '+n+' לחודשים הבאים…');
+ for(let k=0;k<24;k++){if(++m>12){m=1;y++}
+  for(let t=0;t<3;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M)break;if(f.M.st.some(q=>q.n===n))break;
+   nokApply(f.M,{t:'add',n,x});try{await nokPut(f.M,f.ut);cnt++;delete NOKC[nokKey(y,m)];break}catch(e){if(!e.conflict){nokState('שגיאה: '+(e.message||e),1);return cnt}}}}
+ const fin=()=>nokState(cnt?'✓ '+n+' נוסף/ה גם ל-'+cnt+' חודשים הבאים':'✓ נשמר');fin();setTimeout(()=>{if(!NK.busy&&!NK.ops.length)fin()},1500);return cnt}
 function nokPop(html,at){const p=$('#nokpop');p.innerHTML='<button class="x" type="button" aria-label="סגירה">×</button>'+html;p.hidden=false;
  const r=at.getBoundingClientRect(),W=Math.min(320,innerWidth-16);p.style.width=W+'px';const left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));p.style.left=left+'px';
  const ph=p.offsetHeight;p.style.top=(r.bottom+ph+8<innerHeight?r.bottom+4:Math.max(8,r.top-ph-4))+'px';if(matchMedia('(pointer:fine)').matches)setTimeout(()=>p.querySelector('input:not([type=checkbox])')?.focus(),30)}
@@ -1850,11 +1867,18 @@ $('#nokpop').addEventListener('click',e=>{if(e.target.closest('.x'))nokPopClose(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nokpop').hidden)nokPopClose()});
 $('#nokgrid').addEventListener('click',e=>{const M=NK.M;if(!M)return;const t=e.target;
  const td=t.closest('td[data-d][data-p]');if(td){nokCell(td);return}
- const ex=t.closest('td[data-ex]');if(ex){const e1=M.ex.find(x=>x.l===ex.dataset.ex),d=+ex.dataset.d;nokDo({t:'ex',l:ex.dataset.ex,d,v:!e1.d.includes(d)});return}
+ const ex=t.closest('td[data-ex]');if(ex){const l=ex.dataset.ex,e1=M.ex.find(x=>x.l===l),d=+ex.dataset.d,on=e1.d.includes(d),nt=(e1.nt&&e1.nt[d])||'';
+  nokPop(`<h4>${esc(l)} · ${'אבגדהוש'[new Date(M.y,M.m-1,d).getDay()]}׳ ${d}/${M.m}</h4><div class="nkc"><button type="button" class="${on?'on':''}" data-v="1" title="יש מסימה">1</button><button type="button" class="${on?'':'on'}" data-v="" title="ריק">∅</button></div>
+   <input id="nknt" maxlength="200" placeholder="הערה למסימה ביום הזה (למשל: 10:00, חדר 3)" value="${esc(nt)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button></div>`,ex);
+  let cv=on;const P=$('#nokpop');
+  P.querySelectorAll('.nkc button').forEach(b=>b.onclick=()=>{cv=b.dataset.v==='1';P.querySelectorAll('.nkc button').forEach(x=>x.classList.toggle('on',x===b));if($('#nknt').value===nt&&cv!==on){nokDo({t:'ex',l,d,v:cv});nokPopClose()}});
+  const ok=()=>{const v=clean($('#nknt').value);if(cv!==on)nokDo({t:'ex',l,d,v:cv});if(v!==nt)nokDo({t:'exnt',l,d,v});nokPopClose()};
+  $('#nkok').onclick=ok;$('#nknt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};return}
  const dn=t.closest('th[data-dn]');if(dn){const d=+dn.dataset.dn;nokText(dn,'הערה לכל המחלקה · '+d+'/'+M.m,M.dn[d]||'','למשל: רענון ECMO 14:00',v=>{if(v!==(M.dn[d]||''))nokDo({t:'dn',d,v})});return}
  const rx=t.closest('td[data-rqx]');if(rx){const k=rx.dataset.rqx,d=+rx.dataset.d,o=M['rq'+k]||{};nokText(rx,(k==='m'?'נדרש מומחים':'נדרש מתמחים')+' · '+d+'/'+M.m,o[d]??'','מספר',v=>{v=v.replace(/\D/g,'');if(v!==String(o[d]??''))nokDo({t:'rq'+k,d,v})});return}
  const rq=t.closest('td[data-rq]');if(rq){const d=+rq.dataset.rq;nokText(rq,'נדרש מתוכנן · '+d+'/'+M.m,M.rq[d]??'','מספר',v=>{v=v.replace(/\D/g,'');if(v!==String(M.rq[d]??''))nokDo({t:'rq',d,v})});return}
- const nm=t.closest('td.nkn[data-p]');if(nm){const n=nm.dataset.p,p=M.st.find(q=>q.n===n);nokText(nm,n+' · הערה לכל החודש',p.mn||'','למשל: ICU, כאב, רוטציה',v=>{if(v!==(p.mn||''))nokDo({t:'mn',n,v})},'<button class="btn" id="nkdel" type="button">הסרה מהחודש</button>');
+ const nm=t.closest('td.nkn[data-p]');if(nm){const n=nm.dataset.p,p=M.st.find(q=>q.n===n);nokText(nm,n+' · הערה לכל החודש',p.mn||'','למשל: ICU, כאב, רוטציה',v=>{if(v!==(p.mn||''))nokDo({t:'mn',n,v})},'<button class="btn" id="nkdel" type="button">הסרה מהחודש</button><button class="btn" id="nkfwd" type="button" title="מוסיף את העובד לכל החודשים הבאים שכבר יש להם גיליון">➕ לכל החודשים הבאים</button>');
+  $('#nkfwd').onclick=async()=>{$('#nkfwd').disabled=true;const c=await nokForward(n,p.x);nokPopClose();if(!c)nokState('✓ '+n+' כבר מופיע/ה בכל החודשים הבאים')};
   const r0=roleOf(n);$('#nokpop').insertAdjacentHTML('beforeend',`<div class="nkrole"><span>שיוך:</span>${[['m','מומחה'],['t','מתמחה']].map(([k,l])=>`<button type="button" class="btn${r0===k?' pri':''}" data-role="${k}">${l}</button>`).join('')}<button type="button" class="btn" data-role="x" title="יוסר מכל חודש שנפתח, ולא יחזור גם בייבוא">🚪 עזב/ה את המחלקה</button></div>`);
   $('#nokpop').querySelectorAll('[data-role]').forEach(b=>b.onclick=async()=>{const v=b.dataset.role;if(v==='x'&&!confirm(n+' לא עובד/ת יותר במחלקה?\nהשם יוסר מהגיליון של כל חודש שנפתח, ולא יחזור גם בייבוא מ-Excel.'))return;
    b.disabled=true;try{await rolesMerge({[n]:v},false)}catch(e){alert('שגיאה: '+(e.message||e));b.disabled=false;return}nokPopClose();if(v==='x')nokDo({t:'del',n});else if(NK.M&&NK.M.lay===2)nokDo({t:'g',n,v});else nokDraw();if(model)render()});
@@ -1862,7 +1886,7 @@ $('#nokgrid').addEventListener('click',e=>{const M=NK.M;if(!M)return;const t=e.t
  const exl=t.closest('td[data-exl]');if(exl){const l=exl.dataset.exl;nokText(exl,'מסימה נוספת',l,'',v=>{},'<button class="btn" id="nkdel" type="button">מחיקת השורה</button>');$('#nktx').disabled=true;$('#nkok').hidden=true;
   $('#nkdel').onclick=()=>{if(confirm('למחוק את השורה "'+l+'" מהחודש?')){nokDo({t:'exdel',l});nokPopClose()}};return}
  if(t.id==='nokexadd'){nokText(t,'מסימה נוספת חדשה','','למשל: אנגיו, ESD, קיסרי',v=>{if(v)nokDo({t:'exadd',l:v})});return}
- if(t.id==='nokpadd'){nokText(t,'עובד חדש בגיליון','','שם משפחה כמו בסידור',v=>{v=nokName(v);if(v&&!M.st.some(q=>q.n===v))nokDo({t:'add',n:v})});return}
+ if(t.id==='nokpadd'){nokText(t,'עובד חדש בגיליון','','שם משפחה כמו בסידור',v=>{v=nokName(v);if(v&&!M.st.some(q=>q.n===v)){nokDo({t:'add',n:v});nokForward(v)}});return}
 });
 addEventListener('beforeunload',e=>{if(NK.ops.length){e.preventDefault();e.returnValue=''}});
 
@@ -1925,7 +1949,7 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
   const icuP=N.st.filter(p=>p.c[di]==='1'&&(ICU_FIXED.includes(p.n)||/icu/i.test(p.mn||'')));
   if(icuP.length){let r=rows.find(r=>!r.s&&/^טיפול נמרץ/.test(r.l));if(!r){r={t:'חדרים',l:'טיפול נמרץ כללי',s:0,p:[[]],keep:1};rows.push(r)}
    for(const p of icuP)if(!r.p[0].some(q=>q.n===p.n))r.p[0].push({n:p.n});log.push('טיפול נמרץ: '+icuP.map(p=>p.n).join(', '))}
-  for(const e of N.ex)if(e.d.includes(d)){let r=exMatch(rows,e.l);if(!r){r={t:'חדרים',l:e.l,s:0,p:[[]],keep:1,add:1};rows.push(r)}r.need=1;notes.push('מסימה נוספת: '+e.l+(r.l!==e.l?' → '+r.l:''))}
+  for(const e of N.ex)if(e.d.includes(d)){let r=exMatch(rows,e.l);if(!r){r={t:'חדרים',l:e.l,s:0,p:[[]],keep:1,add:1};rows.push(r)}r.need=1;const xt=e.nt&&e.nt[d];if(xt&&!(r.xn&&r.xn['0']))r.xn={...(r.xn||{}),'0':xt};notes.push('מסימה נוספת: '+e.l+(r.l!==e.l?' → '+r.l:'')+(xt?' ('+xt+')':''))}
   rem=N.dn&&N.dn[d]||'';log.push('סטטוסים ומסימות נוספות: מגיליון הנוכחות')}
  else warn.push('אין גיליון נוכחות ל'+NOK_MON[m-1]+' '+y+' – בלי סטטוסים, מסימות נוספות ורשימת פנויים');
  /* duty, on-call and sessions from the monthly file; its own status columns are left out – the sheet is the source for those */
