@@ -350,6 +350,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 #dayside summary{cursor:pointer;padding:6px 0;font-size:14.5px}#dayside .bad{color:var(--red)}
 .dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
+.fchip .fev{color:light-dark(#6d28d9,#c4b5fd);font-style:normal;font-size:12px}
 .row.need{background:color-mix(in srgb,#dc2626 10%,var(--bg));box-shadow:inset -4px 0 0 #dc2626}.row.need .lb{color:light-dark(#b91c1c,#fca5a5)}.row.need .lb::before{content:"⚠︎ ";font-weight:800}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
 #emptyn{color:light-dark(#b91c1c,#fca5a5);font-weight:700;cursor:pointer;font-size:14px;background:none;border:0;font-family:inherit}#emptyn[hidden]{display:none}
 .or{font-size:13px;color:var(--mute)}
@@ -1935,13 +1936,17 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  if(!rolesTried){rolesTried=true;if(!Object.keys(roles||{}).length){await loadVac().catch(()=>{});if(Object.keys(roles||{}).length){render();return}}}
  const N=await nokCached(y,m),dw=raw&&raw.draft&&raw.dw||[];
  if(!N||!model){if(dw.length){el.hidden=false;el.innerHTML=`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`}else el.hidden=true;return}
- const di=d-1,K=n=>phNorm(n),who=new Set([...model.who.keys()].map(K)),away=new Map([...model.away.entries()].map(([n,l])=>[K(n),l]));
+ const di=d-1,K=n=>phNorm(n),
+ /* duty, on-call, sessions and evening clinics start after 15:00: the person is still free for a morning place */
+ eve=x=>['תורנים','כוננים','ססיות'].includes(x.sec)||/ערב/.test(x.l||''),
+ who=new Set([...model.who.entries()].filter(([,ls])=>ls.some(x=>!eve(x))).map(([n])=>K(n))),
+ eveOf=new Map([...model.who.entries()].map(([n,ls])=>[K(n),ls.filter(eve).map(x=>x.l.replace(/^[.\s]+|[.\s]+$/g,''))]).filter(([,l])=>l.length)),away=new Map([...model.away.entries()].map(([n,l])=>[K(n),l]));
  const work=N.st.filter(p=>p.c[di]==='1'),free=work.filter(p=>!who.has(K(p.n))&&!away.has(K(p.n))),asg=work.filter(p=>who.has(K(p.n)));
  const whoN=new Map([...model.who.entries()].map(([n,l])=>[K(n),l]));
  /* on-call from home is fine on a day off, as in the board's own check */
  const odd=N.st.filter(p=>{const v=p.c[di]||'';return v&&v!=='1'&&!(v==='ת'||v==='מח'||v==='ס')&&(whoN.get(K(p.n))||[]).some(x=>x.sec!=='כוננים')}).map(p=>({n:p.n,v:p.c[di]}));
  const req=nokNeed(N,d),hn=N.st.filter(p=>p.nt&&p.nt[d]),need=model.S?Object.values(model.S).flat().filter(r=>r.i!=null&&raw.rows[r.i]&&raw.rows[r.i].need&&!r.p.length):[];
- const chip=p=>`<button type="button" class="fchip" data-n="${esc(p.n)}" title="${esc((p.nt&&p.nt[d])||'')}">${esc(p.n)}${p.nt&&p.nt[d]?`<i> · ${esc(p.nt[d])}</i>`:''}</button>`;
+ const chip=p=>{const ev=eveOf.get(K(p.n))||[];return `<button type="button" class="fchip" data-n="${esc(p.n)}" title="${esc([(p.nt&&p.nt[d])||'',ev.length?'אחרי 15:00: '+ev.join(', '):''].filter(Boolean).join(' · '))}">${esc(p.n)}${ev.length?`<i class="fev"> · ${esc(ev.join(', '))}</i>`:''}${p.nt&&p.nt[d]?`<i> · ${esc(p.nt[d])}</i>`:''}</button>`};
  el.hidden=false;const open=el.querySelector('details')?.open??true;const mN=free.filter(p=>roleOf(p.n)==='m').length,tN=free.filter(p=>roleOf(p.n)==='t').length;
  el.innerHTML=(dw.length?`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`:'')+`<details${open?' open':''}><summary>👥 נוכחות היום: עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length} · <b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}</summary>
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 ${esc(N.dn[d])}</p>`:''}
