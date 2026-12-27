@@ -339,6 +339,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .nkg .cwk{border-right:2px solid color-mix(in srgb,var(--ink) 55%,transparent)!important}.nkg .cwf{border-right:1px dashed color-mix(in srgb,var(--ink) 45%,transparent)!important}
 @media (pointer:fine){.nkg .chv{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--teal) 12%,transparent)}.nkg th.chv{color:var(--teal);font-weight:800}}
 .nkg tr.ex td.hn{position:relative}.nkg tr.ex td.hn::after{content:"";position:absolute;top:0;left:0;border:5px solid transparent;border-top-color:#be123c;border-left-color:#be123c}
+.nkrqw{border-collapse:collapse;margin:4px 0}.nkrqw th,.nkrqw td{padding:2px 6px;text-align:center}.nkrqw input{width:64px;font:inherit;font-size:16px;text-align:center;min-height:36px}
 .nkg tr.sec td{background:var(--panel);font-weight:700;cursor:default}.nkg tr.ex td.on{background:color-mix(in srgb,#facc15 40%,var(--bg));font-weight:700}
 .lnk{font:inherit;font-size:13px;color:var(--teal);background:none;border:0;padding:0;cursor:pointer;font-weight:700}
 .nklg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}.nklg span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;position:relative}.nklg .hn{padding-inline-start:14px}
@@ -534,7 +535,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <section id="nok" class="ao" hidden aria-label="נוכחות">
  <header><h2 id="noktitle">📋 נוכחות</h2><span class="nktag">מנהלים בלבד · מוצפן</span><span id="nokst" aria-live="polite"></span><span class="sp"></span>
   <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button><span class="nokjump"><select id="nokmsel" aria-label="חודש"></select><select id="nokysel" aria-label="שנה"></select></span>
-  <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
+  <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><button class="btn" id="nokrqw" type="button" title="מילוי נדרש מומחים ונדרש מתמחים לפי יום בשבוע">🧮 נדרש לפי ימים</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
   <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
  <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
  <div id="nokgrid"></div>
@@ -1784,9 +1785,27 @@ async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSa
  nokDraw(); if(NK.M)for(const p of NK.M.st.filter(p=>nokGone(p.n)))nokDo({t:'del',n:p.n}); mshInfo()}
 async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
  el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
+/* required specialists / residents per weekday (Sunday first), kept encrypted in config/nokreq */
+const NOK_RQ_DEF={m:[23,20,21,21,20,4,3],t:[17,16,18,16,19,8,3]};
+async function nokRqGet(){try{const f=await cfgGetEnc('nokreq');return {W:f.M||NOK_RQ_DEF,ut:f.ut}}catch(_){return {W:NOK_RQ_DEF,ut:null}}}
+function nokRqFill(M,W){M.rqm=M.rqm||{};M.rqt=M.rqt||{};M.rq=M.rq||{};for(let d=1;d<=M.nd;d++){const w=new Date(M.y,M.m-1,d).getDay();M.rqm[d]=+W.m[w];M.rqt[d]=+W.t[w];M.rq[d]=M.rqm[d]+M.rqt[d]}}
+async function nokRqForm(at){if(!NK.M)return;const {W,ut}=await nokRqGet(),dn=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+ nokPop(`<h4>נדרש לפי יום בשבוע</h4><table class="nkrqw"><tr><th></th><th>מומחים</th><th>מתמחים</th></tr>${dn.map((l,i)=>`<tr><th>${l}</th><td><input inputmode="numeric" data-k="m" data-w="${i}" value="${W.m[i]}"></td><td><input inputmode="numeric" data-k="t" data-w="${i}" value="${W.t[i]}"></td></tr>`).join('')}</table>
+  <p class="nokh">יחליף את שורות ״נדרש מומחים״ ו״נדרש מתמחים״ ב${NOK_MON[NK.m-1]} ${NK.y} ובכל החודשים הבאים שכבר נוצרו. חודשים חדשים יקבלו את המספרים האלה לבד.</p>
+  <div class="nkb"><button class="btn pri" id="nkrqgo" type="button">החלה מ${NOK_MON[NK.m-1]} ${NK.y} והלאה</button></div>`,at);
+ $('#nkrqgo').onclick=async()=>{const V={m:[],t:[]};for(const i of $('#nokpop').querySelectorAll('input[data-k]')){const v=i.value.replace(/\D/g,'');if(v===''){i.focus();return}V[i.dataset.k][+i.dataset.w]=+v}
+  $('#nkrqgo').disabled=true;nokPopClose();nokState('מעדכן את הנדרש…');
+  try{await cfgPutEnc('nokreq',V,ut)}catch(e){if(e.conflict){try{const f=await cfgGetEnc('nokreq');await cfgPutEnc('nokreq',V,f.ut)}catch(_){}}}
+  const M=NK.M;if(M.lay!==2){nokState('בחודש הזה אין שורות נדרש מומחים/מתמחים',1);return}
+  for(let d=1;d<=M.nd;d++){const w=new Date(M.y,M.m-1,d).getDay();for(const [k,o] of [['m','rqm'],['t','rqt']]){const op={t:o,d,v:String(V[k][w])};nokApply(M,op);NK.ops.push(op)}}
+  nokDraw();clearTimeout(NK.timer);await nokSave();
+  let y=NK.y,m=NK.m,cnt=0;for(let k=0;k<24;k++){if(++m>12){m=1;y++}
+   for(let t=0;t<3;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M||f.M.lay!==2)break;nokRqFill(f.M,V);try{await nokPut(f.M,f.ut);cnt++;delete NOKC[nokKey(y,m)];break}catch(e){if(!e.conflict)break}}}
+  nokState('✓ הנדרש עודכן ב'+NOK_MON[NK.m-1]+(cnt?' ובעוד '+cnt+' חודשים':''))}}
+$('#nokrqw').addEventListener('click',e=>nokRqForm(e.currentTarget));
 async function nokNew(){const py=NK.m===1?NK.y-1:NK.y,pm=NK.m===1?12:NK.m-1;let P=null;try{P=(await nokGet(py,pm)).M}catch(_){}
  const nd=nokDays(NK.y,NK.m),M={v:1,y:NK.y,m:NK.m,nd,st:(P?P.st:[]).filter(p=>!nokGone(p.n)).map(p=>({n:p.n,c:Array(nd).fill(''),x:p.x,mn:p.mn,g:p.g})),dn:{},ex:(P?P.ex:[]).map(e=>({l:e.l,d:[]})),rq:{}};
- if(P&&P.lay===2){M.lay=2;M.rqm={};M.rqt={}}
+ if(P&&P.lay===2){M.lay=2;M.rqm={};M.rqt={};nokRqFill(M,(await nokRqGet()).W)}
  M.st.forEach(p=>{if(!p.x)delete p.x;if(!p.mn)delete p.mn;if(!p.g)delete p.g});
  try{NK.ut=await nokPut(M,null);NK.M=M;nokDraw();nokState(P?'✓ נוצר – העובדים והמסימות הועתקו מ'+NOK_MON[pm-1]:'✓ נוצר')}catch(e){nokState('שגיאה: '+(e.message||e),1)}}
 function nokDraw(){const M=NK.M,g=$('#nokgrid');
