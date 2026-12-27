@@ -61,7 +61,7 @@ if(!BODY){
         const done=+(d.fields&&d.fields.done&&d.fields.done.integerValue||0), dev=d.fields&&d.fields.dev&&d.fields.dev.stringValue;
         // the answer to a vacation request goes to the employee's own phone (the request carried its device code)
         if(vac&&dev&&done&&Date.now()-done<STALE) jobs.push({id:'d:'+id,title:NAME,body:'🏖️ התקבלה תשובה לבקשת החופשה שלך',url:SITE,tag:'vac-'+id,to:[dev]});
-        if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:vac?'🏖️ התקבלה בקשת חופשה חדשה':'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
+        if(at&&Date.now()-at<STALE&&to.length) jobs.push({id:'r:'+id,title:NAME,body:vac?'🏖️ התקבלה בקשת חופשה חדשה':d.fields&&d.fields.v&&d.fields.v.integerValue==='3'?'💡 התקבל משוב חדש מהצוות':'✉️ התקבלה הודעה חדשה מהצוות',url:SITE,tag:'msg-'+id,to}) }
       tok=r.nextPageToken||'' }while(tok);
   }catch(e){ console.log('staff messages not checked:',e.message) }
 }
