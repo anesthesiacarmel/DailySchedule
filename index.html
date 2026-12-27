@@ -15,6 +15,21 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* install link from the QR (?i=1): move it to the phone's install browser (Chrome on Android, Safari on iPhone), then show the install steps */
+(function(){try{
+ var q=location.search; if(!/[?&]i=\d/.test(q))return;
+ var ua=navigator.userAgent, base=location.origin+location.pathname;
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){history.replaceState(null,'',base+location.hash);return}
+ document.documentElement.classList.add('inst');
+ if(/[?&]i=1/.test(q)&&!sessionStorage.getItem('sidur.ibr')){
+  sessionStorage.setItem('sidur.ibr','1');
+  if(/Android/.test(ua)&&!(/Chrome\/\d/.test(ua)&&!/SamsungBrowser|EdgA|OPR\/|YaBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|UCBrowser|DuckDuckGo|; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua))){
+   location.replace('intent://'+location.host+location.pathname+'?i=2#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(base+'?i=2')+';end');return}
+  if(/iPhone|iPad|iPod/.test(ua)&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua)&&((ua.match(/OS (\d+)_/)||[])[1]|0)>=17){location.href='x-safari-'+base+'?i=2'}
+ }
+}catch(e){}})();
+</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,6 +109,18 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #a2hs p{margin:0;flex:1;font-size:15px;line-height:1.4}
 #a2hs .btn{background:#fff;color:#14181b;border-color:#fff;padding:8px 14px}
 #a2hs .x{background:none;border:0;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+#inst{position:fixed;inset:0;z-index:60;background:#f5f9f8;overflow:auto;padding:28px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#inst .iw{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+#inst .ih{display:flex;gap:14px;align-items:center}
+#inst .ih img{width:64px;height:64px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgb(0 0 0/.15)}
+#inst h2{margin:0;font-size:24px;line-height:1.2;color:#123b37}
+#inst p{margin:0;font-size:16px;line-height:1.5;color:#3d5753}
+#inst ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+#inst li{background:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.45;color:#123b37;box-shadow:0 1px 4px rgb(0 0 0/.06)}
+#inst li b.n{flex:none;width:30px;height:30px;border-radius:15px;background:#C2185B;color:#fff;text-align:center;line-height:30px;font-size:16px}
+#inst .ibig{display:block;text-align:center;text-decoration:none;background:#0b7a70;color:#fff;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:700;cursor:pointer;width:100%}
+#inst .ilater{background:none;border:0;color:#5b7470;font-size:15px;text-decoration:underline;cursor:pointer;padding:10px;align-self:center}
+#inst .ibox{background:#fff;border-right:6px solid #C2185B;border-radius:12px;padding:12px 14px}
 #pushbox{display:flex;justify-content:center;margin:6px 0 2px}
 #pushbtn{font-size:15px}#pushbtn.on{border-color:var(--teal);color:var(--teal)}
 #pushmsg{color:var(--mute);font-size:14px;text-align:center;margin:4px 0 0}
@@ -553,6 +580,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <div class="wrap" id="loading">טוען את הסידור…</div>
 <footer class="wrap" id="foot"></footer>
 <div class="wrap" id="admrow"><button class="lnk" id="adm" type="button">כניסה לניהול</button></div>
+<div id="inst" hidden role="dialog" aria-modal="true" aria-labelledby="insth"><div class="iw" id="instw"></div></div>
 <div id="a2hs" class="so" hidden><img src="icon-180.png" alt=""><p id="a2t"></p><button class="btn" id="a2go" type="button" hidden>התקנה</button><button class="x" id="a2x" type="button" aria-label="סגירה">×</button></div>
 <div id="login" hidden><form id="lform"><h2>כניסה לניהול</h2>
 <input id="lmail" type="email" autocomplete="username" placeholder="email" required aria-label="דוא״ל">
@@ -1159,7 +1187,7 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 function hint(){
  let off=false; try{off=!!localStorage.getItem('sidur.a2hs.v1')}catch(_){}
  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
- if(off||!staff||!$('#prevbar').hidden||standalone()||!(ios||android)){$('#a2hs').hidden=true;return}
+ if(off||!staff||!$('#prevbar').hidden||!$('#inst').hidden||standalone()||!(ios||android)){$('#a2hs').hidden=true;return}
  $('#a2go').hidden=!bip;
  $('#a2t').textContent=bip?'אפשר להוסיף את הסידור למסך הבית ולפתוח אותו כמו אפליקציה.':ios?'להוספה למסך הבית: כפתור השיתוף ⬆︎ ← "הוספה למסך הבית".':'להוספה למסך הבית: תפריט ⋮ ← "הוספה למסך הבית".';
  $('#a2hs').hidden=false;
@@ -1168,6 +1196,35 @@ const a2off=()=>{try{localStorage.setItem('sidur.a2hs.v1','1')}catch(_){}$('#a2h
 $('#a2x').addEventListener('click',a2off);
 $('#a2go').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(_){}bip=null;a2off()});
 addEventListener('appinstalled',a2off);
+/* install guide after the QR link (?i=…): steps for this phone and browser */
+const instUA=navigator.userAgent, instIOS=/iPhone|iPad|iPod/.test(instUA)||(/Macintosh/.test(instUA)&&navigator.maxTouchPoints>1), instAnd=/Android/.test(instUA);
+const instInApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|GSA\//.test(instUA);
+const instSafari=instIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(instUA)&&!instInApp;
+const instChrome=instAnd&&/Chrome\/\d/.test(instUA)&&!/SamsungBrowser|EdgA|OPR\/|YaBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|UCBrowser|DuckDuckGo/.test(instUA)&&!instInApp;
+let instDone=false;
+function instShow(){
+ if(!document.documentElement.classList.contains('inst')||standalone()||!(instIOS||instAnd)){$('#inst').hidden=true;return}
+ history.replaceState(null,'',location.pathname+location.hash);
+ const base=location.origin+location.pathname, st=a=>'<ol>'+a.map((t,i)=>'<li><b class="n">'+(i+1)+'</b><span>'+t+'</span></li>').join('')+'</ol>';
+ let b='';
+ if(instDone) b='<div class="ibox"><p><b>✅ הותקן.</b> סגרו את הדפדפן ופתחו את הסידור מהאייקון ״סידור״ במסך הבית.</p></div>';
+ else if(instSafari) b=st(['לוחצים על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (בגרסה חדשה: <b>⋯</b> ואז <b>שיתוף</b>)','גוללים למטה ובוחרים <b>״הוספה למסך הבית״</b>','לוחצים <b>״הוסף״</b> למעלה','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>']);
+ else if(instIOS) b='<a class="ibig" href="x-safari-'+base+'?i=2">פתיחה ב-Safari</a><p>ההתקנה באייפון נעשית מ-Safari. אם הכפתור לא עובד: העתיקו את הקישור, פתחו את Safari והדביקו אותו.</p><button type="button" class="ilater" id="instcp">העתקת הקישור</button>';
+ else if(instChrome) b=(bip?'<button type="button" class="ibig" id="instgo">⬇️ התקנה</button><p>או ידנית:</p>':'')+st(['לוחצים על התפריט <b>⋮</b> למעלה','בוחרים <b>״התקנת אפליקציה״</b> או <b>״הוספה למסך הבית״</b>','מאשרים <b>״התקנה״</b>','פותחים את הסידור מהאייקון החדש <b>״סידור״</b>']);
+ else b='<a class="ibig" href="intent://'+location.host+location.pathname+'?i=2#Intent;scheme=https;package=com.android.chrome;end">פתיחה ב-Chrome</a><p>ההתקנה הכי פשוטה מ-Chrome. אם אין Chrome: בתפריט הדפדפן בוחרים <b>״הוספה למסך הבית״</b>.</p>';
+ $('#instw').innerHTML='<div class="ih"><img src="icon-180.png" alt=""><div><h2 id="insth">📲 התקנת הסידור בטלפון</h2><p>פעם אחת, פחות מדקה.</p></div></div>'+b
+  +'<div class="ibox"><p>מעכשיו פותחים את הסידור <b>רק מהאייקון</b> – כך מקבלים התראות על סידור חדש, וקוד המחלקה נשמר.</p></div>'
+  +'<button type="button" class="ilater" id="instx">המשך בדפדפן</button>';
+ $('#inst').hidden=false; $('#a2hs').hidden=true;
+}
+$('#inst').addEventListener('click',async e=>{
+ if(e.target.closest('#instx')){document.documentElement.classList.remove('inst');$('#inst').hidden=true;hint();return}
+ if(e.target.closest('#instgo')&&bip){bip.prompt();let r=null;try{r=await bip.userChoice}catch(_){}bip=null;if(r&&r.outcome==='accepted')instDone=true;instShow();return}
+ if(e.target.closest('#instcp')){try{await navigator.clipboard.writeText(location.origin+location.pathname);e.target.textContent='✓ הועתק'}catch(_){prompt('העתיקו את הקישור:',location.origin+location.pathname)}}
+});
+addEventListener('beforeinstallprompt',()=>setTimeout(instShow,0));
+addEventListener('appinstalled',()=>{instDone=true;instShow()});
+instShow();
 $('#dprev').addEventListener('click',()=>{const k=idx.findIndex(x=>x.iso===cur);if(k>0)go(idx[k-1].iso)});
 $('#dnext').addEventListener('click',()=>{const k=idx.findIndex(x=>x.iso===cur);if(k>=0&&k<idx.length-1)go(idx[k+1].iso)});
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(staff&&isoOk(h)&&idx.some(x=>x.iso===h)&&h!==cur)go(h)});
