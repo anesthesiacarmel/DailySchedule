@@ -351,6 +351,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .fchip .fev{color:light-dark(#6d28d9,#c4b5fd);font-style:normal;font-size:12px}
+.drun{display:flex;gap:6px;margin-top:6px}.drun input{flex:1;min-width:0}
 .row.need{background:color-mix(in srgb,#dc2626 10%,var(--bg));box-shadow:inset -4px 0 0 #dc2626}.row.need .lb{color:light-dark(#b91c1c,#fca5a5)}.row.need .lb::before{content:"⚠︎ ";font-weight:800}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
 #emptyn{color:light-dark(#b91c1c,#fca5a5);font-weight:700;cursor:pointer;font-size:14px;background:none;border:0;font-family:inherit}#emptyn[hidden]{display:none}
 .or{font-size:13px;color:var(--mute)}
@@ -1218,12 +1219,14 @@ function phIntl(v){let d=String(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+'
 async function phDerive(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code.trim()),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:PH_IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
 const fixKeys=o=>{const r={};for(const [k,v] of Object.entries(o||{}))r[phNorm(k)]=v;return r};
-async function phOpen(key){const d=phDoc;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},key,unb64u(d.ct));return fixKeys(JSON.parse(new TextDecoder().decode(pt)))}
-async function loadPhones(){
- try{const f=await fsGet(PUBLIC_URL+'/phones');const s=f&&f.data&&f.data.stringValue;phDoc=s?JSON.parse(s):null}catch(_){phDoc=null}
- phones=null; if(!phDoc) return;
- try{const c=JSON.parse(localStorage.getItem(LSP)||'null');if(c&&c.salt===phDoc.salt){const key=await crypto.subtle.importKey('jwk',c.k,{name:'AES-GCM'},true,['decrypt','encrypt']);phones=await phOpen(key);phKey=key}}catch(_){phones=null}
-}
+async function phOpen(key,d=phDoc){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(d.iv)},key,unb64u(d.ct));return fixKeys(JSON.parse(new TextDecoder().decode(pt)))}
+/* one load at a time, and phDoc/phKey are set together at the end: a screen opened while the load runs
+   must not see the document without the saved key and ask for the department code again */
+let phLoad=null;
+function loadPhones(){return phLoad||(phLoad=(async()=>{let d=null,key=null,ph=null;
+ try{const f=await fsGet(PUBLIC_URL+'/phones');const s=f&&f.data&&f.data.stringValue;d=s?JSON.parse(s):null}catch(_){d=null}
+ if(d)try{const c=JSON.parse(localStorage.getItem(LSP)||'null');if(c&&c.salt===d.salt){const k=await crypto.subtle.importKey('jwk',c.k,{name:'AES-GCM'},true,['decrypt','encrypt']);ph=await phOpen(k,d);key=k}}catch(_){ph=null;key=null}
+ phDoc=d;phones=ph;if(key)phKey=key})().finally(()=>{phLoad=null}))}
 async function unlockPhones(code){
  if(phDoc===undefined) await loadPhones(); if(!phDoc||!code||!code.trim()) return false;
  const key=await phDerive(code,unb64u(phDoc.salt)); let p; try{p=await phOpen(key)}catch(_){return false}
@@ -1915,7 +1918,9 @@ function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
  <button class="btn pri" type="submit">בניית הטיוטה</button></form>`;
  const f=el.querySelector('.drf'),msg=f.querySelector('.drmsg');(async()=>{if(phDoc===undefined)await loadPhones();if(phKey)drsList(el.querySelector('.drsl'))})();
  const info=async()=>{const iso=f.querySelector('.drd').value;if(!iso)return;const [y,m]=iso.split('-').map(Number);msg.textContent='בודק…';
-  if(phDoc===undefined)await loadPhones();if(!phKey){msg.textContent='קודם הקלידו את קוד המחלקה ב״📋 נוכחות״.';return}
+  if(phDoc===undefined)await loadPhones();if(!phKey){msg.innerHTML='🔒 צריך את קוד המחלקה (פעם אחת במכשיר הזה):<div class="drun"><input type="password" class="drcode" autocomplete="off" placeholder="קוד המחלקה"><button type="button" class="btn drcodego">פתיחה</button></div>';
+   const go=async()=>{const v=msg.querySelector('.drcode').value;msg.querySelector('.drcodego').disabled=true;if(await unlockPhones(v)){drsList(el.querySelector('.drsl'));info()}else{msg.querySelector('.drcodego').disabled=false;msg.querySelector('.drcode').value='';msg.querySelector('.drcode').placeholder='קוד שגוי – נסו שוב'}};
+   msg.querySelector('.drcodego').onclick=go;msg.querySelector('.drcode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};return}
   const [N,S]=await Promise.all([nokCached(y,m,true),mshCached(y,m,true)]);
   msg.innerHTML=(S?'✓ קובץ משמרות ל'+NOK_MON[m-1]+(S.at?' · נטען '+new Date(S.at).toLocaleDateString('he-IL'):''):'⚠︎ אין קובץ משמרות ל'+NOK_MON[m-1]+' – טענו אותו כאן')+'<br>'+(N?'✓ גיליון נוכחות ל'+NOK_MON[m-1]:'⚠︎ אין גיליון נוכחות ל'+NOK_MON[m-1])+(idx.some(x=>x.iso===iso)?'<br>⚠︎ ליום הזה כבר פורסם סידור. פרסום הטיוטה יחליף אותו.':'')};
  f.querySelector('.drd').addEventListener('change',info);info();
