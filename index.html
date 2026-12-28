@@ -460,7 +460,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="newlist" class="so" hidden></div>
  <div id="dirbox" hidden><button class="btn" id="dirbtn" type="button">☎️ ספר טלפונים</button></div>
  <div id="vacnews" class="vnews" hidden aria-live="polite"></div>
- <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="fkbtn" type="button">💡 תקלה / הצעה לשיפור</button><button class="btn" id="vacbtn" type="button" disabled title="יופעל בקרוב">🏖️ בקשת חופשה · בקרוב</button></div>
+ <div id="fbbox"><button class="btn so" id="mebtn" type="button">👤 אני</button><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="fkbtn" type="button">💡 תקלה / הצעה לשיפור</button><button class="btn" id="vacbtn" type="button" disabled title="יופעל בקרוב">🏖️ בקשת חופשה · בקרוב</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div id="me" class="mecard so" hidden></div>
@@ -804,7 +804,7 @@ function mePlaces(M,n){const a=(M.who.get(n)||[]).map(x=>x.sec==='לימודים
 async function meRemember(iso,txt){try{if(!('caches' in self)||!isoOk(iso))return;const c=await caches.open('sidur-me'),k=new Request(SITE_URL+'__last'),r=await c.match(k),o=r?await r.json():{};o[iso]=txt;for(const x of Object.keys(o).sort().slice(0,-20))delete o[x];await c.put(k,new Response(JSON.stringify(o)))}catch(_){}}
 function meText(M,n){const {a,w}=mePlaces(M,n);return [...a,...w].join(' · ')}
 function meMap(M){const o={};for(const n of new Set([...M.who.keys(),...M.away.keys()]))if(n)o[n]=meText(M,n);return o}
-function meShow(){const el=$('#me');if(!el)return;if(!staff||!model||!pub){el.hidden=true;return}
+function meShow(){const el=$('#me');if(!el)return;{const mb=$('#mebtn');if(mb)mb.textContent='👤 אני'+(ME?': '+ME:'')}if(!staff||!model||!pub){el.hidden=true;return}
  const ns=[...new Set([...model.who.keys(),...model.away.keys()])].sort((a,b)=>a.localeCompare(b,'he'));
  if(!ME||meEdit){if(meOff()&&!meEdit){el.hidden=true;return}el.hidden=false;
   el.innerHTML=`<span class="mt">👤 <b>מי אתם?</b> בחרו את השם שלכם – ונראה לכם כאן איפה אתם עובדים, וגם בהתראה.<small>השם נשמר רק בטלפון הזה.</small></span><input id="mein" list="menames" placeholder="השם כמו בסידור" autocomplete="off" value="${esc(ME)}"><datalist id="menames">${ns.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button type="button" id="meok">שמירה</button><button type="button" id="mex" title="לא עכשיו">✕</button>`;return}
@@ -816,6 +816,7 @@ $('#me').addEventListener('click',e=>{const t=e.target;
  if(t.id==='mech'){meEdit=true;meShow();$('#mein').focus();return}
  if(t.id==='mex'){meEdit=false;try{localStorage.setItem(LSME+'.x','1')}catch(_){}meShow();return}
  if(t.id==='meok'){const v=clean($('#mein').value);ME=v;meEdit=false;try{v?localStorage.setItem(LSME,v):localStorage.removeItem(LSME);localStorage.removeItem(LSME+'.x')}catch(_){}meCache();render()}});
+$('#mebtn').addEventListener('click',()=>{try{localStorage.removeItem(LSME+'.x')}catch(_){}meEdit=true;meShow();const el=$('#me');if(el.hidden){alert('בחירת השם מופיעה בסידור שפורסם – פתחו יום שפורסם ונסו שוב.');return}el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{const i=$('#mein');if(i){i.focus();i.select()}},350)});
 $('#me').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mein'){e.preventDefault();$('#meok').click()}});
 meCache();
 /* ---- birthdays: the list is admin-only (encrypted); the day's greeting goes into the published day ---- */
