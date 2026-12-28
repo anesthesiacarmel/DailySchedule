@@ -1321,7 +1321,7 @@ $('#person').addEventListener('click',e=>{
 $('#person').addEventListener('change',e=>{const sel=e.target.closest('.edto');if(!sel||sel.value==='-')return;const box=sel.closest('.ed'),v=sel.value;
  if(!box.querySelector(`.edchip[data-v="${v}"]`)){const t=window.__edT[+v],d=document.createElement('div');d.className='edchip';d.dataset.v=v;d.innerHTML=`<span>${esc(t.l)} · ${esc(t.g)}</span><button type="button" class="rm" aria-label="הסרה מהרשימה">×</button>`;box.querySelector('.edadd').appendChild(d)}
  sel.value='-'; box.querySelector('.edmsg').textContent=''});
-$('#undo').addEventListener('click',()=>{const s=undoStack.pop();if(!s)return;raw=JSON.parse(s);$('#undo').hidden=!undoStack.length;afterEdit($('#person').hidden?null:$('#person h3')?.textContent,true)});
+$('#undo').addEventListener('click',()=>{const s=undoStack.pop();if(!s)return;raw=JSON.parse(s);if(raw&&raw.dk)SYNCED.add(raw.dk);$('#undo').hidden=!undoStack.length;afterEdit($('#person').hidden?null:$('#person h3')?.textContent,true)});
 function fillEd(){const s=$('#edday');if(!s)return;s.innerHTML='<option value="">עריכת יום שפורסם…</option>'+[...idx].reverse().map(x=>{const [y,m,d]=x.iso.split('-');return `<option value="${x.iso}">${d}/${m}/${y} · ${DAYS[new Date(+y,m-1,+d).getDay()]}</option>`}).join('')}
 $('#edday').addEventListener('focus',fillEd);$('#edday').addEventListener('pointerdown',fillEd);
 $('#edday').addEventListener('change',async e=>{const iso=e.target.value;e.target.value='';if(!iso)return;
@@ -1825,7 +1825,7 @@ function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n)
  }}
 function nokDo(o){if(!NK.M)return;nokApply(NK.M,o);NK.ops.push(o);nokDraw();clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900)}
 async function nokSave(){if(NK.busy||!NK.ops.length)return;NK.busy=true;const ops=NK.ops.slice();nokState('שומר…');
- try{NK.ut=await nokPut(NK.M,NK.ut);NK.ops=NK.ops.slice(ops.length);nokState('✓ נשמר')}
+ try{NK.ut=await nokPut(NK.M,NK.ut);NK.ops=NK.ops.slice(ops.length);nokState('✓ נשמר');NOKC[nokKey(NK.y,NK.m)]=NK.M;syncAfterFile(NK.y,NK.m)}
  catch(e){if(e.conflict){try{const f=await nokGet(NK.y,NK.m);NK.ut=f.ut;if(f.M){for(const o of NK.ops)nokApply(f.M,o);NK.M=f.M}nokDraw();NK.busy=false;return nokSave()}catch(e2){nokState('שגיאה: '+(e2.message||e2),1)}}
   else nokState('שגיאה בשמירה: '+(e.message||e)+' · השינויים לא נשמרו',1)}
  NK.busy=false; if(NK.ops.length&&!$('#nokst').classList.contains('bad'))NK.timer=setTimeout(nokSave,900)}
@@ -1873,6 +1873,7 @@ async function nokImport(f){const m=$('#nokmsg');m.textContent='קורא את ה
   let n=0;for(const M of ms){const ut=M._ut;delete M._ut;m.textContent='שומר '+NOK_MON[M.m-1]+' '+M.y+'…';await nokPut(M,ut);n++}
   let rn=0;try{rn=await rolesMerge(RG,true)}catch(_){}
   m.textContent='✓ יובאו '+n+' חודשים: '+ms.map(M=>NOK_MON[M.m-1]).join(', ')+' '+ms[0].y+' · '+ms.reduce((a,M)=>a+M.st.length,0)+' שורות עובדים'+(rn?' · שיוך מומחה/מתמחה נקבע ל-'+rn:'');
+  for(const M of ms)syncAfterFile(M.y,M.m);
   const t=ms.find(M=>M.y===NK.y&&M.m===NK.m)||ms[0];await nokLoad(t.y,t.m)}
  catch(e){m.textContent='שגיאה בייבוא: '+(e.message||e)}}
 /* only the specialist/resident split from the Excel file; the sheet itself is not touched */
@@ -2068,7 +2069,7 @@ function mshParse(text,fname){const doc=new DOMParser().parseFromString(text,'te
  if(!m||!Object.keys(M.d).length)throw new Error('לא זוהה חודש בקובץ');M.nd=nokDays(y,m);M.y=y;M.m=m;return M}
 async function mshUpload(f,msgEl){msgEl.textContent='קורא את הקובץ…';
  try{const buf=new Uint8Array(await f.arrayBuffer());let text=new TextDecoder('utf-8').decode(buf);if(!/<table/i.test(text))throw new Error('זה לא קובץ הייצוא החודשי של משמרות (sidurAvoda_YYYY_MM.xls)');
-  const M=mshParse(text,f.name);const g=await cfgGetEnc(mshKey(M.y,M.m));M.at=Date.now();await cfgPutEnc(mshKey(M.y,M.m),M,g.ut);MSHC[mshKey(M.y,M.m)]=M;
+  const M=mshParse(text,f.name);const g=await cfgGetEnc(mshKey(M.y,M.m));M.at=Date.now();await cfgPutEnc(mshKey(M.y,M.m),M,g.ut);MSHC[mshKey(M.y,M.m)]=M;syncAfterFile(M.y,M.m);
   const n=Object.values(M.d).reduce((a,d)=>a+Object.values(d).reduce((b,ps)=>b+ps.length,0),0);
   msgEl.textContent='✓ נשמר קובץ משמרות ל'+NOK_MON[M.m-1]+' '+M.y+': '+Object.keys(M.d).length+' ימים, '+n+' שיבוצים.';return M}
  catch(e){msgEl.textContent='שגיאה: '+(e.message||e);return null}}
@@ -2109,7 +2110,43 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
  /* duty, on-call and sessions from the monthly file; its own status columns are left out – the sheet is the source for those */
  if(S&&S.d[d]){for(const l of S.cols){const ps=S.d[d][l];if(!ps||STATUS[l])continue;rows.push({t:'ב"ח יום',l,s:1,p:[ps.map(p=>({...p}))]})}log.push('תורנים, כוננים וססיות: מקובץ משמרות')}
  else warn.push(S?'בקובץ משמרות אין את היום '+d+' – בלי תורנים, כוננים וססיות':'אין קובץ משמרות ל'+NOK_MON[m-1]+' '+y+' – בלי תורנים, כוננים וססיות. טענו אותו ב״📋 נוכחות״ ← ״⬆️ קובץ משמרות חודשי״ ובנו את הטיוטה מחדש');
- return {raw:{file:'טיוטה · '+iso.split('-').reverse().join('/'),dates:[[y,m,d]],rows,remarks:rem,created:'',draft:1,dw:warn},log,notes,warn}}
+ const src={};for(const x of rows){const k=srcKey(x);if(k)src[k]=srcNames(x)}
+ return {raw:{file:'טיוטה · '+iso.split('-').reverse().join('/'),dates:[[y,m,d]],rows,remarks:rem,created:'',draft:1,dw:warn,src},log,notes,warn,hasN:!!N,hasS:!!(S&&S.d[d])}}
+/* an open draft follows the monthly files: duty, on-call and sessions (shift file) and the status rows (attendance sheet).
+   raw.src keeps what the files said last time; a row an admin changed by hand is left as it is. */
+function srcKey(r){return r.l==='אחראי'?'':r.s?'s|'+r.l:STATUS[r.l]?'t|'+r.l:''}
+function srcDiff(a,b){const A=a?a.split(' · '):[],B=b?b.split(' · '):[];return [...B.filter(n=>!A.includes(n)).map(n=>'+'+n),...A.filter(n=>!B.includes(n)).map(n=>'−'+n)].join(' ')}
+function srcNames(r){return (r.p[0]||[]).map(p=>p.n).filter(Boolean).sort().join(' · ')}
+const SYNCED=new Set();let syncBusy=false;
+async function draftSync(){
+ if(staff||!raw||!raw.dk||!raw.dates||raw.dates.length!==1||syncBusy||!isoOk(raw.dk))return;
+ const iso=raw.dk,[y,m,d]=iso.split('-').map(Number),dt=raw.dates[0];if(dt[0]!==y||dt[1]!==m||dt[2]!==d)return;
+ if(phDoc===undefined)await loadPhones();if(!phKey)return;
+ syncBusy=true;SYNCED.add(iso);
+ try{const B=await draftBuild(iso);if(!raw||raw.dk!==iso)return;
+  const R=JSON.parse(JSON.stringify(raw)),legacy=!R.src,src=R.src||{},ch=[],kept=[],want=new Map();
+  for(const x of B.raw.rows){const k=srcKey(x);if(k&&(k[0]==='s'?B.hasS:B.hasN))want.set(k,x)}
+  const own=k=>k&&(k[0]==='s'?B.hasS:B.hasN);
+  for(const row of R.rows){const k=srcKey(row);if(!own(k))continue;row.p[0]=row.p[0]||[];
+   const nw=want.get(k),now=srcNames(row),neu=nw?srcNames(nw):'';want.delete(k);
+   if(now===neu){src[k]=neu;continue}
+   if(k in src&&src[k]!==now){kept.push(row.l+' (בקבצים: '+(neu||'—')+')');src[k]=neu;continue}
+   row.p[0]=nw?nw.p[0].map(p=>({...p})):[];src[k]=neu;ch.push(row.l+': '+srcDiff(now,neu))}
+  for(const [k,x] of want){const nr={t:x.t,l:x.l,s:x.s,p:[x.p[0].map(p=>({...p}))]};R.rows.push(nr);src[k]=srcNames(nr);ch.push(x.l+': '+srcDiff('',src[k]))}
+  /* placed at work but the sheet now gives a day-off status */
+  const stN=new Map();for(const r of R.rows)if(!r.s&&STATUS[r.l])for(const p of r.p[0]||[])stN.set(p.n,r.l);
+  const clash=[];for(const r of R.rows)if(!r.s&&!STATUS[r.l]&&r.l!=='אחראי')for(const p of r.p[0]||[])if(stN.has(p.n))clash.push(p.n+' – '+stN.get(p.n)+', משובץ/ת ב'+r.l);
+  R.src=src;
+  if(!ch.length){const was=JSON.stringify(raw.src||null);raw.src=src;if(JSON.stringify(src)!==was){try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsTouch()}
+   if(kept.length||clash.length)say('ℹ︎ '+[kept.length?'לא עודכן כי שונה ידנית: '+kept.join(' · '):'',clash.length?'⚠︎ '+clash.join(' · '):''].filter(Boolean).join(' | '),clash.length>0);return}
+  if(legacy&&!confirm('בקבצים החודשיים (משמרות / נוכחות) יש שינויים לעומת הטיוטה ל'+iso.split('-').reverse().join('/')+':\n\n• '+ch.join('\n• ')+'\n\nלעדכן את הטיוטה? (שיבוצים בחדרים לא משתנים)')){
+   /* keep the draft as it is: mark those rows as changed by hand so they are not offered again */
+   const S2=raw.src||{};for(const k in src)if(!(k in S2))S2[k]=src[k];for(const row of raw.rows){const k=srcKey(row);if(own(k)&&srcNames(row)!==src[k])S2[k]=src[k]}raw.src=S2;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsTouch();return}
+  snap();raw=R;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsTouch();render();pubStatus();
+  say('🔄 הטיוטה עודכנה מהקבצים החודשיים: '+ch.join(' · ')+(kept.length?' | לא עודכן כי שונה ידנית: '+kept.join(' · '):'')+(clash.length?' | ⚠︎ '+clash.join(' · '):''),clash.length>0)}
+ catch(e){console.warn('draftSync',e)}
+ finally{syncBusy=false}}
+let syncT=0;function syncAfterFile(y,m){const ym=y+'-'+String(m).padStart(2,'0');for(const k of [...SYNCED])if(k.startsWith(ym))SYNCED.delete(k);clearTimeout(syncT);if(raw&&raw.dk&&raw.dk.startsWith(ym))syncT=setTimeout(draftSync,1500)}
 function nextWork(){const t=new Date();t.setDate(t.getDate()+1);while(t.getDay()===5||t.getDay()===6)t.setDate(t.getDate()+1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function draftForm(){const el=$('#person');el.hidden=false;el._target=null;
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>🗓️ טיוטת יום</h3>
@@ -2142,6 +2179,7 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  const [y,m,d]=model.iso.split('-').map(Number);if(phDoc===undefined)await loadPhones();if(!phKey){el.hidden=true;FREE=null;freeShow();return}
  if(!rolesTried){rolesTried=true;if(!Object.keys(roles||{}).length){await loadVac().catch(()=>{});if(Object.keys(roles||{}).length){render();return}}}
  const N=await nokCached(y,m),dw=raw&&raw.draft&&raw.dw||[];
+ if(raw&&raw.dk===model.iso&&!SYNCED.has(model.iso))draftSync();
  if(!N||!model){FREE=null;freeShow();if(dw.length){el.hidden=false;el.innerHTML=`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`}else el.hidden=true;return}
  const di=d-1,K=n=>phNorm(n),
  /* duty, on-call, sessions and evening clinics start after 15:00: the person is still free for a morning place */
@@ -2306,7 +2344,7 @@ async function drsOpen(iso,g){say('טוען טיוטה…');try{g=g||await cfgGe
   raw=g.M.raw;raw.dk=iso;DRS.ut[iso]=g.ut;day=0;undoStack=[];$('#undo').hidden=true;
   try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=g.M.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}noteFor=null;
   try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}$('#person').hidden=true;render();pubStatus();scrollTo(0,0);
-  say('נטענה הטיוטה ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.')}
+  say('נטענה הטיוטה ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.');SYNCED.delete(iso);draftSync()}
  catch(e){say('לא ניתן לטעון את הטיוטה: '+(e.message||e),1)}}
 async function drsDrop(iso){try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)await fetch(CONFIG_URL+'/drf-'+iso+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}catch(_){}
  delete DRS.ut[iso];await drsIndex(L=>{delete L[iso]}).catch(()=>{})}
