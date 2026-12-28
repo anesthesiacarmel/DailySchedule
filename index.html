@@ -62,6 +62,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .sub{display:flex;justify-content:center;color:var(--mute);margin-top:6px}
 .dep{font-size:clamp(18px,2.2vw,22px);color:var(--mute);font-weight:500;margin-top:6px;line-height:1.3}
 .sub b{color:var(--ink)}
+.bday{margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,light-dark(#fff4d6,#3a3010),light-dark(#ffe1ec,#3a1424));color:light-dark(#8a1c4a,#ffc2d8);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.35;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bday span{flex:1;min-width:200px}.bday .bdx{font:inherit;font-size:13px;font-weight:600;background:none;border:1px solid currentColor;border-radius:8px;padding:4px 10px;color:inherit;cursor:pointer;opacity:.8}.bday.off span{text-decoration:line-through;opacity:.5}
+#bdset textarea{width:100%;min-height:180px;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--chip)}#bdset input[type=text]{width:100%}#bdset .bdw{color:var(--bad,#b3261e)}
 .rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
 .sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
 @media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
@@ -456,6 +458,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="fkbtn" type="button">💡 תקלה / הצעה לשיפור</button><button class="btn" id="vacbtn" type="button" disabled title="יופעל בקרוב">🏖️ בקשת חופשה · בקרוב</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
+ <div id="bday" class="bday" hidden><span id="bdayt"></span><button type="button" class="ao bdx" id="bdayx" title="בלי ברכה בסידור של היום הזה">✕ בלי ברכה היום</button><button type="button" class="ao bdx" id="bdayon" hidden>🎂 להחזיר את הברכה</button></div>
  <div class="bar ao" id="abar">
   <div class="brow">
   <button class="btn pri ao" id="draftbtn" type="button"><span class="stp">1</span>🗓️ טיוטת יום</button><span class="or ao">או</span>
@@ -492,7 +495,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  </details>
  <details class="ao" id="vacset" hidden><summary id="vacsum">🏖️ בקשות חופשה</summary><div id="vaclist"></div><p id="vacmsg" aria-live="polite"></p></details>
  <details class="ao" id="setbox" hidden><summary>⚙️ הגדרות</summary>
- <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button><button type="button" class="stab" data-t="roleset">צוות: מומחה / מתמחה</button><button type="button" class="stab" data-t="vacdays">חופשות וחגים</button></div>
+ <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button><button type="button" class="stab" data-t="roleset">צוות: מומחה / מתמחה</button><button type="button" class="stab" data-t="vacdays">חופשות וחגים</button><button type="button" class="stab" data-t="bdset">🎂 ימי הולדת</button></div>
  <details class="ao sp1" id="pset"><summary>הגדרת התראות לצוות</summary>
   <p id="pstate"></p>
   <div class="pr"><button class="btn" id="pkeys" type="button">יצירת מפתחות התראה</button></div>
@@ -535,6 +538,14 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <p>לכל עובד/ת – מומחה או מתמחה. החלוקה משמשת למגבלת החופשות בו-זמנית ובהמשך גם בסידור. נשמר מוצפן בקוד המחלקה.</p>
   <div id="rolelist"></div>
   <div class="pr"><button class="btn pri" id="rolesave" type="button">שמירה</button><span id="rolemsg" aria-live="polite"></span></div>
+ </details>
+ <details class="ao sp1" id="bdset"><summary>🎂 ימי הולדת</summary>
+  <p>ביום ההולדת מופיעה ברכה מעל הסידור לצוות (נכנסת לסידור כשמפרסמים את היום). יום הולדת בשישי/שבת – בברכה של יום ראשון. הרשימה נשמרת מוצפנת בקוד המחלקה ורק המנהלים רואים אותה. מי שלא רוצה ברכה – פשוט לא להכניס לרשימה.</p>
+  <div class="pr"><label class="btn">⬆️ טעינה מ-Excel<input type="file" class="vh" id="bdfile" accept=".xlsx,.xls,.csv"></label><span class="nrh">הקובץ נקרא רק בדפדפן. צריך עמודת שם ועמודת תאריך לידה.</span></div>
+  <label>שורה לכל עובד/ת: <b>שם, יום/חודש</b> (שנה לא נשמרת)<textarea id="bdtxt" placeholder="יגורוב, 15/03&#10;כהן, 2/11" dir="rtl"></textarea></label>
+  <label>נוסח הברכה ({n} = השמות)<input type="text" id="bdtpl"></label>
+  <div class="pr"><button class="btn pri" id="bdsave" type="button">שמירה</button><span id="bdmsg" aria-live="polite"></span></div>
+  <p class="nrh" id="bdnext"></p>
  </details>
  <details class="ao sp1" id="vacdays"><summary>חופשות וחגים</summary>
   <p><b>ספירת ימים:</b> ימי עבודה א׳–ה׳. חג – לא נספר. ערב חג – חצי יום.</p>
@@ -777,7 +788,22 @@ function person(n){
 }
 
 function remarks(){return [raw?.remarks,staff?pubNote:clean($('#note').value)].filter(Boolean)}
-function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n')}
+function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n');bdShow()}
+/* ---- birthdays: the list is admin-only (encrypted); the day's greeting goes into the published day ---- */
+const BD_TPL='🎂 מזל טוב ל{n} – יום הולדת שמח!';
+let BDAY=null,bdTried=false;
+const bdJoin=a=>{const x=a.map(n=>'ד״ר '+n);return x.length>1?x.slice(0,-1).join(', ')+' ו'+x[x.length-1]:x[0]};
+function bdOn(L,y,m,d){const leap=new Date(y,1,29).getMonth()===1;return L.filter(b=>b.m===m&&(b.d===d||(!leap&&b.m===2&&b.d===29&&d===28))).map(b=>b.n)}
+function bdayText(iso){if(!BDAY||!BDAY.L||!BDAY.L.length||!isoOk(iso))return '';const [y,m,d]=iso.split('-').map(Number),t=new Date(y,m-1,d);
+ const T=bdOn(BDAY.L,y,m,d),W=[];if(t.getDay()===0)for(const k of [2,1]){const x=new Date(y,m-1,d-k);W.push(...bdOn(BDAY.L,x.getFullYear(),x.getMonth()+1,x.getDate()))}
+ const out=[];if(T.length)out.push((BDAY.tpl||BD_TPL).replace('{n}',bdJoin(T)));
+ if(W.length)out.push('🎉 מזל טוב גם ל'+bdJoin(W)+(W.length>1?' שחגגו':' שחגג/ה')+' יום הולדת בסוף השבוע!');return out.join(' ')}
+async function bdLoad(){if(bdTried)return;bdTried=true;if(phDoc===undefined)await loadPhones();if(!phKey)return;try{BDAY=await encGet('bday')||{L:[],tpl:BD_TPL}}catch(_){BDAY=null;bdTried=false}if(BDAY)showRem()}
+function bdShow(){const el=$('#bday');if(!el)return;let t='',off=false;
+ if(staff)t=pub&&pub.bd||'';else{if(!bdTried)bdLoad();t=model?bdayText(model.iso):'';off=!!(raw&&raw.bdx)}
+ el.hidden=!t;$('#bdayt').textContent=t;el.classList.toggle('off',off);$('#bdayx').hidden=off;$('#bdayon').hidden=!off}
+$('#bdayx').addEventListener('click',()=>{if(!raw)return;snap();raw.bdx=1;afterEdit(null,true)});
+$('#bdayon').addEventListener('click',()=>{if(!raw)return;snap();delete raw.bdx;afterEdit(null,true)});
 const TEACH_C='#7a3fc0';
 function mix(h,a,b){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),c=p(h),d=p(b);return 'rgb('+c.map((v,i)=>Math.round(v*a+d[i]*(1-a))).join(',')+')'}
 function sty(c){return `--c:${c};--t:${mix(c,.08,'#ffffff')};--tl:${mix(c,.22,'#ffffff')};--td:${mix(c,.14,'#0e1416')}`}
@@ -786,7 +812,7 @@ function sheet(bw){
  const M=model, note=clean($('#note').value);
  const th=M.teach.length?`<div class="sc" style="${sty(TEACH_C)}"><h4>לימודים</h4>${M.teach.map(e=>`<div class="r"><b>${esc(e.l)}</b><span>${e.x?'אין לימודים':esc(e.p.map(p=>p.n).join(' · '))}<em dir="auto">${esc(e.t)}</em></span></div>`).join('')}</div>`:'';
  const col=i=>(i===0?th:'')+SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<div class="sc" style="${sty(s.c)}"><h4>${s.t}</h4>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="r${row.p.some(p=>M.bad.has(p.n))&&s.k!=='status'?'':''}"><b>${esc(row.l)}${rowNote(row)?`<small class="lbn">${esc(rowNote(row))}</small>`:''}</b><span>${esc(row.p.map(p=>p.n).join(' · '))}${nt?`<em>${nt}</em>`:''}</span></div>`}).join('')}</div>`).join('');
- const rm=remarks();
+ const rm=remarks(),bdt=staff?(pub&&pub.bd||''):(raw&&raw.bdx?'':bdayText(M.iso));if(bdt)rm.unshift(bdt);
  return `<div class="sheet${bw?' bw':''}"><div class="hd"><div><div class="t">סידור עבודה יומי</div><div class="dp">מערך הרדמה, טיפול נמרץ ורפואת כאב</div></div><div class="dd"><div class="d">${esc(M.date)}</div><div class="dn">${esc(M.dn)}</div></div></div><div class="s2"><b>אחראי · ${esc(M.resp.join(' · '))}</b></div>${rm.length?`<div class="rm">${esc(rm.join('\n'))}</div>`:''}<div class="cols"><div>${col(0)}</div><div>${col(1)}</div></div></div>`;
 }
 function fit(root){ // shrink type until the sheet fits one A4 page
@@ -1064,7 +1090,7 @@ async function publish(){
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
-  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
   let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
@@ -2458,7 +2484,43 @@ $('#fklist').addEventListener('click',async e=>{const sh=e.target.closest('[data
  catch(err){mm.textContent='שגיאה: '+(err.message||err)}});
 $('#setbox').addEventListener('click',e=>{const t=e.target.closest('.stab');if(!t)return;
  for(const b of document.querySelectorAll('.stab'))b.classList.toggle('on',b===t);
- for(const id of ['pset','phset','dirset','fbcfgset','roleset','vacdays']){const d=$('#'+id),on=id===t.dataset.t;d.classList.toggle('on',on);if(d.open!==on)d.open=on}});
+ for(const id of ['pset','phset','dirset','fbcfgset','roleset','vacdays','bdset']){const d=$('#'+id),on=id===t.dataset.t;d.classList.toggle('on',on);if(d.open!==on)d.open=on}});
+/* birthdays settings: one line per person "name, day/month"; Excel is read in the browser only */
+const bdNames=()=>[...new Set([...fbNamesList(),...Object.keys(roles||{}),...Object.keys(phones||{})])];
+function bdFind(raw0){const t=clean(raw0).replace(/^ד["״']?ר\.?\s*/,'');const ns=bdNames();if(ns.includes(t))return t;
+ const w=t.split(/[\s,]+/).filter(Boolean);const hit=ns.filter(n=>w.includes(n)||n.split(/\s+/).every(x=>w.includes(x)));return hit.length===1?hit[0]:t}
+function bdParse(txt){const L=[],bad=[];for(const line of String(txt).split(/\n/)){const l=line.trim();if(!l)continue;
+ const mm=l.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?\s*$/);const n=clean(l.replace(/[,;\t]?\s*\d{1,2}\s*[\/.\-]\s*\d{1,2}(?:\s*[\/.\-]\s*\d{2,4})?\s*$/,''));
+ const d=mm?+mm[1]:0,m=mm?+mm[2]:0;if(!n||!(d>=1&&d<=31&&m>=1&&m<=12)){bad.push(l);continue}L.push({n,d,m})}return {L,bad}}
+const bdLine=b=>b.n+', '+b.d+'/'+b.m;
+function bdNext(){if(!BDAY||!BDAY.L.length){$('#bdnext').textContent='';return}const t=new Date(),k=b=>{let x=new Date(t.getFullYear(),b.m-1,b.d);if(x<new Date(t.getFullYear(),t.getMonth(),t.getDate()))x=new Date(t.getFullYear()+1,b.m-1,b.d);return x};
+ $('#bdnext').textContent='הבאים: '+[...BDAY.L].sort((a,b)=>k(a)-k(b)).slice(0,5).map(b=>b.n+' '+b.d+'/'+b.m).join(' · ')}
+async function bdFill(){$('#bdmsg').textContent='טוען…';bdTried=false;await bdLoad();if(!phKey){$('#bdmsg').textContent='🔒 צריך את קוד המחלקה';return}
+ const B=BDAY||{L:[],tpl:BD_TPL};$('#bdtxt').value=[...B.L].sort((a,b)=>a.m-b.m||a.d-b.d).map(bdLine).join('\n');$('#bdtpl').value=B.tpl||BD_TPL;$('#bdmsg').textContent=B.L.length?B.L.length+' ברשימה':'';bdNext()}
+$('#bdset').addEventListener('toggle',()=>{if($('#bdset').open)bdFill()});
+$('#bdsave').addEventListener('click',async()=>{const m=$('#bdmsg');const {L,bad}=bdParse($('#bdtxt').value);
+ if(bad.length){m.innerHTML='<span class="bdw">שורות לא תקינות: '+bad.map(esc).join(' · ')+'</span>';return}
+ let tpl=clean($('#bdtpl').value)||BD_TPL;if(!tpl.includes('{n}'))tpl+=' {n}';
+ const ns=bdNames(),unk=L.filter(b=>!ns.includes(b.n)).map(b=>b.n);
+ m.textContent='שומר…';try{if(phDoc===undefined)await loadPhones();if(!phKey)throw new Error('צריך את קוד המחלקה');await encPut('bday',{v:1,L,tpl});BDAY={v:1,L,tpl};
+  m.innerHTML='✓ נשמר: '+L.length+(unk.length?' · <span class="bdw">לא נמצאו בשמות הצוות (הברכה תשתמש בשם כפי שנכתב): '+unk.map(esc).join(', ')+'</span>':'');bdNext();showRem()}
+ catch(e){m.textContent='שגיאה: '+(e.message||e)}});
+$('#bdfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('#bdmsg');m.textContent='קורא את הקובץ…';
+ try{await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:true});
+  const out=[],skip=[];
+  for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+   for(const r of rows){let dt=null,nm=[];
+    for(const c of r){if(c instanceof Date&&!isNaN(c)){if(!dt)dt={d:c.getDate(),m:c.getMonth()+1};continue}
+     if(typeof c==='number'&&c>3000&&c<80000){if(!dt){const x=new Date(Math.round((c-25569)*864e5));dt={d:x.getUTCDate(),m:x.getUTCMonth()+1}}continue}
+     const sv=String(c).trim();const mm=sv.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?$/);if(mm){if(!dt)dt={d:+mm[1],m:+mm[2]};continue}
+     if(sv&&/[א-תA-Za-z]/.test(sv)&&!/^(שם|תאריך|לידה|שם משפחה|שם פרטי|name|date)/i.test(sv))nm.push(sv)}
+    if(dt&&nm.length&&dt.d>=1&&dt.d<=31&&dt.m>=1&&dt.m<=12){out.push({n:bdFind(nm.join(' ')),d:dt.d,m:dt.m})}else if(nm.length&&!dt)skip.push(nm.join(' '))}}
+  if(!out.length){m.innerHTML='<span class="bdw">לא נמצאו בקובץ שורות עם שם ותאריך.</span>';return}
+  const cur=bdParse($('#bdtxt').value).L,map=new Map(cur.map(b=>[b.n,b]));for(const b of out)map.set(b.n,b);
+  $('#bdtxt').value=[...map.values()].sort((a,b)=>a.m-b.m||a.d-b.d).map(bdLine).join('\n');
+  const ns=bdNames(),unk=out.filter(b=>!ns.includes(b.n)).map(b=>b.n);
+  m.innerHTML='נקראו '+out.length+' שורות – בדקו ולחצו ״שמירה״.'+(unk.length?' <span class="bdw">שמות שלא זוהו ברשימת הצוות – כדאי לתקן לשם כפי שהוא מופיע בסידור: '+unk.map(esc).join(', ')+'</span>':'')}
+ catch(err){m.textContent='שגיאה: '+(err.message||err)}});
 $('#setbox').addEventListener('toggle',()=>{if($('#setbox').open&&!document.querySelector('.stab.on'))document.querySelector('.stab').click()});
 /* the admin page notices new staff messages by itself: when it comes back to the front, and every 3 minutes */
 let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh()};
