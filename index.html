@@ -593,7 +593,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <div class="seg" role="group" aria-label="תצוגה"><button id="vb" type="button" aria-pressed="true">לוח</button><button id="vp" type="button" aria-pressed="false">תצוגת A4</button></div>
  </div>
  <div class="toggles" id="toggles" role="group" aria-label="הצגת מקטע"></div>
- <div class="side ao" id="notebox"><label for="note">📢 הודעה לצוות ביום הזה – תופיע לכל העובדים מעל הסידור (גם ב-PDF) אחרי ״פרסום לצוות״</label><textarea id="note" placeholder="לדוגמה: ישיבת צוות ב-14:00"></textarea></div>
+ <div class="side ao" id="notebox"><label for="note">📢 הודעה לצוות ביום הזה – תופיע לכל העובדים מעל הסידור (גם ב-PDF) אחרי ״פרסום לצוות״</label><textarea id="note" placeholder="לדוגמה: ישיבת צוות ב-14:00"></textarea><div class="pr"><button type="button" class="btn" id="ackls">✅ מי אישר/ה ״הבנתי״</button></div><div id="acklist" class="nrh" aria-live="polite"></div></div>
  <div id="teach"></div>
  <div id="board" class="board"></div>
  <div id="prevwrap" hidden>
@@ -805,10 +805,18 @@ function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.tex
 const LSACK='sidur.ack.v1';
 const ackKey=()=>model.iso+'|'+[...pubNote].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
 function ackGet(){try{return JSON.parse(localStorage.getItem(LSACK)||'{}')}catch(_){return {}}}
-function ackShow(){const el=$('#ack');if(!el)return;if(!staff||!pub||!model||!clean(pubNote)){el.hidden=true;return}
+function ackShow(){const el=$('#ack');if(!el)return;if(staff)ackSend();if(!staff||!pub||!model||!clean(pubNote)){el.hidden=true;return}
  if(ackGet()[ackKey()]){el.hidden=true;return}
  $('#ackd').textContent=model.dn+' '+model.date;$('#ackt').textContent=pubNote;el.hidden=false;setTimeout(()=>$('#ackok').focus(),50)}
-$('#ackok').addEventListener('click',()=>{const o=ackGet();o[ackKey()]=Date.now();const k=Object.keys(o).sort((a,b)=>o[a]-o[b]);for(const x of k.slice(0,-40))delete o[x];try{localStorage.setItem(LSACK,JSON.stringify(o))}catch(_){}$('#ack').hidden=true});
+const ACKS_URL='https://firestore.googleapis.com/v1/projects/daily-schedule-d0eca/databases/(default)/documents/acks';
+const hh=t=>(([...String(t)].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7))>>>0).toString(36);
+const LSACKQ='sidur.ackq.v1';
+async function ackSend(){let q=[];try{q=JSON.parse(localStorage.getItem(LSACKQ)||'[]')}catch(_){}if(!q.length)return;const left=[];
+ for(const a of q){try{const r=await fetch(ACKS_URL+'/'+a.d+'_'+hh(a.n)+'_'+a.k+'?key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{stringValue:a.n},d:{stringValue:a.d},k:{stringValue:a.k},at:{integerValue:String(a.at)}}})});
+  if(!r.ok&&r.status!==403&&r.status!==400)left.push(a)}catch(_){left.push(a)}}
+ try{localStorage.setItem(LSACKQ,JSON.stringify(left))}catch(_){}}
+$('#ackok').addEventListener('click',()=>{const o=ackGet();o[ackKey()]=Date.now();
+ if(ME){let q=[];try{q=JSON.parse(localStorage.getItem(LSACKQ)||'[]')}catch(_){}q.push({n:ME,d:model.iso,k:hh(pubNote),at:Date.now()});try{localStorage.setItem(LSACKQ,JSON.stringify(q.slice(-20)))}catch(_){}ackSend()}const k=Object.keys(o).sort((a,b)=>o[a]-o[b]);for(const x of k.slice(0,-40))delete o[x];try{localStorage.setItem(LSACK,JSON.stringify(o))}catch(_){}$('#ack').hidden=true});
 /* ---- "me": the staff member picks their own name once; it stays on this phone only ---- */
 const LSME='sidur.me.v1';
 let ME=(()=>{try{return localStorage.getItem(LSME)||''}catch(_){return ''}})(),meEdit=false;
@@ -829,7 +837,7 @@ function meShow(){const el=$('#me');if(!el)return;{const mb=$('#mebtn');if(mb)mb
 $('#me').addEventListener('click',e=>{const t=e.target;
  if(t.id==='mech'){meEdit=true;meShow();$('#mein').focus();return}
  if(t.id==='mex'){meEdit=false;try{localStorage.setItem(LSME+'.x','1')}catch(_){}meShow();return}
- if(t.id==='meok'){const v=clean($('#mein').value);ME=v;meEdit=false;try{v?localStorage.setItem(LSME,v):localStorage.removeItem(LSME);localStorage.removeItem(LSME+'.x')}catch(_){}meCache();render()}});
+ if(t.id==='meok'){const v=clean($('#mein').value);ME=v;meEdit=false;try{v?localStorage.setItem(LSME,v):localStorage.removeItem(LSME);localStorage.removeItem(LSME+'.x')}catch(_){}meCache();if(v&&pub&&model&&clean(pubNote)){const at=ackGet()[ackKey()];if(at){let q=[];try{q=JSON.parse(localStorage.getItem(LSACKQ)||'[]')}catch(_){}q.push({n:v,d:model.iso,k:hh(pubNote),at});try{localStorage.setItem(LSACKQ,JSON.stringify(q.slice(-20)))}catch(_){}ackSend()}}render()}});
 $('#mebtn').addEventListener('click',()=>{try{localStorage.removeItem(LSME+'.x')}catch(_){}meEdit=true;meShow();const el=$('#me');if(el.hidden){alert('בחירת השם מופיעה בסידור שפורסם – פתחו יום שפורסם ונסו שוב.');return}el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{const i=$('#mein');if(i){i.focus();i.select()}},350)});
 $('#me').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mein'){e.preventDefault();$('#meok').click()}});
 meCache();
@@ -2544,6 +2552,15 @@ function bdNext(){if(!BDAY||!BDAY.L.length){$('#bdnext').textContent='';return}c
  $('#bdnext').textContent='הבאים: '+[...BDAY.L].sort((a,b)=>k(a)-k(b)).slice(0,5).map(b=>b.n+' '+b.d+'/'+b.m).join(' · ')}
 async function bdFill(){$('#bdmsg').textContent='טוען…';bdTried=false;await bdLoad();if(!phKey){$('#bdmsg').textContent='🔒 צריך את קוד המחלקה';return}
  const B=BDAY||{L:[],tpl:BD_TPL};$('#bdtxt').value=[...B.L].sort((a,b)=>a.m-b.m||a.d-b.d).map(bdLine).join('\n');$('#bdtpl').value=B.tpl||BD_TPL;$('#bdmsg').textContent=B.L.length?B.L.length+' ברשימה':'';bdNext()}
+$('#ackls').addEventListener('click',async()=>{const el=$('#acklist');if(!model||!isoOk(model.iso)){el.textContent='';return}el.textContent='טוען…';
+ try{const r0=await fetch(DAYS_URL+'/'+model.iso+'?key='+FB.apiKey,{cache:'no-store'}),f0=r0.ok?await r0.json():null,note=f0?JSON.parse(f0.fields.data.stringValue).note||'':'';if(!clean(note)){el.textContent='לא פורסמה הודעה לצוות ביום הזה.';return}
+  const r=await fetch(ACKS_URL.replace(/\/acks$/,'')+':runQuery?key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({structuredQuery:{from:[{collectionId:'acks'}],where:{fieldFilter:{field:{fieldPath:'d'},op:'EQUAL',value:{stringValue:model.iso}}},limit:500}})});
+  if(!r.ok)throw new Error(r.status===403?'חסר כלל acks ב-Firebase':'HTTP '+r.status);
+  const k=hh(note),A=new Map();for(const x of await r.json()){const f=x.document&&x.document.fields;if(!f||f.k.stringValue!==k)continue;A.set(f.n.stringValue,+f.at.integerValue)}
+  const M=model,ns=[...new Set([...M.who.keys()])].filter(n=>n&&!isNum(n)),not=ns.filter(n=>!A.has(n)).sort((a,b)=>a.localeCompare(b,'he'));
+  const t=x=>new Date(x).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  el.innerHTML=`<b>✅ אישרו ${A.size}:</b> ${[...A].sort((a,b)=>a[1]-b[1]).map(([n,at])=>esc(n)+' <small>'+t(at)+'</small>').join(' · ')||'—'}<br><b>⏳ עובדים ביום הזה ועוד לא אישרו (${not.length}):</b> ${not.map(esc).join(' · ')||'—'}<br><small>רק מי שבחר/ה את השם ב״👤 אני״ נספר/ת. אם ההודעה שונתה – נספרים רק אישורים של הנוסח האחרון.</small>`}
+ catch(e){el.textContent='שגיאה: '+(e.message||e)}});
 $('#bdset').addEventListener('toggle',()=>{if($('#bdset').open)bdFill()});
 $('#bdsave').addEventListener('click',async()=>{const m=$('#bdmsg');const {L,bad}=bdParse($('#bdtxt').value);
  if(bad.length){m.innerHTML='<span class="bdw">שורות לא תקינות: '+bad.map(esc).join(' · ')+'</span>';return}
