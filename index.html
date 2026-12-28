@@ -69,6 +69,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .mecard input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:160px;background:var(--chip)}
 .mecard button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);cursor:pointer;color:inherit}
 .nm.me{outline:3px solid #e0a800;outline-offset:1px;background:light-dark(#fff3bf,#4a3d0a)!important}
+#ack{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#ack[hidden]{display:none}
+#ack .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:520px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #e07000}
+#ackh{font-size:24px;font-weight:800;color:light-dark(#b23c00,#ffb070)}#ackd{font-size:15px;color:var(--mut,#666);font-weight:600}
+#ackt{font-size:clamp(19px,4.6vw,23px);line-height:1.45;font-weight:700;white-space:pre-wrap;max-height:55vh;overflow:auto}
+#ackok{font:inherit;font-size:20px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#0b6b62;color:#fff;cursor:pointer}
 .rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
 .sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
 @media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
@@ -464,6 +469,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div id="me" class="mecard so" hidden></div>
+ <div id="ack" class="so" hidden role="dialog" aria-modal="true" aria-labelledby="ackh"><div class="ackb"><div id="ackh">📢 הודעה לצוות</div><div id="ackd"></div><div id="ackt"></div><button type="button" id="ackok">✅ הבנתי</button></div></div>
  <div id="bday" class="bday" hidden><span id="bdayt"></span><button type="button" class="ao bdx" id="bdayx" title="בלי ברכה בסידור של היום הזה">✕ בלי ברכה היום</button><button type="button" class="ao bdx" id="bdayon" hidden>🎂 להחזיר את הברכה</button></div>
  <div class="bar ao" id="abar">
   <div class="brow">
@@ -794,7 +800,15 @@ function person(n){
 }
 
 function remarks(){return [raw?.remarks,staff?pubNote:clean($('#note').value)].filter(Boolean)}
-function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n');bdShow();meShow()}
+function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n');bdShow();meShow();ackShow()}
+/* staff: the day's message opens first and must be confirmed with "הבנתי" (remembered on this phone; a changed message shows again) */
+const LSACK='sidur.ack.v1';
+const ackKey=()=>model.iso+'|'+[...pubNote].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
+function ackGet(){try{return JSON.parse(localStorage.getItem(LSACK)||'{}')}catch(_){return {}}}
+function ackShow(){const el=$('#ack');if(!el)return;if(!staff||!pub||!model||!clean(pubNote)){el.hidden=true;return}
+ if(ackGet()[ackKey()]){el.hidden=true;return}
+ $('#ackd').textContent=model.dn+' '+model.date;$('#ackt').textContent=pubNote;el.hidden=false;setTimeout(()=>$('#ackok').focus(),50)}
+$('#ackok').addEventListener('click',()=>{const o=ackGet();o[ackKey()]=Date.now();const k=Object.keys(o).sort((a,b)=>o[a]-o[b]);for(const x of k.slice(0,-40))delete o[x];try{localStorage.setItem(LSACK,JSON.stringify(o))}catch(_){}$('#ack').hidden=true});
 /* ---- "me": the staff member picks their own name once; it stays on this phone only ---- */
 const LSME='sidur.me.v1';
 let ME=(()=>{try{return localStorage.getItem(LSME)||''}catch(_){return ''}})(),meEdit=false;
