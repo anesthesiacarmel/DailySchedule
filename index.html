@@ -64,6 +64,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .sub b{color:var(--ink)}
 .bday{margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,light-dark(#fff4d6,#3a3010),light-dark(#ffe1ec,#3a1424));color:light-dark(#8a1c4a,#ffc2d8);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.35;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bday span{flex:1;min-width:200px}.bday .bdx{font:inherit;font-size:13px;font-weight:600;background:none;border:1px solid currentColor;border-radius:8px;padding:4px 10px;color:inherit;cursor:pointer;opacity:.8}.bday.off span{text-decoration:line-through;opacity:.5}
 #bdset textarea{width:100%;min-height:180px;font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--chip)}#bdset input[type=text]{width:100%}#bdset .bdw{color:var(--bad,#b3261e)}
+.mecard{margin-top:12px;padding:12px 16px;border-radius:12px;border:2px solid #e0a800;background:light-dark(#fffbea,#2c2610);font-size:clamp(17px,2.2vw,21px);line-height:1.4;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mecard .mt{flex:1;min-width:220px}.mecard .mt small{display:block;font-size:14px;color:var(--mut,#666);font-weight:600}.mecard b{font-weight:800}
+.mecard input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:160px;background:var(--chip)}
+.mecard button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);cursor:pointer;color:inherit}
+.nm.me{outline:3px solid #e0a800;outline-offset:1px;background:light-dark(#fff3bf,#4a3d0a)!important}
 .rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
 .sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
 @media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
@@ -458,6 +463,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="fbbox"><button class="btn" id="fbbtn" type="button">✉️ הודעה למנהל</button><button class="btn" id="fkbtn" type="button">💡 תקלה / הצעה לשיפור</button><button class="btn" id="vacbtn" type="button" disabled title="יופעל בקרוב">🏖️ בקשת חופשה · בקרוב</button></div>
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
+ <div id="me" class="mecard so" hidden></div>
  <div id="bday" class="bday" hidden><span id="bdayt"></span><button type="button" class="ao bdx" id="bdayx" title="בלי ברכה בסידור של היום הזה">✕ בלי ברכה היום</button><button type="button" class="ao bdx" id="bdayon" hidden>🎂 להחזיר את הברכה</button></div>
  <div class="bar ao" id="abar">
   <div class="brow">
@@ -743,7 +749,7 @@ function build(r,d){
 }
 
 /* ---------- rendering ---------- */
-function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso),v=!staff&&!f&&(()=>{try{return onVac(p.n,model.iso)}catch(_){return false}})();return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${f?' fbm':v?' vacm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':v?' title="בחופשה מאושרת"':''}>${f?'✉️ ':v?'🏖️ ':''}${esc(p.n)}</button>`}).join('')}
+function names(row,cls){return row.p.map(p=>{const f=!staff&&fbOn(p.n,model.iso),v=!staff&&!f&&(()=>{try{return onVac(p.n,model.iso)}catch(_){return false}})();return `<button type="button" class="nm${model.bad.has(p.n)?' bad':''}${staff&&ME&&p.n===ME?' me':''}${f?' fbm':v?' vacm':''}" data-n="${esc(p.n)}"${f?' title="שלח/ה הודעה שלא יגיע/תגיע"':v?' title="בחופשה מאושרת"':''}>${f?'✉️ ':v?'🏖️ ':''}${esc(p.n)}</button>`}).join('')}
 /* a note on the place of work itself, for one day (rooms: per room number) */
 const rowNoteKey=row=>row.r!=null?day+'|'+row.r:String(day);
 const rowNote=row=>{const x=row.i!=null&&raw&&raw.rows[row.i]&&raw.rows[row.i].xn;return x&&x[rowNoteKey(row)]||''};
@@ -788,7 +794,30 @@ function person(n){
 }
 
 function remarks(){return [raw?.remarks,staff?pubNote:clean($('#note').value)].filter(Boolean)}
-function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n');bdShow()}
+function showRem(){const r=remarks(),el=$('#remarks');el.hidden=!r.length;el.textContent=r.join('\n');bdShow();meShow()}
+/* ---- "me": the staff member picks their own name once; it stays on this phone only ---- */
+const LSME='sidur.me.v1';
+let ME=(()=>{try{return localStorage.getItem(LSME)||''}catch(_){return ''}})(),meEdit=false;
+const meOff=()=>{try{return localStorage.getItem(LSME+'.x')==='1'}catch(_){return false}};
+async function meCache(){try{if(!('caches' in self))return;const c=await caches.open('sidur-me');await c.put(new Request(SITE_URL+'__me'),new Response(JSON.stringify({n:ME})))}catch(_){}}
+function mePlaces(M,n){const a=(M.who.get(n)||[]).map(x=>x.sec==='לימודים'?'לימודים · '+x.l:x.l),w=M.away.get(n)||[];return {a:[...new Set(a)],w:[...new Set(w)]}}
+async function meRemember(iso,txt){try{if(!('caches' in self)||!isoOk(iso))return;const c=await caches.open('sidur-me'),k=new Request(SITE_URL+'__last'),r=await c.match(k),o=r?await r.json():{};o[iso]=txt;for(const x of Object.keys(o).sort().slice(0,-20))delete o[x];await c.put(k,new Response(JSON.stringify(o)))}catch(_){}}
+function meText(M,n){const {a,w}=mePlaces(M,n);return [...a,...w].join(' · ')}
+function meMap(M){const o={};for(const n of new Set([...M.who.keys(),...M.away.keys()]))if(n)o[n]=meText(M,n);return o}
+function meShow(){const el=$('#me');if(!el)return;if(!staff||!model||!pub){el.hidden=true;return}
+ const ns=[...new Set([...model.who.keys(),...model.away.keys()])].sort((a,b)=>a.localeCompare(b,'he'));
+ if(!ME||meEdit){if(meOff()&&!meEdit){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=`<span class="mt">👤 <b>מי אתם?</b> בחרו את השם שלכם – ונראה לכם כאן איפה אתם עובדים, וגם בהתראה.<small>השם נשמר רק בטלפון הזה.</small></span><input id="mein" list="menames" placeholder="השם כמו בסידור" autocomplete="off" value="${esc(ME)}"><datalist id="menames">${ns.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button type="button" id="meok">שמירה</button><button type="button" id="mex" title="לא עכשיו">✕</button>`;return}
+ el.hidden=false;const {a,w}=mePlaces(model,ME);
+ const txt=meText(model,ME);
+ el.innerHTML=`<span class="mt"><small>👤 ${esc(ME)} · ${esc(model.dn)} ${esc(model.date)}</small>📍 ${txt?`<b>${esc(a.length?a.join(' · '):'')}</b>${a.length&&w.length?' · ':''}${w.length?esc(w.join(' · ')):''}`:'לא משובץ/ת בסידור של היום הזה'}</span><button type="button" id="mech">שינוי שם</button>`;
+ meRemember(model.iso,txt)}
+$('#me').addEventListener('click',e=>{const t=e.target;
+ if(t.id==='mech'){meEdit=true;meShow();$('#mein').focus();return}
+ if(t.id==='mex'){meEdit=false;try{localStorage.setItem(LSME+'.x','1')}catch(_){}meShow();return}
+ if(t.id==='meok'){const v=clean($('#mein').value);ME=v;meEdit=false;try{v?localStorage.setItem(LSME,v):localStorage.removeItem(LSME);localStorage.removeItem(LSME+'.x')}catch(_){}meCache();render()}});
+$('#me').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mein'){e.preventDefault();$('#meok').click()}});
+meCache();
 /* ---- birthdays: the list is admin-only (encrypted); the day's greeting goes into the published day ---- */
 const BD_TPL='🎂 מזל טוב ל{n} – יום הולדת שמח!';
 let BDAY=null,bdTried=false;
@@ -1090,7 +1119,10 @@ async function publish(){
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
-  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  /* who changed since the last published version: their phones show a personal "your place changed" notice */
+  if(idx.some(x=>x.iso===iso)){try{const r0=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});if(r0.ok){const f0=await r0.json(),o=JSON.parse(f0.fields.data.stringValue),prev=o.me||null;
+   if(prev){const ch={};for(const n of new Set([...Object.keys(prev),...Object.keys(p.me)]))if((prev[n]||'')!==(p.me[n]||''))ch[n]=prev[n]||'';if(Object.keys(ch).length)p.chg=ch}}}catch(_){}}
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
   let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
