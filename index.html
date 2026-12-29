@@ -2587,8 +2587,9 @@ function bdParse(txt){const L=[],bad=[];for(const line of String(txt).split(/\n/
  const mm=l.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*\d{2,4})?\s*$/);const n=clean(l.replace(/[,;\t]?\s*\d{1,2}\s*[\/.\-]\s*\d{1,2}(?:\s*[\/.\-]\s*\d{2,4})?\s*$/,''));
  const d=mm?+mm[1]:0,m=mm?+mm[2]:0;if(!n||!(d>=1&&d<=31&&m>=1&&m<=12)){bad.push(l);continue}L.push({n,d,m})}return {L,bad}}
 const bdLine=b=>b.n+', '+b.d+'/'+b.m;
-function bdNext(){if(!BDAY||!BDAY.L.length){$('#bdnext').textContent='';return}const t=new Date(),k=b=>{let x=new Date(t.getFullYear(),b.m-1,b.d);if(x<new Date(t.getFullYear(),t.getMonth(),t.getDate()))x=new Date(t.getFullYear()+1,b.m-1,b.d);return x};
- $('#bdnext').textContent='הבאים: '+[...BDAY.L].sort((a,b)=>k(a)-k(b)).slice(0,5).map(b=>b.n+' '+b.d+'/'+b.m).join(' · ')}
+function bdNext(){if(!BDAY||!BDAY.L.length){$('#bdnext').textContent='';return}const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ const at=(y,b)=>b.m===2&&b.d===29&&new Date(y,1,29).getMonth()!==1?new Date(y,1,28):new Date(y,b.m-1,b.d),k=b=>{let x=at(t.getFullYear(),b);if(x<t0)x=at(t.getFullYear()+1,b);return x};
+ $('#bdnext').textContent='הבאים: '+[...BDAY.L].sort((a,b)=>k(a)-k(b)).slice(0,5).map(b=>{const x=k(b);return b.n+' '+x.getDate()+'/'+(x.getMonth()+1)}).join(' · ')}
 async function bdFill(){$('#bdmsg').textContent='טוען…';bdTried=false;await bdLoad();if(!phKey){$('#bdmsg').textContent='🔒 צריך את קוד המחלקה';return}
  const B=BDAY||{L:[],tpl:BD_TPL};$('#bdtxt').value=[...B.L].sort((a,b)=>a.m-b.m||a.d-b.d).map(bdLine).join('\n');$('#bdtpl').value=B.tpl||BD_TPL;$('#bdmsg').textContent=B.L.length?B.L.length+' ברשימה':'';bdNext()}
 $('#ackls').addEventListener('click',async()=>{const el=$('#acklist');if(!model||!isoOk(model.iso)){el.textContent='';return}el.textContent='טוען…';
