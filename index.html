@@ -1920,6 +1920,12 @@ async function nokSave(){if(NK.busy||!NK.ops.length)return;NK.busy=true;const op
  NK.busy=false; if(NK.ops.length&&!$('#nokst').classList.contains('bad'))NK.timer=setTimeout(nokSave,900)}
 function nokState(t,bad){const el=$('#nokst');if(!el)return;el.textContent=t;el.classList.toggle('bad',!!bad)}
 /* ---- XLSX import (the sheet the admins kept in Excel) ---- */
+/* a cell's own fill from Excel as #rrggbb; theme colours are resolved; white/grey of theme 0 (sheet shading) is skipped */
+const NOK_THEME=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47'];
+function nokFill(x){const s=x&&x.s;if(!s||!s.patternType||s.patternType==='none'||!s.fgColor)return '';const f=s.fgColor;let h='';
+ if(f.rgb&&/^[0-9A-F]{6,8}$/i.test(f.rgb))h=f.rgb.slice(-6).toUpperCase();else if(f.theme!=null){if(+f.theme===0)return '';h=NOK_THEME[+f.theme]||''}
+ if(!h)return '';const t=+f.tint||0;if(t){const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).map(v=>Math.round(t<0?v*(1+t):v+(255-v)*t));h=c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('').toUpperCase()}
+ if(h==='FFFFFF')return '';return '#'+h.toLowerCase()}
 function nokParse(wb){const out=[];
  for(const sn of wb.SheetNames){const mi=NOK_MON.indexOf(sn.trim());if(mi<0)continue;const ws=wb.Sheets[sn];if(!ws||!ws['!ref'])continue;
   const rg=XLSX.utils.decode_range(ws['!ref']),C=(r,c)=>ws[XLSX.utils.encode_cell({r,c})],V=(r,c)=>{const x=C(r,c);return x==null||x.v==null?'':String(x.v).trim()};
@@ -1927,7 +1933,8 @@ function nokParse(wb){const out=[];
   let hr=-1;for(let r=rg.s.r;r<=Math.min(rg.e.r,10);r++)if(V(r,1)==='תאריך'){hr=r;break} if(hr<0)continue;
   const dc={};for(let c=2;c<=rg.e.c;c++){const v=+V(hr,c);if(v>=1&&v<=31&&!dc[v])dc[v]=c}
   let y=(V(0,1).match(/20\d\d/)||[])[0];y=+(y||new Date().getFullYear());const m=mi+1,nd=nokDays(y,m);
-  const M={v:1,y,m,nd,st:[],dn:{},ex:[],rq:{}};
+  const M={v:1,y,m,nd,st:[],dn:{},ex:[],rq:{}},PX={},PC={};
+  for(let d=1;d<=nd;d++){const f=dc[d]!=null&&nokFill(C(hr,dc[d]));if(f)PC[d]=f}
   for(let d=1;d<=nd;d++){const t=dc[d]!=null&&cm(C(hr,dc[d]));if(t)M.dn[d]=t}
   let r=hr+2,mode='st',grp='m';const rdn=()=>{const o={};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v!==''&&!isNaN(+v))o[d]=+v}return o};
   for(;r<=rg.e.r;r++){const b=V(r,1);if(!b)continue;
@@ -1938,16 +1945,19 @@ function nokParse(wb){const out=[];
    if(mode==='mid'||mode==='mid2')continue;
    if(/^סה"?כ נמצא/.test(b)){mode='tot';continue} if(/^נדרש מתוכנן/.test(b)){for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v!==''&&!isNaN(+v))M.rq[d]=+v}mode='ex';continue}
    if(/^סה"?כ נדרש/.test(b)){mode='tot';continue} if(/^balance/i.test(b)){mode='x';continue}
-   if(mode==='ex'){const e={l:clean(b),d:[]};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v&&v!=='0')e.d.push(d)}M.ex.push(e);continue}
+   if(mode==='ex'){const e={l:clean(b),d:[]};for(let d=1;d<=nd;d++){const v=dc[d]!=null&&V(r,dc[d]);if(v&&v!=='0')e.d.push(d);const f=dc[d]!=null&&nokFill(C(r,dc[d]));if(f)(PX['e:'+e.l]=PX['e:'+e.l]||{})[d]=f}M.ex.push(e);continue}
    if(mode==='tot')continue; if(/^\d+$/.test(b))continue;
    const p={n:nokName(b),c:[],a:[]};if(!p.n||M.st.some(q=>q.n===p.n)||nokGone(p.n))continue; if(mode==='x')p.x=1;else p._g=grp;
    const nf=C(r,1)&&C(r,1).s&&C(r,1).s.fgColor&&C(r,1).s.fgColor.rgb;if(nf&&mode==='st')p._f=nf.slice(-6).toUpperCase();
    const mn=cm(C(r,1))||cm(C(r,dc[nd]+1));if(mn)p.mn=mn;
    for(let d=1;d<=nd;d++){const x=dc[d]!=null?C(r,dc[d]):null;const v=x&&x.v!=null?String(x.v).trim():'';p.c.push(v);
     const t=cm(x);if(t){p.nt=p.nt||{};p.nt[d]=t}
-    const rgb=x&&x.s&&x.s.fgColor&&x.s.fgColor.rgb;if(v==='1'&&rgb&&/00B050$/i.test(rgb))p.a.push(d)}
+    const rgb=x&&x.s&&x.s.fgColor&&x.s.fgColor.rgb;if(v==='1'&&rgb&&/00B050$/i.test(rgb))p.a.push(d);else{const f=nokFill(x);if(f)(PX['p:'+p.n]=PX['p:'+p.n]||{})[d]=f}}
    if(!p.a.length)delete p.a; M.st.push(p)}
   for(const p of M.st){if(M.lay===2&&p._g)p.g=p._g;delete p._g}
+  /* fills: a row coloured on every day becomes a row colour, the rest stay per cell; date-header fills colour the column */
+  {const pt={c:{},h:PC,r:{},x:{}};const ks=Object.keys(PX);for(const d in PC){const v=PC[d];if(ks.length&&ks.length>=M.st.length+M.ex.length&&ks.every(k=>PX[k][d]===v||(()=>{const o=PX[k],vs=Object.values(o);return vs.length===nd&&vs.every(x=>x===vs[0])})())){pt.c[d]=v;delete PC[d];for(const k of ks)if(PX[k][d]===v)delete PX[k][d]}}for(const k in PX){const o=PX[k],vs=Object.values(o);if(vs.length===nd&&vs.every(v=>v===vs[0]))pt.r[k]=vs[0];else for(const d in o)pt.x[k+'|'+d]=o[d]}
+   if(Object.keys(pt.h).length||Object.keys(pt.r).length||Object.keys(pt.x).length)M.pt=pt}
   if(M.lay===2){M.rqm=M.rqm||{};M.rqt=M.rqt||{};for(let d=1;d<=nd;d++){const a=M.rqm[d],b=M.rqt[d];if(a!=null||b!=null)M.rq[d]=(a||0)+(b||0)}}
   out.push(M)}
  return out}
@@ -1961,7 +1971,8 @@ async function nokImport(f){const m=$('#nokmsg');m.textContent='קורא את ה
   if(ex.length&&!confirm('החודשים האלה כבר קיימים באפליקציה ויוחלפו בנתוני הקובץ:\n'+ex.join(', ')+'\n\nלהמשיך?')){m.textContent='הייבוא בוטל.';return}
   let n=0;for(const M of ms){const ut=M._ut;delete M._ut;m.textContent='שומר '+NOK_MON[M.m-1]+' '+M.y+'…';await nokPut(M,ut);n++}
   let rn=0;try{rn=await rolesMerge(RG,true)}catch(_){}
-  m.textContent='✓ יובאו '+n+' חודשים: '+ms.map(M=>NOK_MON[M.m-1]).join(', ')+' '+ms[0].y+' · '+ms.reduce((a,M)=>a+M.st.length,0)+' שורות עובדים'+(rn?' · שיוך מומחה/מתמחה נקבע ל-'+rn:'');
+  const pc=ms.reduce((a,M)=>a+(M.pt?Object.keys(M.pt.x).length+Object.keys(M.pt.r).length+Object.keys(M.pt.h).length:0),0);
+  m.textContent='✓ יובאו '+n+' חודשים: '+ms.map(M=>NOK_MON[M.m-1]).join(', ')+' '+ms[0].y+' · '+ms.reduce((a,M)=>a+M.st.length,0)+' שורות עובדים'+(pc?' · צבעים: '+pc:'')+(rn?' · שיוך מומחה/מתמחה נקבע ל-'+rn:'');
   for(const M of ms)syncAfterFile(M.y,M.m);
   const t=ms.find(M=>M.y===NK.y&&M.m===NK.m)||ms[0];await nokLoad(t.y,t.m)}
  catch(e){m.textContent='שגיאה בייבוא: '+(e.message||e)}}
@@ -1994,6 +2005,7 @@ async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ
    /* fill colours from «🎨 צביעה»: cell > row > column, like on the screen */
    const P=M.pt;if(P){const fill=(r,c,col)=>{if(r==null||!col)return;const a=XLSX.utils.encode_cell({r,c});ws[a]=ws[a]||{t:'s',v:''};ws[a].s={...(ws[a].s||{}),fill:{patternType:'solid',fgColor:{rgb:col.replace('#','').toUpperCase()}}}};
     const rows=[...M.st.map(p=>['p:'+p.n,RW[p.n]]),...M.ex.map(e=>['e:'+e.l,ERW[e.l]])].filter(x=>x[1]!=null),isRow=new Set(rows.map(x=>x[1]));
+    for(const d in P.h||{})for(const r of [1,2])fill(r,+d,P.h[d]);
     for(const d in P.c)for(let r=1;r<A.length;r++)if(r<3||isRow.has(r))fill(r,+d,P.c[d]);
     for(const [k,r] of rows){if(P.r[k])for(let c=0;c<=M.nd;c++)fill(r,c,P.r[k]);for(let d=1;d<=M.nd;d++)if(P.x[k+'|'+d])fill(r,d,P.x[k+'|'+d])}}
    ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,NOK_MON[mm-1])}
@@ -2088,7 +2100,7 @@ function nokPaintCell(td,col){if(col){td.classList.add('pt');td.style.setPropert
 function nokPaintAll(w){const P=NK.M&&NK.M.pt;if(!P)return;const full=NK.M.nd+2;
  for(const tr of w.querySelectorAll('tr')){if(tr.cells.length!==full)continue;const rk=nokRowKey(tr),rc=rk&&P.r[rk];
   if(rc){nokPaintCell(tr.cells[0],rc);nokPaintCell(tr.cells[full-1],rc)}
-  for(let d=1;d<=NK.M.nd;d++){const col=(rk&&P.x[rk+'|'+d])||rc||P.c[d];if(col)nokPaintCell(tr.cells[d],col)}}}
+  const hd=tr.parentElement.tagName==='THEAD';for(let d=1;d<=NK.M.nd;d++){const col=(rk&&P.x[rk+'|'+d])||rc||P.c[d]||(hd&&P.h&&P.h[d]);if(col)nokPaintCell(tr.cells[d],col)}}}
 function nokPaintSw(){$('#nokpsw').innerHTML=NOK_PT.map(c=>`<button type="button" data-pc="${c}" style="background:${c}" aria-pressed="${c===nokPC}" title="צבע"></button>`).join('')+`<button type="button" class="er" data-pc="" aria-pressed="${nokPC===''}">🧽 מחיקת צבע</button>`}
 function nokPaintMode(on){nokPOn=on;$('#nokpbar').hidden=!on;$('#nokpt').setAttribute('aria-pressed',on);document.body.classList.toggle('nokpaint',on);if(on)nokPaintSw()}
 $('#nokpt').addEventListener('click',()=>nokPaintMode(!nokPOn));$('#nokpdone').addEventListener('click',()=>nokPaintMode(false));
