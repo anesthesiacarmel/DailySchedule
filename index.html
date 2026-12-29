@@ -2390,7 +2390,6 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  ${abs.length?`<p class="dsw">✉️ הודיעו שלא יגיעו (בנוכחות עדיין 1 – לא נספרים כפנויים): ${abs.map(p=>esc(p.n)+' ('+esc(absOf(p.n).join(', '))+')').join(' · ')}</p>`:''}
  ${need.length?`<p class="dsw">מסימות נוספות בלי שיבוץ: ${need.map(r=>esc(r.l)).join(' · ')}</p>`:''}
  ${odd.length?`<p class="dsw" style="margin-bottom:2px">משובצים, אבל בנוכחות לא 1:</p><ul class="dsodd">${odd.map(o=>`<li><b>${esc(o.n)}</b> (${esc(NOK_NAMES[o.v]||o.v)}) · משובץ/ת ב: ${esc([...new Set((whoN.get(K(o.n))||[]).filter(x=>x.sec!=='כוננים').map(x=>x.l))].join(' · '))}</li>`).join('')}</ul>`:''}
- <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום. כדי להחזיר מישהו לרשימה – גוררים את שמו מהלוח לכאן:</div>${FREE.html}
  ${hn.length?`<div class="dsl">הערות לעובדים היום:</div><p class="dsh">${hn.map(p=>`<b>${esc(p.n)}</b> · ${esc(p.nt[d])}`).join('<br>')}</p>`:''}
  <p class="nrh">ירוק בגיליון הנוכחות מתעדכן לבד בכל ״פרסום לצוות״.</p><button type="button" class="btn" id="tplfromday">🧩 שמירת מקומות העבודה של היום כתבנית ליום ${DAYS[new Date(model.iso).getDay()]}</button></details>`}
 /* the free list always at hand: a side panel on a wide screen, a corner button with a sheet on a narrow one */
