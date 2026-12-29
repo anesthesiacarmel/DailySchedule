@@ -1971,8 +1971,9 @@ async function nokRolesImport(f){const m=$('#nokmsg');m.textContent='קורא א
   const RG=nokRolesOf(nokParse(wb)),k=Object.keys(RG).length;if(!k){m.textContent='לא נמצאו בקובץ צבעים של שמות.';return}
   const n=await rolesMerge(RG,true);m.textContent='✓ שיוך מומחה/מתמחה נקבע ל-'+n+' עובדים (מי שכבר היה משויך לא שונה). הגיליון לא השתנה.';nokDraw()}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}}
+const XLSX_STYLE='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
 async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ…';
- try{await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();let n=0;
+ try{await lib(XLSX_STYLE);window.XLSXS=window.XLSXS||window.XLSX;const XLSX=window.XLSXS;const wb=XLSX.utils.book_new();let n=0;
   for(let mm=1;mm<=12;mm++){const {M}=await nokGet(NK.y,mm);if(!M)continue;n++;const dw='אבגדהוש';
    const A=[[NOK_MON[mm-1]+' '+M.y],['תאריך',...Array.from({length:M.nd},(_,i)=>i+1)],['יום בשבוע',...Array.from({length:M.nd},(_,i)=>dw[new Date(M.y,mm-1,i+1).getDay()])]];
    const body=M.st.filter(p=>!p.x),xs=M.st.filter(p=>p.x);
@@ -1982,7 +1983,7 @@ async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ
      L.forEach(PR);LN(l1,d=>cnt(L,d,'ח'));LN(l2,d=>cnt(L,d,'1'));LN(l3,d=>q[d]);LN('Balance',d=>q[d]==null?'':cnt(L,d,'1')-q[d])}}
    else body.forEach(PR);
    A.push(['סה"כ נמצא',...Array.from({length:M.nd},(_,i)=>nokFound(M,i+1))]);A.push(['נדרש מתוכנן',...Array.from({length:M.nd},(_,i)=>M.rq[i+1]??'')]);
-   M.ex.forEach(e=>A.push([e.l,...Array.from({length:M.nd},(_,i)=>e.d.includes(i+1)?1:'')]));
+   const ERW={};M.ex.forEach(e=>(ERW[e.l]=A.length,0)||A.push([e.l,...Array.from({length:M.nd},(_,i)=>e.d.includes(i+1)?1:'')]));
    A.push(['סה"כ נדרש',...Array.from({length:M.nd},(_,i)=>nokNeed(M,i+1)??'')]);A.push(['Balance',...Array.from({length:M.nd},(_,i)=>{const q=nokNeed(M,i+1);return q==null?'':nokFound(M,i+1)-q})]);
    xs.forEach(PR);
    const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:14}];
@@ -1990,9 +1991,14 @@ async function nokExport(){const m=$('#nokmsg');m.textContent='מכין קובץ
    for(const d in M.dn)put(1,+d,M.dn[d]);
    const rowOf=p=>RW[p.n];
    for(const p of M.st){if(p.mn)put(rowOf(p),0,p.mn);for(const d in p.nt||{})put(rowOf(p),+d,p.nt[d])}
+   /* fill colours from «🎨 צביעה»: cell > row > column, like on the screen */
+   const P=M.pt;if(P){const fill=(r,c,col)=>{if(r==null||!col)return;const a=XLSX.utils.encode_cell({r,c});ws[a]=ws[a]||{t:'s',v:''};ws[a].s={...(ws[a].s||{}),fill:{patternType:'solid',fgColor:{rgb:col.replace('#','').toUpperCase()}}}};
+    const rows=[...M.st.map(p=>['p:'+p.n,RW[p.n]]),...M.ex.map(e=>['e:'+e.l,ERW[e.l]])].filter(x=>x[1]!=null),isRow=new Set(rows.map(x=>x[1]));
+    for(const d in P.c)for(let r=1;r<A.length;r++)if(r<3||isRow.has(r))fill(r,+d,P.c[d]);
+    for(const [k,r] of rows){if(P.r[k])for(let c=0;c<=M.nd;c++)fill(r,c,P.r[k]);for(let d=1;d<=M.nd;d++)if(P.x[k+'|'+d])fill(r,d,P.x[k+'|'+d])}}
    ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,NOK_MON[mm-1])}
   if(!n){m.textContent='אין חודשים שמורים לשנה '+NK.y;return}
-  wb.Workbook={Views:[{RTL:true}]};XLSX.writeFile(wb,'נוכחות '+NK.y+'.xlsx');m.textContent='✓ הקובץ ירד ('+n+' חודשים). צבעים לא נשמרים בקובץ.'}
+  wb.Workbook={Views:[{RTL:true}]};XLSX.writeFile(wb,'נוכחות '+NK.y+'.xlsx');m.textContent='✓ הקובץ ירד ('+n+' חודשים), כולל הצבעים מ״🎨 צביעה״.'}
  catch(e){m.textContent='שגיאה: '+(e.message||e)}}
 const nokFound=(M,d)=>M.st.filter(p=>!p.x&&p.c[d-1]==='1').length;
 const nokNeed=(M,d)=>M.rq[d]==null?null:M.rq[d]+M.ex.filter(e=>e.d.includes(d)).length;
