@@ -413,7 +413,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 @media print{#nok,#nokpop{display:none!important}}
 #dayside{margin:8px 0;border:1px solid color-mix(in srgb,var(--teal) 40%,var(--line));border-radius:10px;padding:4px 14px;background:color-mix(in srgb,var(--teal) 5%,var(--bg))}
 #dayside summary{cursor:pointer;padding:6px 0;font-size:14.5px}#dayside .bad{color:var(--red)}
-.dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
+.dsn{margin:4px 0;padding:6px 10px;border-radius:8px;background:var(--hl);font-weight:600}.dsw{margin:4px 0;color:var(--red);font-size:14px}.dsodd{margin:0 0 6px;padding-inline-start:22px;color:var(--red);font-size:14px;line-height:1.5}.dsodd b{font-weight:800}.dsl{font-size:13px;font-weight:700;margin:8px 0 4px}.dsh{margin:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .fchip .fev{color:light-dark(#6d28d9,#c4b5fd);font-style:normal;font-size:12px}
 .drun{display:flex;gap:6px;margin-top:6px}.drun input{flex:1;min-width:0}
@@ -2389,7 +2389,7 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 הערה מהנוכחות (רק למנהלים): ${esc(N.dn[d])}</p>`:''}
  ${abs.length?`<p class="dsw">✉️ הודיעו שלא יגיעו (בנוכחות עדיין 1 – לא נספרים כפנויים): ${abs.map(p=>esc(p.n)+' ('+esc(absOf(p.n).join(', '))+')').join(' · ')}</p>`:''}
  ${need.length?`<p class="dsw">מסימות נוספות בלי שיבוץ: ${need.map(r=>esc(r.l)).join(' · ')}</p>`:''}
- ${odd.length?`<p class="dsw">משובצים, אבל בנוכחות לא 1: ${odd.map(o=>esc(o.n)+' ('+esc(NOK_NAMES[o.v]||o.v)+')').join(' · ')}</p>`:''}
+ ${odd.length?`<p class="dsw" style="margin-bottom:2px">משובצים, אבל בנוכחות לא 1:</p><ul class="dsodd">${odd.map(o=>`<li><b>${esc(o.n)}</b> (${esc(NOK_NAMES[o.v]||o.v)}) · משובץ/ת ב: ${esc([...new Set((whoN.get(K(o.n))||[]).filter(x=>x.sec!=='כוננים').map(x=>x.l))].join(' · '))}</li>`).join('')}</ul>`:''}
  <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום. כדי להחזיר מישהו לרשימה – גוררים את שמו מהלוח לכאן:</div>${FREE.html}
  ${hn.length?`<div class="dsl">הערות לעובדים היום:</div><p class="dsh">${hn.map(p=>`<b>${esc(p.n)}</b> · ${esc(p.nt[d])}`).join('<br>')}</p>`:''}
  <p class="nrh">ירוק בגיליון הנוכחות מתעדכן לבד בכל ״פרסום לצוות״.</p><button type="button" class="btn" id="tplfromday">🧩 שמירת מקומות העבודה של היום כתבנית ליום ${DAYS[new Date(model.iso).getDay()]}</button></details>`}
