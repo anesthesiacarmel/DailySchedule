@@ -2590,16 +2590,16 @@ async function fbLoad(){
   if(phKey&&g('salt')===phDoc.salt){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(g('iv'))},phKey,unb64u(g('ct')));it.m=JSON.parse(new TextDecoder().decode(pt))}catch(_){}}
   fbList.push(it)}
  fbList.sort((a,b)=>b.at-a.at); fbIndex(); }
-/* a staff message "מחלה" puts «מ» into the attendance sheet on those dates (only where the cell is 1 or empty);
+/* a staff message "מחלה" or "מחלת ילד" puts «מ» into the attendance sheet on those dates (only where the cell is 1 or empty);
    it runs on any admin's device that loads the messages, and the message is then marked so it is not applied twice */
-async function nokAutoSick(){if(staff||!phKey)return;const L=(fbList||[]).filter(it=>it.m&&!it.nk&&!isVac(it)&&!isFbk(it)&&it.m.r==='מחלה'&&it.m.d1);if(!L.length)return;
+async function nokAutoSick(){if(staff||!phKey)return;const L=(fbList||[]).filter(it=>it.m&&!it.nk&&!isVac(it)&&!isFbk(it)&&(it.m.r==='מחלה'||it.m.r==='מחלת ילד')&&it.m.d1);if(!L.length)return;
  const byM={};const add=(iso,it)=>{const [y,m,d]=iso.split('-').map(Number),k=y+'-'+m;(byM[k]=byM[k]||{y,m,L:[]}).L.push({d,it})};
  for(const it of L){let x=new Date(it.m.d1+'T12:00'),e=new Date((it.m.d2||it.m.d1)+'T12:00');for(let i=0;i<62&&x<=e;i++){add(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),it);x.setDate(x.getDate()+1)}}
  const okIt=new Set(L.map(it=>it.id)),put=[];
  for(const k in byM){const {y,m,L:Q}=byM[k];let done=false;
   for(let t=0;t<3&&!done;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M){for(const q of Q)okIt.delete(q.it.id);break}
    const ops=[];for(const {d,it} of Q){const p=f.M.st.find(p=>phNorm(p.n)===phNorm(it.m.n));if(!p){okIt.delete(it.id);continue}const v=p.c[d-1]||'';
-    if(v==='1'||v===''){ops.push({t:'c',n:p.n,d,v:'מ',by:'✉️ הודעת '+it.m.n+' באפליקציה (מחלה)',at:it.at||Date.now()})}}
+    if(v==='1'||v===''){ops.push({t:'c',n:p.n,d,v:'מ',by:'✉️ הודעת '+it.m.n+' באפליקציה ('+it.m.r+')',at:it.at||Date.now()})}}
    if(!ops.length){done=true;break}for(const o of ops)nokApply(f.M,o);
    try{await nokPut(f.M,f.ut);done=true;delete NOKC[nokKey(y,m)];put.push(NOK_MON[m-1]);if(NK.M&&NK.y===y&&NK.m===m&&!NK.ops.length){NK.M=f.M;NK.ut=null;try{NK.ut=(await nokGet(y,m)).ut}catch(_){}if(!$('#nok').hidden)nokDraw()}syncAfterFile(y,m)}
    catch(e){if(!e.conflict){for(const q of Q)okIt.delete(q.it.id);break}}}
