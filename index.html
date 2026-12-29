@@ -2586,10 +2586,25 @@ async function fbLoad(){
   if(!r.ok)throw new Error(r.status===403?'אין הרשאה – עדכנו את ה-Rules ב-Firebase':'HTTP '+r.status);
   const j=await r.json();for(const d of j.documents||[])out.push(d);tok=j.nextPageToken||''}while(tok);
  if(phDoc===undefined)await loadPhones();
- fbList=[];for(const d of out){const f=d.fields||{},g=k=>f[k]&&(f[k].stringValue||f[k].integerValue),it={id:d.name.split('/').pop(),at:+g('at')||0,done:+g('done')||0,st:g('st')||'',m:null};
+ fbList=[];for(const d of out){const f=d.fields||{},g=k=>f[k]&&(f[k].stringValue||f[k].integerValue),it={id:d.name.split('/').pop(),at:+g('at')||0,done:+g('done')||0,nk:+g('nk')||0,st:g('st')||'',m:null};
   if(phKey&&g('salt')===phDoc.salt){try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64u(g('iv'))},phKey,unb64u(g('ct')));it.m=JSON.parse(new TextDecoder().decode(pt))}catch(_){}}
   fbList.push(it)}
  fbList.sort((a,b)=>b.at-a.at); fbIndex(); }
+/* a staff message "מחלה" puts «מ» into the attendance sheet on those dates (only where the cell is 1 or empty);
+   it runs on any admin's device that loads the messages, and the message is then marked so it is not applied twice */
+async function nokAutoSick(){if(staff||!phKey)return;const L=(fbList||[]).filter(it=>it.m&&!it.nk&&!isVac(it)&&!isFbk(it)&&it.m.r==='מחלה'&&it.m.d1);if(!L.length)return;
+ const byM={};const add=(iso,it)=>{const [y,m,d]=iso.split('-').map(Number),k=y+'-'+m;(byM[k]=byM[k]||{y,m,L:[]}).L.push({d,it})};
+ for(const it of L){let x=new Date(it.m.d1+'T12:00'),e=new Date((it.m.d2||it.m.d1)+'T12:00');for(let i=0;i<62&&x<=e;i++){add(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),it);x.setDate(x.getDate()+1)}}
+ const okIt=new Set(L.map(it=>it.id)),put=[];
+ for(const k in byM){const {y,m,L:Q}=byM[k];let done=false;
+  for(let t=0;t<3&&!done;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M){for(const q of Q)okIt.delete(q.it.id);break}
+   const ops=[];for(const {d,it} of Q){const p=f.M.st.find(p=>phNorm(p.n)===phNorm(it.m.n));if(!p){okIt.delete(it.id);continue}const v=p.c[d-1]||'';
+    if(v==='1'||v===''){ops.push({t:'c',n:p.n,d,v:'מ',by:'✉️ הודעת '+it.m.n+' באפליקציה (מחלה)',at:it.at||Date.now()})}}
+   if(!ops.length){done=true;break}for(const o of ops)nokApply(f.M,o);
+   try{await nokPut(f.M,f.ut);done=true;delete NOKC[nokKey(y,m)];put.push(NOK_MON[m-1]);if(NK.M&&NK.y===y&&NK.m===m&&!NK.ops.length){NK.M=f.M;NK.ut=null;try{NK.ut=(await nokGet(y,m)).ut}catch(_){}if(!$('#nok').hidden)nokDraw()}syncAfterFile(y,m)}
+   catch(e){if(!e.conflict){for(const q of Q)okIt.delete(q.it.id);break}}}
+  if(!done)for(const q of Q)okIt.delete(q.it.id)}
+ for(const id of okIt){try{await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=nk',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{nk:{integerValue:String(Date.now())}}})});const it=fbList.find(x=>x.id===id);if(it)it.nk=Date.now()}catch(_){}}}
 let fbAll=false;const fbM=()=>$('#fbcfgset').open?$('#fbcmsg'):$('#fbmsg');
 function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m&&!isVac(it)&&!isFbk(it))fbOpen.set(it.m.n,(fbOpen.get(it.m.n)||[]).concat(it.m));
  fkIndex();const op=(fbList||[]).filter(x=>!x.done&&!isVac(x)&&!isFbk(x)),n=op.length,brief=op.filter(x=>x.m).slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)+' · '+x.m.r).join('  |  ');
@@ -2600,7 +2615,7 @@ function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
  if(!phKey){L.innerHTML='<p>כדי לקרוא את ההודעות הזינו את קוד המחלקה (בחלק ״טלפוני צוות״ או בספר הטלפונים).</p>';return}
  const show=fbList.filter(x=>!isVac(x)&&!isFbk(x)&&($('#fball').checked||!x.done));
  L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
-async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();await loadVac();fbRender();vacRender();fkRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
+async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();if(!staff)await nokAutoSick().catch(()=>{});await loadVac();fbRender();vacRender();fkRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
 $('#fbset').addEventListener('toggle',async()=>{if($('#fbset').open)await fbRefresh()});
 $('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)return;if(fbList===undefined||fbList===null)await fbRefresh().catch(()=>{});await loadFbCfg();
  const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[], sel=new Set(fbCfg.wa.map(phNorm));
