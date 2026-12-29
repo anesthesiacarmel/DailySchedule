@@ -2203,7 +2203,14 @@ addEventListener('beforeunload',e=>{if(NK.ops.length){e.preventDefault();e.retur
 const mshKey=(y,m)=>'msh-'+y+'-'+String(m).padStart(2,'0');
 const NOKC={};  /* month key → נוכחות sheet (read-only cache for the board) */
 const MSHC={};
-async function nokCached(y,m,force){const k=nokKey(y,m);if(!force&&k in NOKC)return NOKC[k];try{NOKC[k]=(await nokGet(y,m)).M}catch(_){NOKC[k]=null}return NOKC[k]}
+/* the copy is refreshed after 90 s: another admin may have changed the sheet while this page stayed open (the installed app can stay open for days) */
+const NOKT={},NOKU={};
+async function nokCached(y,m,force){const k=nokKey(y,m);if(!force&&k in NOKC&&Date.now()-(NOKT[k]||0)<90000)return NOKC[k];
+ try{const g=await nokGet(y,m);NOKC[k]=g.M;NOKT[k]=Date.now();
+  /* the sheet changed since the last look: let open drafts of this month take the new statuses again */
+  if(NOKU[k]&&g.ut!==NOKU[k]){const pre=y+'-'+String(m).padStart(2,'0');for(const x of [...SYNCED])if(x.startsWith(pre))SYNCED.delete(x)}NOKU[k]=g.ut}
+ catch(_){if(!(k in NOKC))NOKC[k]=null}return NOKC[k]}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!staff&&model&&isoOk(model.iso))daySide()});
 async function mshCached(y,m,force){const k=mshKey(y,m);if(!force&&k in MSHC)return MSHC[k];try{MSHC[k]=(await cfgGetEnc(k)).M}catch(_){MSHC[k]=null}return MSHC[k]}
 /* the program's monthly export: an HTML page saved as .xls, one row per day, one column per shift */
 function mshParse(text,fname){const doc=new DOMParser().parseFromString(text,'text/html'),tb=doc.querySelector('table');if(!tb)throw new Error('לא נמצאה טבלה בקובץ');
