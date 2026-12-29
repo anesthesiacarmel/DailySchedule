@@ -357,7 +357,13 @@ body.nokon{overflow:hidden}
 #nok h2{margin:0;font-size:19px}.nktag{font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:2px 9px}
 #nokst{font-size:13px;color:var(--mute)}
 .nokjump{display:inline-flex;gap:4px}.nokjump select{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer}#nokst.bad{color:var(--red);font-weight:600}
-.nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}#nokmsg{color:var(--ink);font-weight:600}
+.nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}
+#nokpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:44px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:4px 0 8px}#nokpbar[hidden]{display:none}
+#nokpbar .pth{flex-basis:100%;font-size:13px;color:var(--mute)}#nokpsw{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#nokpsw button{width:34px;height:34px;border-radius:8px;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);cursor:pointer;font-size:16px}#nokpsw button[aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px}
+#nokpsw .er{width:auto;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+.nkg .pt{background-color:var(--pt)!important;color:#111}.nkg .nkn.pt{background:var(--pt)!important}
+body.nokpaint .nkg td,body.nokpaint .nkg th{cursor:cell}#nokmsg{color:var(--ink);font-weight:600}
 .nokwait,.noklock{padding:30px 10px;text-align:center}.noklock form{display:flex;gap:8px;justify-content:center}.noklock input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}.nokerr{color:var(--red)}
 .nkw{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:10px}
 table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
@@ -614,9 +620,10 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
 <section id="nok" class="ao" hidden aria-label="נוכחות">
  <header><h2 id="noktitle">📋 נוכחות</h2><span class="nktag">מנהלים בלבד · מוצפן</span><span id="nokst" aria-live="polite"></span><span class="sp"></span>
   <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button><span class="nokjump"><select id="nokmsel" aria-label="חודש"></select><select id="nokysel" aria-label="שנה"></select></span>
-  <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><button class="btn" id="nokrqw" type="button" title="מילוי נדרש מומחים ונדרש מתמחים לפי יום בשבוע">🧮 נדרש לפי ימים</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
+  <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><button class="btn" id="nokpt" type="button" aria-pressed="false">🎨 צביעה</button><button class="btn" id="nokrqw" type="button" title="מילוי נדרש מומחים ונדרש מתמחים לפי יום בשבוע">🧮 נדרש לפי ימים</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
   <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
  <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
+ <div id="nokpbar" hidden><span class="pth">🎨 בוחרים צבע ונוגעים: בתא – צובע אותו, בתאריך – את כל העמודה, בשם – את כל השורה. עם עכבר אפשר לגרור על כמה תאים. נגיעה שנייה באותו צבע – מוחקת.</span><span id="nokpsw"></span><button class="btn pri" id="nokpdone" type="button">סיום</button></div>
  <div id="nokgrid"></div>
  <div class="nklg"><span class="k1 as">1 משובץ</span><span class="k1"><b>1</b> עובד</span><span class="k0"><b>0</b> לא עובד</span><span class="kh"><b>ח</b> חופש</span><span class="km"><b>מ</b> מחלה</span><span class="kt"><b>ת</b> אחרי תורנות</span><span class="kl"><b>ל</b> לימודים</span><span class="kl"><b>ה</b> השתלמות</span><span class="kx"><b>ר</b> רוטציה</span><span class="kx"><b>חל</b> חל״ת</span><span class="kx"><b>מח</b> חלקיות משרה</span><span class="kx"><b>פ</b> פקולטה</span><span class="kx"><b>ס</b> סטודנטים</span><span class="kx"><b>צ</b> מילואים</span><span class="hn">הערה</span></div>
 </section>
@@ -1903,6 +1910,7 @@ function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n)
   case 'exnt': {const e=M.ex.find(e=>e.l===o.l);if(e){e.nt=e.nt||{};if(o.v)e.nt[o.d]=o.v;else delete e.nt[o.d]}} break;
   case 'add': if(!P(o.n))M.st.push({n:o.n,c:Array(M.nd).fill(''),x:o.x?1:undefined}); break;
   case 'del': M.st=M.st.filter(q=>q.n!==o.n); break;
+  case 'pt': {M.pt=M.pt||{c:{},r:{},x:{}};const B=M.pt[o.k]||(M.pt[o.k]={});if(o.v)B[o.id]=o.v;else delete B[o.id]} break;
  }}
 function nokDo(o){if(!NK.M)return;nokApply(NK.M,o);NK.ops.push(o);nokDraw();clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900)}
 async function nokSave(){if(NK.busy||!NK.ops.length)return;NK.busy=true;const ops=NK.ops.slice();nokState('שומר…');
@@ -2064,7 +2072,32 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  g.innerHTML='<div class="nkw">'+h+'</div>';const w=g.querySelector('.nkw');
  /* every full-width row: Friday/Saturday shaded, a line before each Sunday (new week) and before Friday */
  const full=M.nd+2;for(const tr of w.querySelectorAll('tr'))if(tr.cells.length===full)for(let d=1;d<=M.nd;d++){const c=tr.cells[d],wd=new Date(M.y,M.m-1,d).getDay();c.dataset.col=d;if(wd===5||wd===6)c.classList.add('cwe');if(wd===0&&d>1)c.classList.add('cwk');if(wd===5&&d>1)c.classList.add('cwf')}
+ nokPaintAll(w);
  if(sx!=null){w.scrollLeft=sx;w.scrollTop=sy}else if(tod){const th=w.querySelector('th.td');if(th)w.scrollLeft=th.offsetLeft-w.clientWidth+240}}
+/* ---- fill colours, like Excel: a cell, a whole row (name) or a whole column (date); saved in the sheet ---- */
+const NOK_PT=['#fff2a8','#c6efce','#cfe2ff','#ffd6e7','#ffd8a8','#e5d4ff','#ffc7ce','#d9d9d9'];
+let nokPC=NOK_PT[0],nokPOn=false,nokDrag=false;
+function nokRowKey(tr){const c=tr&&tr.cells[0];if(!c)return '';if(c.dataset.p)return 'p:'+c.dataset.p;if(c.dataset.exl)return 'e:'+c.dataset.exl;return ''}
+function nokPaintCell(td,col){if(col){td.classList.add('pt');td.style.setProperty('--pt',col)}else{td.classList.remove('pt');td.style.removeProperty('--pt')}}
+function nokPaintAll(w){const P=NK.M&&NK.M.pt;if(!P)return;const full=NK.M.nd+2;
+ for(const tr of w.querySelectorAll('tr')){if(tr.cells.length!==full)continue;const rk=nokRowKey(tr),rc=rk&&P.r[rk];
+  if(rc){nokPaintCell(tr.cells[0],rc);nokPaintCell(tr.cells[full-1],rc)}
+  for(let d=1;d<=NK.M.nd;d++){const col=(rk&&P.x[rk+'|'+d])||rc||P.c[d];if(col)nokPaintCell(tr.cells[d],col)}}}
+function nokPaintSw(){$('#nokpsw').innerHTML=NOK_PT.map(c=>`<button type="button" data-pc="${c}" style="background:${c}" aria-pressed="${c===nokPC}" title="צבע"></button>`).join('')+`<button type="button" class="er" data-pc="" aria-pressed="${nokPC===''}">🧽 מחיקת צבע</button>`}
+function nokPaintMode(on){nokPOn=on;$('#nokpbar').hidden=!on;$('#nokpt').setAttribute('aria-pressed',on);document.body.classList.toggle('nokpaint',on);if(on)nokPaintSw()}
+$('#nokpt').addEventListener('click',()=>nokPaintMode(!nokPOn));$('#nokpdone').addEventListener('click',()=>nokPaintMode(false));
+$('#nokpsw').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;nokPC=b.dataset.pc;nokPaintSw()});
+function nokPaintOp(k,id,toggle){const M=NK.M;const cur=M.pt&&M.pt[k]&&M.pt[k][id]||'';let v=nokPC;if(toggle&&v&&cur===v)v='';if(cur===v)return false;
+ const o={t:'pt',k,id,v};nokApply(M,o);NK.ops.push(o);clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900);return true}
+function nokPaintAt(t,toggle){const M=NK.M;if(!M)return;
+ const th=t.closest('th[data-dn]');if(th){if(nokPaintOp('c',th.dataset.dn,toggle))nokDraw();return}
+ const td=t.closest('td');if(!td)return;const tr=td.parentElement,rk=nokRowKey(tr);if(!rk)return;
+ if(td.classList.contains('nkn')){if(nokPaintOp('r',rk,toggle))nokDraw();return}
+ const d=td.dataset.col;if(!d)return;if(nokPaintOp('x',rk+'|'+d,toggle)){const P=M.pt;nokPaintCell(td,P.x[rk+'|'+d]||P.r[rk]||P.c[d]||'')}}
+$('#nokgrid').addEventListener('click',e=>{if(!nokPOn)return;e.stopPropagation();e.preventDefault()},true);
+$('#nokgrid').addEventListener('pointerdown',e=>{if(!nokPOn||e.button>0)return;nokPaintAt(e.target,true);if(e.pointerType==='mouse'){nokDrag=true;e.preventDefault()}});
+$('#nokgrid').addEventListener('pointerover',e=>{if(nokPOn&&nokDrag&&e.target.closest('td[data-col]'))nokPaintAt(e.target,false)});
+addEventListener('pointerup',()=>{nokDrag=false});
 /* the column under the pointer is highlighted like the row */
 let nokHc=0;$('#nokgrid').addEventListener('mouseover',e=>{const c=e.target.closest('[data-col]'),k=c?+c.dataset.col:0;if(k===nokHc)return;const g=$('#nokgrid');
  g.querySelectorAll('.chv').forEach(x=>x.classList.remove('chv'));nokHc=k;if(k)g.querySelectorAll(`[data-col="${k}"]`).forEach(x=>x.classList.add('chv'))});
@@ -2090,7 +2123,7 @@ function nokCell(td){const M=NK.M,n=td.dataset.p,d=+td.dataset.d,p=M.st.find(q=>
 function nokText(at,title,val,help,save,extra){nokPop(`<h4>${esc(title)}</h4><input id="nktx" maxlength="200" value="${esc(val)}" placeholder="${esc(help)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button>${extra||''}</div>`,at);
  const ok=()=>{save(clean($('#nktx').value));nokPopClose()};$('#nkok').onclick=ok;$('#nktx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
 $('#nokbtn').addEventListener('click',nokOpen);
-$('#nokclose').addEventListener('click',async()=>{clearTimeout(NK.timer);if(NK.ops.length)await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים לא נשמרו. לסגור בכל זאת?'))return;$('#nok').hidden=true;nokPopClose();document.body.classList.remove('nokon')});
+$('#nokclose').addEventListener('click',async()=>{nokPaintMode(false);clearTimeout(NK.timer);if(NK.ops.length)await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים לא נשמרו. לסגור בכל זאת?'))return;$('#nok').hidden=true;nokPopClose();document.body.classList.remove('nokon')});
 function nokJumpSet(){const ms=$('#nokmsel'),ys=$('#nokysel');if(!ms.options.length)ms.innerHTML=NOK_MON.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
  const t=new Date().getFullYear(),Y=[];for(let y=Math.min(2026,NK.y);y<=Math.max(t+2,NK.y);y++)Y.push(y);ys.innerHTML=Y.map(y=>`<option value="${y}">${y}</option>`).join('');ms.value=NK.m;ys.value=NK.y}
 for(const id of ['#nokmsel','#nokysel'])$(id).addEventListener('change',()=>{const y=+$('#nokysel').value,m=+$('#nokmsel').value;if(y!==NK.y||m!==NK.m)nokLoad(y,m)});
