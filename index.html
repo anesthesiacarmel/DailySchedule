@@ -69,6 +69,10 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 .mecard input{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;min-width:160px;background:var(--chip)}
 .mecard button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--chip);cursor:pointer;color:inherit}
 .nm.me{outline:3px solid #e0a800;outline-offset:1px;background:light-dark(#fff3bf,#4a3d0a)!important}
+#achg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#achg[hidden]{display:none}
+#achg .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:620px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #0b6b62}
+#achh{font-size:22px;font-weight:800;color:var(--teal)}#achd{font-size:14px;color:var(--mute)}#acht{max-height:60vh;overflow:auto;display:grid;gap:12px;font-size:16px;line-height:1.45}#acht h4{margin:0 0 4px;font-size:17px}#acht ul{margin:0;padding-inline-start:20px}#acht small{color:var(--mute)}
+#achok{font:inherit;font-size:19px;font-weight:800;padding:12px;border:0;border-radius:12px;background:#0b6b62;color:#fff;cursor:pointer}
 #ack{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#ack[hidden]{display:none}
 #ack .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:520px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #e07000}
 #ackh{font-size:24px;font-weight:800;color:light-dark(#b23c00,#ffb070)}#ackd{font-size:15px;color:var(--mut,#666);font-weight:600}
@@ -475,6 +479,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="pushbox" class="so" hidden><button class="btn" id="pushbtn" type="button">🔔 קבלת התראה על סידור חדש</button></div><div id="pushmsg" class="so" hidden></div><div id="devcode" class="so" hidden></div>
  <div id="remarks" class="rem" hidden></div>
  <div id="me" class="mecard so" hidden></div>
+ <div id="achg" class="ao" hidden role="dialog" aria-modal="true" aria-labelledby="achh"><div class="ackb"><div id="achh">🔄 שינויים בסידורים שפורסמו</div><div id="achd">מנהלים אחרים עדכנו סידורים שכבר פורסמו:</div><div id="acht"></div><button type="button" id="achok">✅ הבנתי</button></div></div>
  <div id="ack" class="so" hidden role="dialog" aria-modal="true" aria-labelledby="ackh"><div class="ackb"><div id="ackh">📢 הודעה לצוות</div><div id="ackd"></div><div id="ackt"></div><button type="button" id="ackok">✅ הבנתי</button></div></div>
  <div id="bday" class="bday" hidden><span id="bdayt"></span><button type="button" class="ao bdx" id="bdayx" title="בלי ברכה בסידור של היום הזה">✕ בלי ברכה היום</button><button type="button" class="ao bdx" id="bdayon" hidden>🎂 להחזיר את הברכה</button></div>
  <div class="bar ao" id="abar">
@@ -1121,7 +1126,7 @@ function showStaff(){
  else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
 }
 function startAdmin(){
- staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#setbox').hidden=false; fbRefresh(); pushState();
+ staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#setbox').hidden=false; fbRefresh(); pushState(); setTimeout(achCheck,1500);
  $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
  try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=calOk(c)?c:CAL0}catch(_){cal=CAL0}
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
@@ -1152,7 +1157,13 @@ async function publish(){
   const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   /* who changed since the last published version: their phones show a personal "your place changed" notice */
   if(idx.some(x=>x.iso===iso)){try{const r0=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});if(r0.ok){const f0=await r0.json(),o=JSON.parse(f0.fields.data.stringValue),prev=o.me||null;
-   if(prev){const ch={};for(const n of new Set([...Object.keys(prev),...Object.keys(p.me)]))if((prev[n]||'')!==(p.me[n]||''))ch[n]=prev[n]||'';if(Object.keys(ch).length)p.chg=ch}}}catch(_){}}
+   if(prev){const ch={};for(const n of new Set([...Object.keys(prev),...Object.keys(p.me)]))if((prev[n]||'')!==(p.me[n]||''))ch[n]=prev[n]||'';if(Object.keys(ch).length)p.chg=ch}
+   /* change log for the other admins: what changed and who did it */
+   const L=[];if(prev)for(const n of Object.keys(p.chg||{}).sort((a,b)=>a.localeCompare(b,'he')))L.push(n+': '+(prev[n]||'לא בסידור')+' ← '+(p.me[n]||'לא בסידור'));else L.push('הסידור עודכן (אין פירוט לגרסה הקודמת)');
+   if(clean(o.note||'')!==p.note)L.push(p.note?'📢 הודעה לצוות: '+p.note:'📢 ההודעה לצוות הוסרה');
+   if((o.bd||'')!==p.bd)L.push(p.bd?'🎂 ברכת יום הולדת נוספה':'🎂 ברכת יום הולדת הוסרה');
+   p.log=[...(o.log||[]).slice(-9),{at:p.at,by:myName(),ch:L.length?L:['פורסם מחדש בלי שינוי בשיבוצים']}]}}catch(_){}}
+  p.by=myName();
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
   let opsNote=''; try{opsNote=await opsForPublish(iso,existed,fields)}catch(_){opsNote=' (תוכנית הניתוחים לא נשמרה)'}
@@ -2639,7 +2650,22 @@ $('#bdfile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
  catch(err){m.textContent='שגיאה: '+(err.message||err)}});
 $('#setbox').addEventListener('toggle',()=>{if($('#setbox').open&&!document.querySelector('.stab.on'))document.querySelector('.stab').click()});
 /* the admin page notices new staff messages by itself: when it comes back to the front, and every 3 minutes */
-let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh()};
+/* admins: changes other admins made in already published days (today and later) open once, until "הבנתי" */
+const LSACH='sidur.achseen.v1';let achPend=null,achBusy=false;
+async function achCheck(){if(staff||!auth||achBusy||!$('#achg').hidden)return;achBusy=true;
+ try{const me=myName(),t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  let seen=null;try{seen=JSON.parse(localStorage.getItem(LSACH)||'null')}catch(_){}
+  const I=await loadIndex().catch(()=>idx);if(!seen){seen={};for(const x of I)seen[x.iso]=x.at;localStorage.setItem(LSACH,JSON.stringify(seen));return}
+  const out=[];for(const x of I.filter(x=>x.iso>=today&&x.at>(seen[x.iso]||0)).sort((a,b)=>a.iso<b.iso?-1:1)){
+   const r=await fetch(DAYS_URL+'/'+x.iso+'?key='+FB.apiKey,{cache:'no-store'});if(!r.ok)continue;const d=JSON.parse((await r.json()).fields.data.stringValue);
+   const E=(d.log||[]).filter(e=>e.at>(seen[x.iso]||0)&&e.by!==me);if(E.length)out.push({iso:x.iso,at:x.at,E});else seen[x.iso]=x.at}
+  localStorage.setItem(LSACH,JSON.stringify(seen));if(!out.length)return;achPend=out;
+  const dt=iso=>{const [y,m,d]=iso.split('-').map(Number);return 'יום '+DAYS[new Date(y,m-1,d).getDay()]+' '+d+'/'+m};
+  $('#acht').innerHTML=out.map(o=>`<div><h4>📅 ${esc(dt(o.iso))}</h4>${o.E.map(e=>`<small>✏️ ${esc(e.by||'מנהל/ת')} · ${esc(fmtT(e.at))}</small><ul>${e.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`).join('')}</div>`).join('');
+  $('#achg').hidden=false;setTimeout(()=>$('#achok').focus(),50)}
+ catch(_){}finally{achBusy=false}}
+$('#achok').addEventListener('click',()=>{let seen={};try{seen=JSON.parse(localStorage.getItem(LSACH)||'{}')}catch(_){}for(const o of achPend||[])seen[o.iso]=Math.max(seen[o.iso]||0,o.at);try{localStorage.setItem(LSACH,JSON.stringify(seen))}catch(_){}achPend=null;$('#achg').hidden=true});
+let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh();achCheck()};
 document.addEventListener('visibilitychange',fbPoll);setInterval(fbPoll,180000);
 $('#fblog').addEventListener('click',()=>{fbAll=true;$('#fbset').hidden=false;$('#fbset').open=true;$('#fball').checked=true;fbRender();$('#fbset').scrollIntoView({block:'start'})});
 for(const id of ['print','pdf'])$('#'+id).addEventListener('click',()=>{$('#pmenu').open=false});
