@@ -362,7 +362,7 @@ body.nokon{overflow:hidden}
 #nok h2{margin:0;font-size:19px}.nktag{font-size:12px;background:var(--teal);color:#fff;border-radius:99px;padding:2px 9px}
 #nokst{font-size:13px;color:var(--mute)}
 .nokjump{display:inline-flex;gap:4px}.nokjump select{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer}#nokst.bad{color:var(--red);font-weight:600}
-.nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}
+.nokh{font-size:13px;color:var(--mute);margin:4px 0}.nklead{margin-top:0}#nokmsg:empty{display:none}#nokpop .nkau{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
 #nokpbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:44px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:4px 0 8px}#nokpbar[hidden]{display:none}
 #nokpbar .pth{flex-basis:100%;font-size:13px;color:var(--mute)}#nokpsw{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 #nokpsw button{width:34px;height:34px;border-radius:8px;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);cursor:pointer;font-size:16px}#nokpsw button[aria-pressed=true]{outline:3px solid var(--teal);outline-offset:2px}
@@ -1907,7 +1907,11 @@ async function cfgPutEnc(key,M,ut){const iv=crypto.getRandomValues(new Uint8Arra
  if(r.ok)return (await r.json()).updateTime; const j=await r.json().catch(()=>({})),st=j.error&&j.error.status;
  if(st==='FAILED_PRECONDITION'||st==='ALREADY_EXISTS'||st==='NOT_FOUND'){const e=new Error('conflict');e.conflict=1;throw e} throw new Error(errText(st||('HTTP '+r.status)))}
 /* one edit = one op; on a conflict with another admin's save the ops are replayed on the fresh copy */
+/* who changed what in the sheet: kept per cell / row / day, shown on hover and in the cell's popup */
+function nokAuKey(o){switch(o.t){case 'c':case 'nt':case 'a':return 'c|'+o.n+'|'+o.d;case 'mn':case 'g':case 'add':return 'r|'+o.n;
+ case 'dn':case 'rq':case 'rqm':case 'rqt':return 'd|'+o.d;case 'ex':case 'exnt':return 'x|'+o.l+'|'+o.d;case 'exadd':return 'e|'+o.l}return ''}
 function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n):null,i=o.d-1;
+ if(o.by){const k=nokAuKey(o);if(k){M.au=M.au||{};M.au[k]=[o.by,o.at]}}
  switch(o.t){
   case 'c': if(p){p.c[i]=o.v;if(o.v!=='1')p.a=(p.a||[]).filter(x=>x!==o.d)} break;
   case 'nt': if(p){p.nt=p.nt||{};if(o.v)p.nt[o.d]=o.v;else delete p.nt[o.d]} break;
@@ -1925,7 +1929,7 @@ function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n)
   case 'del': M.st=M.st.filter(q=>q.n!==o.n); break;
   case 'pt': {M.pt=M.pt||{c:{},r:{},x:{}};const B=M.pt[o.k]||(M.pt[o.k]={});if(o.v)B[o.id]=o.v;else delete B[o.id]} break;
  }}
-function nokDo(o){if(!NK.M)return;nokApply(NK.M,o);NK.ops.push(o);nokDraw();clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900)}
+function nokDo(o){if(!NK.M)return;if(o.t!=='pt'){o.by=(ADMN&&ADMN[myName()])||myName()||'מנהל/ת';o.at=Date.now()}nokApply(NK.M,o);NK.ops.push(o);nokDraw();clearTimeout(NK.timer);NK.timer=setTimeout(nokSave,900)}
 async function nokSave(){if(NK.busy||!NK.ops.length)return;NK.busy=true;const ops=NK.ops.slice();nokState('שומר…');
  try{NK.ut=await nokPut(NK.M,NK.ut);NK.ops=NK.ops.slice(ops.length);nokState('✓ נשמר');NOKC[nokKey(NK.y,NK.m)]=NK.M;syncAfterFile(NK.y,NK.m)}
  catch(e){if(e.conflict){try{const f=await nokGet(NK.y,NK.m);NK.ut=f.ut;if(f.M){for(const o of NK.ops)nokApply(f.M,o);NK.M=f.M}nokDraw();NK.busy=false;return nokSave()}catch(e2){nokState('שגיאה: '+(e2.message||e2),1)}}
@@ -2030,7 +2034,7 @@ const nokNeed=(M,d)=>M.rq[d]==null?null:M.rq[d]+M.ex.filter(e=>e.d.includes(d)).
 /* ---- screen ---- */
 async function nokOpen(){const el=$('#nok');el.hidden=false;document.body.classList.add('nokon');
  if(!NK.y){const t=new Date();NK.y=t.getFullYear();NK.m=t.getMonth()+1}
- if(phDoc===undefined)await loadPhones(); if(!phKey){nokLock();return} await nokLoad(NK.y,NK.m)}
+ if(phDoc===undefined)await loadPhones(); if(!phKey){nokLock();return} admNames(); await nokLoad(NK.y,NK.m)}
 function nokLock(){$('#nokgrid').innerHTML=`<div class="noklock"><p>הגיליון מוצפן בקוד המחלקה. הקלידו את הקוד פעם אחת במכשיר הזה:</p><form id="nokcode"><input type="password" autocomplete="off" placeholder="קוד מחלקה"><button class="btn pri">פתיחה</button></form><p class="nokerr"></p></div>`;
  $('#nokcode').addEventListener('submit',async e=>{e.preventDefault();const ok=await unlockPhones(e.target.querySelector('input').value);if(ok)nokLoad(NK.y,NK.m);else $('.noklock .nokerr').textContent=phDoc?'קוד שגוי':'קודם שמרו את ״טלפוני צוות״ עם קוד מחלקה.'})}
 async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSave();if(NK.ops.length&&!confirm('השינויים האחרונים עוד לא נשמרו. לעבור בכל זאת?'))return}
@@ -2103,8 +2107,13 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  g.innerHTML='<div class="nkw">'+h+'</div>';const w=g.querySelector('.nkw');
  /* every full-width row: Friday/Saturday shaded, a line before each Sunday (new week) and before Friday */
  const full=M.nd+2;for(const tr of w.querySelectorAll('tr'))if(tr.cells.length===full)for(let d=1;d<=M.nd;d++){const c=tr.cells[d],wd=new Date(M.y,M.m-1,d).getDay();c.dataset.col=d;if(wd===5||wd===6)c.classList.add('cwe');if(wd===0&&d>1)c.classList.add('cwk');if(wd===5&&d>1)c.classList.add('cwf')}
- nokPaintAll(w);
+ nokPaintAll(w);nokAuTitles(w);
  if(sx!=null){w.scrollLeft=sx;w.scrollTop=sy}else if(tod){const th=w.querySelector('th.td');if(th)w.scrollLeft=th.offsetLeft-w.clientWidth+240}}
+const nokAuOf=el=>{const A=NK.M&&NK.M.au;if(!A||!el)return null;const ds=el.dataset;let k='';
+ if(ds.dn)k='d|'+ds.dn;else if(ds.p&&ds.d)k='c|'+ds.p+'|'+ds.d;else if(ds.ex&&ds.d)k='x|'+ds.ex+'|'+ds.d;else if(ds.p)k='r|'+ds.p;else if(ds.exl)k='e|'+ds.exl;else if(ds.rq)k='d|'+ds.rq;else if(ds.rqx&&ds.d)k='d|'+ds.d;
+ return k&&A[k]?'✏️ '+A[k][0]+' · '+fmtT(A[k][1]):null};
+function nokAuTitles(w){if(!NK.M||!NK.M.au)return;for(const el of w.querySelectorAll('[data-dn],[data-p],[data-ex],[data-exl],[data-rq],[data-rqx]')){const t=nokAuOf(el);if(t)el.title=(el.title&&el.title!=='הערה למנהלים'?el.title+'\n':'')+t}}
+let nokAuNote=null;$('#nokgrid').addEventListener('click',e=>{nokAuNote=nokAuOf(e.target.closest('[data-dn],[data-p],[data-ex],[data-exl],[data-rq],[data-rqx]'));setTimeout(()=>{nokAuNote=null},400)},true);
 /* ---- fill colours, like Excel: a cell, a whole row (name) or a whole column (date); saved in the sheet ---- */
 const NOK_PT=['#fff2a8','#c6efce','#cfe2ff','#ffd6e7','#ffd8a8','#e5d4ff','#ffc7ce','#d9d9d9'];
 let nokPC=NOK_PT[0],nokPOn=false,nokDrag=false;
@@ -2139,7 +2148,7 @@ async function nokForward(n,x){let y=NK.y,m=NK.m,cnt=0;nokState('מוסיף את
   for(let t=0;t<3;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M)break;if(f.M.st.some(q=>q.n===n))break;
    nokApply(f.M,{t:'add',n,x});try{await nokPut(f.M,f.ut);cnt++;delete NOKC[nokKey(y,m)];break}catch(e){if(!e.conflict){nokState('שגיאה: '+(e.message||e),1);return cnt}}}}
  const fin=()=>nokState(cnt?'✓ '+n+' נוסף/ה גם ל-'+cnt+' חודשים הבאים':'✓ נשמר');fin();setTimeout(()=>{if(!NK.busy&&!NK.ops.length)fin()},1500);return cnt}
-function nokPop(html,at){const p=$('#nokpop');p.innerHTML='<button class="x" type="button" aria-label="סגירה">×</button>'+html;p.hidden=false;
+function nokPop(html,at){const p=$('#nokpop');p.innerHTML='<button class="x" type="button" aria-label="סגירה">×</button>'+html+(nokAuNote?'<p class="nkau">'+esc(nokAuNote)+'</p>':'');nokAuNote=null;p.hidden=false;
  const r=at.getBoundingClientRect(),W=Math.min(320,innerWidth-16);p.style.width=W+'px';const left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2));p.style.left=left+'px';
  const ph=p.offsetHeight;p.style.top=(r.bottom+ph+8<innerHeight?r.bottom+4:Math.max(8,r.top-ph-4))+'px';if(matchMedia('(pointer:fine)').matches)setTimeout(()=>p.querySelector('input:not([type=checkbox])')?.focus(),30)}
 const nokPopClose=()=>{$('#nokpop').hidden=true};
