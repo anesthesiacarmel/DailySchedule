@@ -2344,7 +2344,10 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  lim=x=>x.sec==='לימודים',limOf=new Set([...model.who.entries()].filter(([,ls])=>ls.some(lim)).map(([n])=>K(n))),
  who=new Set([...model.who.entries()].filter(([,ls])=>ls.some(x=>!eve(x)&&!lim(x))).map(([n])=>K(n))),
  eveOf=new Map([...model.who.entries()].map(([n,ls])=>[K(n),ls.filter(eve).map(x=>x.l.replace(/^[.\s]+|[.\s]+$/g,''))]).filter(([,l])=>l.length)),away=new Map([...model.away.entries()].map(([n,l])=>[K(n),l]));
- const work=N.st.filter(p=>p.c[di]==='1'),free=work.filter(p=>!who.has(K(p.n))&&!away.has(K(p.n))),asg=work.filter(p=>who.has(K(p.n)));
+ /* a staff message "לא אגיע" (sickness etc.) or an approved vacation takes the person off the free list, even if the sheet still says 1 */
+ const absOf=n=>{const r=[];for(const it of fbList||[]){const m=it.m;if(!m||isFbk(it)||isVac(it)||phNorm(m.n||'')!==K(n))continue;if(model.iso>=m.d1&&model.iso<=(m.d2||m.d1))r.push(m.r||'הודעה')}
+  try{if(onVac(n,model.iso))r.push('חופשה מאושרת')}catch(_){}return [...new Set(r)]};
+ const work=N.st.filter(p=>p.c[di]==='1'),abs=work.filter(p=>!who.has(K(p.n))&&!away.has(K(p.n))&&absOf(p.n).length),free=work.filter(p=>!who.has(K(p.n))&&!away.has(K(p.n))&&!absOf(p.n).length),asg=work.filter(p=>who.has(K(p.n)));
  const whoN=new Map([...model.who.entries()].map(([n,l])=>[K(n),l]));
  /* on-call from home is fine on a day off, as in the board's own check */
  const odd=N.st.filter(p=>{const v=p.c[di]||'';return v&&v!=='1'&&!(v==='ת'||v==='מח'||v==='ס')&&(whoN.get(K(p.n))||[]).some(x=>x.sec!=='כוננים')}).map(p=>({n:p.n,v:p.c[di]}));
@@ -2352,11 +2355,12 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
  const chip=p=>{const ev=eveOf.get(K(p.n))||[];return `<button type="button" class="fchip" data-n="${esc(p.n)}" title="${esc([(p.nt&&p.nt[d])||'',ev.length?'אחרי 15:00: '+ev.join(', '):''].filter(Boolean).join(' · '))}">${esc(p.n)}${limOf.has(K(p.n))?'<i class="fev"> · לימודים 7:00</i>':''}${ev.length?`<i class="fev"> · ${esc(ev.join(', '))}</i>`:''}${p.nt&&p.nt[d]?`<i> · ${esc(p.nt[d])}</i>`:''}</button>`};
  el.hidden=false;const open=el.querySelector('details')?.open??true;const mN=free.filter(p=>roleOf(p.n)==='m').length,tN=free.filter(p=>roleOf(p.n)==='t').length;
  FREE={list:free.map(p=>({n:p.n,r:roleOf(p.n)||'',h:chip(p)})),n:free.length,
-  sum:`עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length}<br><b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}`};
+  sum:`עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length}<br><b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}${abs.length?'<br>✉️ לא יגיעו: '+abs.map(p=>esc(p.n)).join(', '):''}`};
  FREE.html=(()=>{const g=[['m','מומחים'],['t','מתמחים'],['','ללא תפקיד מוגדר']].map(([k,t])=>{const a=FREE.list.filter(p=>p.r===k);return a.length?`<div class="fgr"><span class="fgl">${t} · ${a.length}</span><div class="fchips">${a.map(p=>p.h).join('')}</div></div>`:''}).join('');return g||'<span class="nrh">—</span>'})();
  freeShow();
  el.innerHTML=(dw.length?`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`:'')+`<details${open?' open':''}><summary>👥 נוכחות היום: עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length} · <b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}</summary>
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 הערה מהנוכחות (רק למנהלים): ${esc(N.dn[d])}</p>`:''}
+ ${abs.length?`<p class="dsw">✉️ הודיעו שלא יגיעו (בנוכחות עדיין 1 – לא נספרים כפנויים): ${abs.map(p=>esc(p.n)+' ('+esc(absOf(p.n).join(', '))+')').join(' · ')}</p>`:''}
  ${need.length?`<p class="dsw">מסימות נוספות בלי שיבוץ: ${need.map(r=>esc(r.l)).join(' · ')}</p>`:''}
  ${odd.length?`<p class="dsw">משובצים, אבל בנוכחות לא 1: ${odd.map(o=>esc(o.n)+' ('+esc(NOK_NAMES[o.v]||o.v)+')').join(' · ')}</p>`:''}
  <div class="dsl">פנויים (1 בנוכחות ולא משובצים) – גוררים שם לשורה, או נוגעים בו ובוחרים מקום. כדי להחזיר מישהו לרשימה – גוררים את שמו מהלוח לכאן:</div>${FREE.html}
