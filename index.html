@@ -72,6 +72,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #achg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#achg[hidden]{display:none}
 #achg .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:620px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #0b6b62}
 #achh{font-size:22px;font-weight:800;color:var(--teal)}#achd{font-size:14px;color:var(--mute)}#acht{max-height:60vh;overflow:auto;display:grid;gap:12px;font-size:16px;line-height:1.45}#acht h4{margin:0 0 4px;font-size:17px}#acht ul{margin:0;padding-inline-start:20px}#acht small{color:var(--mute)}
+.admn{margin:6px 0 10px;font-size:14px}
 #achok{font:inherit;font-size:19px;font-weight:800;padding:12px;border:0;border-radius:12px;background:#0b6b62;color:#fff;cursor:pointer}
 #ack{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#ack[hidden]{display:none}
 #ack .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:520px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #e07000}
@@ -518,6 +519,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  </details>
  <details class="ao" id="vacset" hidden><summary id="vacsum">🏖️ בקשות חופשה</summary><div id="vaclist"></div><p id="vacmsg" aria-live="polite"></p></details>
  <details class="ao" id="setbox" hidden><summary>⚙️ הגדרות</summary>
+ <p class="admn">👤 השם שלי כמנהל/ת: <b id="admnm">—</b> <button type="button" class="lnk" id="admned">✏️ שינוי</button> <small>(מופיע לשאר המנהלים בהודעות על שינויים)</small></p>
  <div class="stabs" role="tablist"><button type="button" class="stab" data-t="pset">התראות לצוות</button><button type="button" class="stab" data-t="phset">טלפוני צוות</button><button type="button" class="stab" data-t="dirset">ספר טלפונים</button><button type="button" class="stab" data-t="fbcfgset">הודעות: נמענים ומכשירים</button><button type="button" class="stab" data-t="roleset">צוות: מומחה / מתמחה</button><button type="button" class="stab" data-t="vacdays">חופשות וחגים</button><button type="button" class="stab" data-t="bdset">🎂 ימי הולדת</button></div>
  <details class="ao sp1" id="pset"><summary>הגדרת התראות לצוות</summary>
   <p id="pstate"></p>
@@ -1162,7 +1164,7 @@ async function publish(){
    const L=[];if(prev)for(const n of Object.keys(p.chg||{}).sort((a,b)=>a.localeCompare(b,'he')))L.push(n+': '+(prev[n]||'לא בסידור')+' ← '+(p.me[n]||'לא בסידור'));else L.push('הסידור עודכן (אין פירוט לגרסה הקודמת)');
    if(clean(o.note||'')!==p.note)L.push(p.note?'📢 הודעה לצוות: '+p.note:'📢 ההודעה לצוות הוסרה');
    if((o.bd||'')!==p.bd)L.push(p.bd?'🎂 ברכת יום הולדת נוספה':'🎂 ברכת יום הולדת הוסרה');
-   p.log=[...(o.log||[]).slice(-9),{at:p.at,by:myName(),ch:L.length?L:['פורסם מחדש בלי שינוי בשיבוצים']}]}}catch(_){}}
+   p.log=[...(o.log||[]).slice(-9),{at:p.at,by:myName(),byN:await admMine(true),ch:L.length?L:['פורסם מחדש בלי שינוי בשיבוצים']}]}}catch(_){}}
   p.by=myName();
   const t=await token(), existed=idx.some(x=>x.iso===iso), want=$('#notify').checked, nb=(existed?'עודכן הסידור ל':'פורסם סידור ל')+model.dn+' '+model.date;
   const fields={data:{stringValue:JSON.stringify(p)},at:{integerValue:String(p.at)}}; if(want){fields.nt={integerValue:String(p.at)};fields.nb={stringValue:nb}}
@@ -2469,6 +2471,14 @@ async function tplFromDraft(){if(!model||!raw)return;const wd=new Date(model.iso
 
 /* ---------- saved drafts: config/drf-YYYY-MM-DD (encrypted), index in config/drafts; any admin, any device ---------- */
 const DRS={ut:{},t:null,busy:false,again:false,idx:null};
+/* admins' surnames, shared by all admins (encrypted with the department code); keyed by the e-mail name */
+let ADMN=null;
+async function admNames(){if(ADMN)return ADMN;try{if(phDoc===undefined)await loadPhones();if(phKey)ADMN=await encGet('admnames')||{}}catch(_){}return ADMN||{}}
+const admLabel=by=>(ADMN&&ADMN[by])||by||'מנהל/ת';
+async function admMine(ask){const N=await admNames(),me=myName();if(N[me]||!ask||!phKey)return N[me]||'';
+ const v=clean(prompt('השם שלך כמו בסידור (יופיע לשאר המנהלים בהודעות על שינויים):',N[me]||'')||'');if(!v)return '';
+ try{const F=await encGet('admnames')||{};F[me]=v;await encPut('admnames',F);ADMN=F}catch(_){}admShow();return v}
+async function admShow(){const N=await admNames();const el=$('#admnm');if(el)el.textContent=N[myName()]||'—'}
 const myName=()=>{try{return (JSON.parse(atob(auth.it.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email||'').split('@')[0]}catch(_){return ''}};
 const drsWhen=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 async function drsIndex(fn){for(let k=0;k<4;k++){const g=await cfgGetEnc('drafts');const L=g.M||{};if(!fn){DRS.idx=L;return L}fn(L);try{await cfgPutEnc('drafts',L,g.ut);DRS.idx=L;return L}catch(e){if(!e.conflict)throw e}}throw new Error('conflict')}
@@ -2653,7 +2663,7 @@ $('#setbox').addEventListener('toggle',()=>{if($('#setbox').open&&!document.quer
 /* admins: changes other admins made in already published days (today and later) open once, until "הבנתי" */
 const LSACH='sidur.achseen.v1';let achPend=null,achBusy=false;
 async function achCheck(){if(staff||!auth||achBusy||!$('#achg').hidden)return;achBusy=true;
- try{const me=myName(),t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ try{await admNames();admShow();const me=myName(),t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   let seen=null;try{seen=JSON.parse(localStorage.getItem(LSACH)||'null')}catch(_){}
   const I=await loadIndex().catch(()=>idx);if(!seen){seen={};for(const x of I)seen[x.iso]=x.at;localStorage.setItem(LSACH,JSON.stringify(seen));return}
   const out=[];for(const x of I.filter(x=>x.iso>=today&&x.at>(seen[x.iso]||0)).sort((a,b)=>a.iso<b.iso?-1:1)){
@@ -2661,9 +2671,10 @@ async function achCheck(){if(staff||!auth||achBusy||!$('#achg').hidden)return;ac
    const E=(d.log||[]).filter(e=>e.at>(seen[x.iso]||0)&&e.by!==me);if(E.length)out.push({iso:x.iso,at:x.at,E});else seen[x.iso]=x.at}
   localStorage.setItem(LSACH,JSON.stringify(seen));if(!out.length)return;achPend=out;
   const dt=iso=>{const [y,m,d]=iso.split('-').map(Number);return 'יום '+DAYS[new Date(y,m-1,d).getDay()]+' '+d+'/'+m};
-  $('#acht').innerHTML=out.map(o=>`<div><h4>📅 ${esc(dt(o.iso))}</h4>${o.E.map(e=>`<small>✏️ ${esc(e.by||'מנהל/ת')} · ${esc(fmtT(e.at))}</small><ul>${e.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`).join('')}</div>`).join('');
+  $('#acht').innerHTML=out.map(o=>`<div><h4>📅 ${esc(dt(o.iso))}</h4>${o.E.map(e=>`<small>✏️ ${esc(e.byN||admLabel(e.by))} · ${esc(fmtT(e.at))}</small><ul>${e.ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`).join('')}</div>`).join('');
   $('#achg').hidden=false;setTimeout(()=>$('#achok').focus(),50)}
  catch(_){}finally{achBusy=false}}
+$('#admned').addEventListener('click',async()=>{const N=await admNames();if(!phKey){alert('צריך קודם את קוד המחלקה');return}const me=myName();const v=clean(prompt('השם שלך כמו בסידור:',N[me]||'')||'');if(!v)return;try{const F=await encGet('admnames')||{};F[me]=v;await encPut('admnames',F);ADMN=F;admShow()}catch(e){alert('שגיאה: '+(e.message||e))}});
 $('#achok').addEventListener('click',()=>{let seen={};try{seen=JSON.parse(localStorage.getItem(LSACH)||'{}')}catch(_){}for(const o of achPend||[])seen[o.iso]=Math.max(seen[o.iso]||0,o.at);try{localStorage.setItem(LSACH,JSON.stringify(seen))}catch(_){}achPend=null;$('#achg').hidden=true});
 let fbLast=0;const fbPoll=()=>{if(staff||!auth||document.hidden||Date.now()-fbLast<20000)return;fbLast=Date.now();fbRefresh();achCheck()};
 document.addEventListener('visibilitychange',fbPoll);setInterval(fbPoll,180000);
