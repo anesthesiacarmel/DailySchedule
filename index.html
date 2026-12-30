@@ -1509,7 +1509,7 @@ function opsParse(rows){
  if(miss.length) throw new Error('חסרות עמודות בקובץ: '+miss.join(', '));
  const by={};
  for(const r of rows.slice(hi+1)){const g=i=>i<0?'':fixHe(r[i]);const site=g(C.site),op=g(C.op),iso=opsDate(g(C.date));if(!site||!op||!iso)continue;
-  const room=g(C.room),fr=frameOf(g(C.fr)),dep=g(C.dep),key=site+'|'+dep+'|'+room+'|'+fr;
+  const room=g(C.room),tm0=tmKey(g(C.time)),fr=frameOf(g(C.fr))||(tm0!=='99:99'&&tm0>='15:00'?'קצ"ת':'בוקר'),dep=g(C.dep),key=site+'|'+dep+'|'+room+'|'+fr;
   const D=by[iso]||(by[iso]={}); (D[key]||(D[key]={site,dep,room,fr,o:[]})).o.push({tm:tmKey(g(C.time)),x:op,a:g(C.age),s:g(C.sex),an:g(C.an),sg:g(C.sg)})}
  const out={};
  for(const iso in by){const gs=Object.values(by[iso]);for(const g of gs){g.o.sort((a,b)=>a.tm<b.tm?-1:a.tm>b.tm?1:0);g.t0=g.o[0].tm}
