@@ -74,6 +74,11 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #fkrh{font-size:22px;font-weight:800}#fkrt{max-height:60vh;overflow:auto;display:grid;gap:14px;font-size:17px;line-height:1.45}#fkrt .q{color:var(--mute);font-size:14px;white-space:pre-wrap}#fkrt .a{font-weight:700;white-space:pre-wrap;background:light-dark(#fffbea,#2c2610);border-radius:10px;padding:8px 12px}
 #fkrok{font:inherit;font-size:19px;font-weight:800;padding:12px;border:0;border-radius:12px;background:#0b6b62;color:#fff;cursor:pointer}
 .fkans{width:100%;min-height:54px;margin-top:6px;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--chip)}.fkrp{color:var(--teal);font-weight:700;font-size:13px}
+#mshq{position:fixed;inset:0;z-index:22;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:14px}#mshq[hidden]{display:none}
+#mshq .ackb{background:var(--bg,#fff);color:inherit;border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:92vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;box-shadow:0 20px 60px rgb(0 0 0/.4);border-top:8px solid var(--teal)}
+#mshqh{font-size:20px;font-weight:800}#mshqp{font-size:14px;color:var(--mute)}#mshql{overflow:auto;display:grid;gap:4px}
+#mshql label{display:flex;gap:10px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:15px;line-height:1.4}#mshql label.cf{border-color:var(--red)}#mshql small{color:var(--mute)}#mshql .was{color:var(--red);font-weight:700}
+#mshql h4{margin:8px 0 2px;font-size:14px}#mshqb{display:flex;gap:8px;flex-wrap:wrap}#mshqb .btn{flex:1}
 #achg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:18px}#achg[hidden]{display:none}
 #achg .ackb{background:var(--bg,#fff);color:inherit;border-radius:18px;padding:22px 20px;max-width:620px;width:100%;box-shadow:0 20px 60px rgb(0 0 0/.4);display:grid;gap:12px;border-top:8px solid #0b6b62}
 #achh{font-size:22px;font-weight:800;color:var(--teal)}#achd{font-size:14px;color:var(--mute)}#acht{max-height:60vh;overflow:auto;display:grid;gap:12px;font-size:16px;line-height:1.45}#acht h4{margin:0 0 4px;font-size:17px}#acht ul{margin:0;padding-inline-start:20px}#acht small{color:var(--mute)}
@@ -488,6 +493,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
  <div id="remarks" class="rem" hidden></div>
  <div id="me" class="mecard so" hidden></div>
  <div id="fkr" class="so" hidden role="dialog" aria-modal="true" aria-labelledby="fkrh"><div class="ackb"><div id="fkrh">💬 תשובה לפנייה שלך</div><div id="fkrt"></div><button type="button" id="fkrok">✅ הבנתי</button></div></div>
+ <div id="mshq" class="ao" hidden role="dialog" aria-modal="true" aria-labelledby="mshqh"><div class="ackb"><div id="mshqh">📅 קובץ המשמרות מול הנוכחות</div><div id="mshqp"></div><div id="mshql"></div><div id="mshqb"><button type="button" class="btn pri" id="mshqok">✅ להכניס לנוכחות את המסומנים</button><button type="button" class="btn" id="mshqall">סימון / ביטול הכל</button><button type="button" class="btn" id="mshqno">לא עכשיו</button></div></div></div>
  <div id="achg" class="ao" hidden role="dialog" aria-modal="true" aria-labelledby="achh"><div class="ackb"><div id="achh">🔄 שינויים בסידורים שפורסמו</div><div id="achd">מנהלים אחרים עדכנו סידורים שכבר פורסמו:</div><div id="acht"></div><button type="button" id="achok">✅ הבנתי</button></div></div>
  <div id="ack" class="so" hidden role="dialog" aria-modal="true" aria-labelledby="ackh"><div class="ackb"><div id="ackh">📢 הודעה לצוות</div><div id="ackd"></div><div id="ackt"></div><button type="button" id="ackok">✅ הבנתי</button></div></div>
  <div id="bday" class="bday" hidden><span id="bdayt"></span><button type="button" class="ao bdx" id="bdayx" title="בלי ברכה בסידור של היום הזה">✕ בלי ברכה היום</button><button type="button" class="ao bdx" id="bdayon" hidden>🎂 להחזיר את הברכה</button></div>
@@ -2073,7 +2079,7 @@ async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSa
  if(!Object.keys(roles||{}).length)await loadVac().catch(()=>{});
  nokDraw(); if(NK.M)for(const p of NK.M.st.filter(p=>nokGone(p.n)))nokDo({t:'del',n:p.n}); mshInfo()}
 async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
- el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}<br><small>עמודות בקובץ: ${esc((S.cols||[]).join(' · '))}</small>`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
+ el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}<br><small>עמודות בקובץ: ${esc((S.cols||[]).join(' · '))}</small> <button type="button" class="btn" id="mshchk">🔍 בדיקה מול הנוכחות</button>`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
 /* required specialists / residents per weekday (Sunday first), kept encrypted in config/nokreq */
 const NOK_RQ_DEF={m:[23,20,21,21,20,4,3],t:[17,16,18,16,19,8,3]};
 async function nokRqGet(){try{const f=await cfgGetEnc('nokreq');return {W:f.M||NOK_RQ_DEF,ut:f.ut}}catch(_){return {W:NOK_RQ_DEF,ut:null}}}
@@ -2257,11 +2263,46 @@ function mshParse(text,fname){const doc=new DOMParser().parseFromString(text,'te
   M.d[d]=day}
  if(!y){const t=new Date();y=t.getFullYear();if(m&&m<t.getMonth()+1-6)y++}
  if(!m||!Object.keys(M.d).length)throw new Error('לא זוהה חודש בקובץ');M.nd=nokDays(y,m);M.y=y;M.m=m;return M}
+/* ---- the monthly shift file vs. the attendance sheet: statuses that the file has and the sheet doesn't (one direction only) ---- */
+const MSH2NOK=[['חופשת לידה','חל'],['חופש','ח'],['מחלה','מ'],['מילואים','צ'],['לימודים','ל'],['כנס','ה'],['מדעי יסוד','ר'],['מדעי היסוד','ר'],['ימי אפס','0'],['חלקיות משרה','מח'],['רוטציה','ר'],['השתלמות','ה'],['פקולטה','פ'],['אחרי תורנות','ת'],['לאחר תורנות','ת']];
+const mshNz=v=>String(v||'').replace(/[׳'"״\s]/g,'');
+const mshCode=l=>{const x=mshNz(l);for(const [k,c] of MSH2NOK)if(x===mshNz(k))return c;for(const [k,c] of MSH2NOK)if(x.includes(mshNz(k)))return c;return null};
+const LSMSHNO='sidur.mshno.v1';const mshNo=()=>{try{return JSON.parse(localStorage.getItem(LSMSHNO)||'{}')}catch(_){return {}}};
+let MSHQ=null;
+async function mshCheck(y,m,auto){if(staff)return;if(phDoc===undefined)await loadPhones();if(!phKey){if(!auto)alert('הזינו קודם את קוד המחלקה');return}
+ const S=await mshCached(y,m,true);if(!S){if(!auto)alert('לא נטען קובץ משמרות לחודש הזה');return}
+ const open=NK.M&&NK.y===y&&NK.m===m;let N=open?NK.M:null;if(!N){try{N=(await nokGet(y,m)).M}catch(_){N=null}}
+ const mon=NOK_MON[m-1]+' '+y;if(!N){if(!auto)alert('אין עדיין גיליון נוכחות ל'+mon+' – קודם צרו או ייבאו אותו.');else say('📅 קובץ המשמרות נשמר. אין עדיין גיליון נוכחות ל'+mon+' – הבדיקה מולו תיעשה כשייווצר (כפתור «🔍 בדיקה מול הנוכחות»).');return}
+ const byN=new Map(N.st.map(p=>[phNorm(p.n),p])),no=mshNo(),L=[],miss=new Map();
+ for(const d of Object.keys(S.d).map(Number).sort((a,b)=>a-b)){const day=S.d[d],W=new Map();
+  for(const l of Object.keys(day)){const c=mshCode(l);if(!c)continue;
+   for(const ps of day[l]){const p=byN.get(phNorm(ps.n));if(!p){(miss.get(ps.n)||miss.set(ps.n,[]).get(ps.n)).push(d);continue}(W.get(p)||W.set(p,[]).get(p)).push({c,l,cm:ps.c||''})}}
+  /* a person in several status columns that day: nothing to ask if the sheet already has one of them */
+  for(const [p,xs] of W){const cur=p.c[d-1]||'';if(xs.some(x=>x.c===cur))continue;const x=xs[0],k=y+'-'+m+'|'+p.n+'|'+d+'|'+x.c;if(auto&&no[k])continue;
+   L.push({n:p.n,d,c:x.c,l:xs.map(x=>x.l).join(' / '),cur,k,cm:xs.map(x=>x.cm).filter(Boolean).join(' · ')})}}
+ if(!L.length){const t='📅 קובץ המשמרות ל'+mon+' נבדק מול הנוכחות: אין שינויים חדשים'+(miss.size?' · לא נמצאו בנוכחות: '+[...miss.keys()].join(', '):'')+'.';if(auto)say(t);else alert(t);return}
+ MSHQ={y,m,L};const wd=d=>DAYS[new Date(y,m-1,d).getDay()];
+ $('#mshqp').textContent='בקובץ המשמרות ל'+mon+' יש '+L.length+' סימונים שאינם בנוכחות. בחרו מה להכניס לנוכחות (מה שלא תסמנו – לא ישתנה'+(auto?' ולא יישאל שוב בטעינה הבאה':'')+'). במסגרת אדומה – בנוכחות כבר יש סטטוס אחר, ולכן לא מסומן מראש.'+(miss.size?' לא נמצאו בנוכחות: '+[...miss.keys()].join(', ')+'.':'');
+ const G=new Map();for(const x of L)(G.get(x.n)||G.set(x.n,[]).get(x.n)).push(x);
+ $('#mshql').innerHTML=[...G].map(([n,xs])=>`<h4>${esc(n)}</h4>`+xs.map(x=>{const i=L.indexOf(x),cf=x.cur&&x.cur!=='1';
+  return `<label class="${cf?'cf':''}"><input type="checkbox" data-i="${i}"${cf?'':' checked'}><span>${String(x.d).padStart(2,'0')}/${String(m).padStart(2,'0')} (${wd(x.d)}) · <b>${esc(x.l)}</b> → «${esc(x.c)}»<br><small>בנוכחות עכשיו: ${cf?`<span class="was">${esc(x.cur)} · ${esc(NOK_NAMES[x.cur]||'')}</span> – יוחלף`:esc(x.cur||'ריק')}${x.cm?' · הערה בקובץ: '+esc(x.cm):''}</small></span></label>`}).join('')).join('');
+ $('#mshq').hidden=false}
+$('#mshqall').addEventListener('click',()=>{const B=[...$('#mshql').querySelectorAll('input')],on=!B.every(b=>b.checked);B.forEach(b=>b.checked=on)});
+$('#mshqno').addEventListener('click',()=>{$('#mshq').hidden=true;MSHQ=null;say('לא הוכנס דבר לנוכחות. אפשר לבדוק שוב בכפתור «🔍 בדיקה מול הנוכחות».')});
+$('#mshqok').addEventListener('click',async()=>{if(!MSHQ)return;const {y,m,L}=MSHQ,B=[...$('#mshql').querySelectorAll('input')],pick=B.filter(b=>b.checked).map(b=>L[+b.dataset.i]),skip=B.filter(b=>!b.checked).map(b=>L[+b.dataset.i]);
+ const no=mshNo();for(const x of skip)no[x.k]=1;for(const x of pick)delete no[x.k];try{localStorage.setItem(LSMSHNO,JSON.stringify(no))}catch(_){}
+ $('#mshq').hidden=true;MSHQ=null;if(!pick.length){say('לא הוכנס דבר לנוכחות.');return}
+ const by=((ADMN&&ADMN[myName()])||myName()||'מנהל/ת')+' · מקובץ המשמרות',ops=pick.map(x=>({t:'c',n:x.n,d:x.d,v:x.c,by,at:Date.now()}));
+ if(NK.M&&NK.y===y&&NK.m===m){for(const o of ops){nokApply(NK.M,o);NK.ops.push(o)}nokDraw();clearTimeout(NK.timer);await nokSave();say('✓ הוכנסו לנוכחות '+ops.length+' סימונים מקובץ המשמרות.');return}
+ for(let t=0;t<3;t++){let f;try{f=await nokGet(y,m)}catch(e){say('שגיאה: '+(e.message||e),1);return}if(!f.M)return;for(const o of ops)nokApply(f.M,o);
+  try{await nokPut(f.M,f.ut);delete NOKC[nokKey(y,m)];syncAfterFile(y,m);say('✓ הוכנסו לנוכחות '+ops.length+' סימונים מקובץ המשמרות.');return}catch(e){if(!e.conflict){say('שגיאה בשמירה: '+(e.message||e),1);return}}}
+ say('הנוכחות שונתה בו-זמנית במקום אחר – נסו שוב.',1)});
+document.addEventListener('click',e=>{if(e.target.id==='mshchk')mshCheck(NK.y,NK.m,false).catch(err=>alert(err.message||err))});
 async function mshUpload(f,msgEl){msgEl.textContent='קורא את הקובץ…';
  try{const buf=new Uint8Array(await f.arrayBuffer());let text=new TextDecoder('utf-8').decode(buf);if(!/<table/i.test(text))throw new Error('זה לא קובץ הייצוא החודשי של משמרות (sidurAvoda_YYYY_MM.xls)');
   const M=mshParse(text,f.name);const g=await cfgGetEnc(mshKey(M.y,M.m));M.at=Date.now();await cfgPutEnc(mshKey(M.y,M.m),M,g.ut);MSHC[mshKey(M.y,M.m)]=M;syncAfterFile(M.y,M.m);
   const n=Object.values(M.d).reduce((a,d)=>a+Object.values(d).reduce((b,ps)=>b+ps.length,0),0);
-  msgEl.textContent='✓ נשמר קובץ משמרות ל'+NOK_MON[M.m-1]+' '+M.y+': '+Object.keys(M.d).length+' ימים, '+n+' שיבוצים.';return M}
+  msgEl.textContent='✓ נשמר קובץ משמרות ל'+NOK_MON[M.m-1]+' '+M.y+': '+Object.keys(M.d).length+' ימים, '+n+' שיבוצים.';setTimeout(()=>mshCheck(M.y,M.m,true).catch(()=>{}),300);return M}
  catch(e){msgEl.textContent='שגיאה: '+(e.message||e);return null}}
 /* codes in the sheet → status rows of the daily schedule */
 /* doctors who work in the ICU most of the time: placed there automatically when they work that day */
