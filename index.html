@@ -1940,7 +1940,7 @@ async function cfgPutEnc(key,M,ut){const iv=crypto.getRandomValues(new Uint8Arra
 function nokAuKey(o){switch(o.t){case 'c':case 'nt':case 'a':return 'c|'+o.n+'|'+o.d;case 'mn':case 'g':case 'add':return 'r|'+o.n;
  case 'dn':case 'rq':case 'rqm':case 'rqt':return 'd|'+o.d;case 'ex':case 'exnt':return 'x|'+o.l+'|'+o.d;case 'exadd':return 'e|'+o.l}return ''}
 function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n):null,i=o.d-1;
- if(o.by){const k=nokAuKey(o);if(k){M.au=M.au||{};M.au[k]=[o.by,o.at]}}
+ if(o.by){const k=nokAuKey(o);if(k){M.au=M.au||{};M.au[k]=o.pv!==undefined?[o.by,o.at,o.pv]:[o.by,o.at]}}
  switch(o.t){
   case 'c': if(p){p.c[i]=o.v;if(o.v!=='1')p.a=(p.a||[]).filter(x=>x!==o.d)} break;
   case 'nt': if(p){p.nt=p.nt||{};if(o.v)p.nt[o.d]=o.v;else delete p.nt[o.d]} break;
@@ -2629,12 +2629,22 @@ async function nokAutoSick(){if(staff||!phKey)return;const L=(fbList||[]).filter
  for(const k in byM){const {y,m,L:Q}=byM[k];let done=false;
   for(let t=0;t<3&&!done;t++){let f;try{f=await nokGet(y,m)}catch(_){break}if(!f||!f.M){for(const q of Q)okIt.delete(q.it.id);break}
    const ops=[];for(const {d,it} of Q){const p=f.M.st.find(p=>phNorm(p.n)===phNorm(it.m.n));if(!p){okIt.delete(it.id);continue}const v=p.c[d-1]||'';
-    if(v==='1'||v===''){ops.push({t:'c',n:p.n,d,v:'מ',by:'✉️ הודעת '+it.m.n+' באפליקציה ('+it.m.r+')',at:it.at||Date.now()})}}
+    if(v==='1'||v===''){ops.push({t:'c',n:p.n,d,v:'מ',pv:v,by:'✉️ הודעת '+it.m.n+' באפליקציה ('+it.m.r+')',at:it.at||Date.now()})}}
    if(!ops.length){done=true;break}for(const o of ops)nokApply(f.M,o);
    try{await nokPut(f.M,f.ut);done=true;delete NOKC[nokKey(y,m)];put.push(NOK_MON[m-1]);if(NK.M&&NK.y===y&&NK.m===m&&!NK.ops.length){NK.M=f.M;NK.ut=null;try{NK.ut=(await nokGet(y,m)).ut}catch(_){}if(!$('#nok').hidden)nokDraw()}syncAfterFile(y,m)}
    catch(e){if(!e.conflict){for(const q of Q)okIt.delete(q.it.id);break}}}
   if(!done)for(const q of Q)okIt.delete(q.it.id)}
  for(const id of okIt){try{await fetch(REPORTS_URL+'/'+id+'?key='+FB.apiKey+'&updateMask.fieldPaths=nk',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{nk:{integerValue:String(Date.now())}}})});const it=fbList.find(x=>x.id===id);if(it)it.nk=Date.now()}catch(_){}}}
+/* a sickness message deleted by an admin: take back the «מ» it put into the attendance sheet (only cells still «מ» from that message) */
+async function nokUndoSick(it){const m=it.m;if(!m||!m.d1)return 0;const tag='✉️ הודעת '+m.n+' באפליקציה ('+m.r+')',byM={};
+ let x=new Date(m.d1+'T12:00'),e=new Date((m.d2||m.d1)+'T12:00');for(let i=0;i<62&&x<=e;i++){const y=x.getFullYear(),mo=x.getMonth()+1;(byM[y+'-'+mo]=byM[y+'-'+mo]||{y,m:mo,D:[]}).D.push({d:x.getDate(),wd:x.getDay()});x.setDate(x.getDate()+1)}
+ let n=0;for(const k in byM){const {y,m:mo,D}=byM[k];for(let t=0;t<3;t++){let f;try{f=await nokGet(y,mo)}catch(_){break}if(!f||!f.M)break;
+   const p=f.M.st.find(p=>phNorm(p.n)===phNorm(m.n));if(!p)break;const ops=[];
+   for(const {d,wd} of D){const au=f.M.au&&f.M.au['c|'+p.n+'|'+d];if((p.c[d-1]||'')!=='מ'||!au||au[0]!==tag)continue;ops.push({t:'c',n:p.n,d,v:au.length>2?au[2]:(wd===5||wd===6?'':'1'),by:'🗑️ ההודעה נמחקה',at:Date.now()})}
+   if(!ops.length)break;for(const o of ops)nokApply(f.M,o);
+   try{await nokPut(f.M,f.ut);n+=ops.length;delete NOKC[nokKey(y,mo)];if(NK.M&&NK.y===y&&NK.m===mo&&!NK.ops.length){NK.M=f.M;try{NK.ut=(await nokGet(y,mo)).ut}catch(_){}if(!$('#nok').hidden)nokDraw()}syncAfterFile(y,mo);break}
+   catch(e){if(!e.conflict)break}}}
+ return n}
 let fbAll=false;const fbM=()=>$('#fbcfgset').open?$('#fbcmsg'):$('#fbmsg');
 function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m&&!isVac(it)&&!isFbk(it))fbOpen.set(it.m.n,(fbOpen.get(it.m.n)||[]).concat(it.m));
  fkIndex();const op=(fbList||[]).filter(x=>!x.done&&!isVac(x)&&!isFbk(x)),n=op.length,brief=op.filter(x=>x.m).slice(0,3).map(x=>x.m.n+' · '+fbDates(x.m)+' · '+x.m.r).join('  |  ');
@@ -2644,7 +2654,7 @@ const fbOn=(n,iso)=>(fbOpen.get(n)||[]).some(m=>iso>=m.d1&&iso<=(m.d2||m.d1));
 function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
  if(!phKey){L.innerHTML='<p>כדי לקרוא את ההודעות הזינו את קוד המחלקה (בחלק ״טלפוני צוות״ או בספר הטלפונים).</p>';return}
  const show=fbList.filter(x=>!isVac(x)&&!isFbk(x)&&($('#fball').checked||!x.done));
- L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
+ L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button><button class="btn" type="button" data-del="${x.id}">מחיקה</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
 async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();if(!staff)await nokAutoSick().catch(()=>{});await loadVac();fbRender();vacRender();fkRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
 $('#fbset').addEventListener('toggle',async()=>{if($('#fbset').open)await fbRefresh()});
 $('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)return;if(fbList===undefined||fbList===null)await fbRefresh().catch(()=>{});await loadFbCfg();
@@ -2758,7 +2768,10 @@ for(const id of ['print','pdf'])$('#'+id).addEventListener('click',()=>{$('#pmen
 $('#fbref').addEventListener('click',fbRefresh);
 $('#fblist').addEventListener('click',async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');if(!d&&!x)return;
  try{if(d)await fetch(REPORTS_URL+'/'+d.dataset.done+'?key='+FB.apiKey+'&updateMask.fieldPaths=done',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{done:{integerValue:String(Date.now())}}})});
-  else{if(!confirm('למחוק את ההודעה?'))return;await fetch(REPORTS_URL+'/'+x.dataset.del+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}
+  else{const it=fbList.find(y=>y.id===x.dataset.del),sick=it&&it.m&&!isVac(it)&&!isFbk(it)&&(it.m.r==='מחלה'||it.m.r==='מחלת ילד');
+   if(!confirm('למחוק את ההודעה?'+(sick?'\n\nה-«מ» שההודעה הזו סימנה בנוכחות יוסר (רק בימים שלא שונו מאז ידנית).':'')))return;
+   let un=0;if(sick&&it.nk&&phKey)try{un=await nokUndoSick(it)}catch(_){}
+   await fetch(REPORTS_URL+'/'+x.dataset.del+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}});if(un){await fbRefresh();$('#fbmsg').textContent='✓ ההודעה נמחקה · הוסרו '+un+' סימוני «מ» מהנוכחות';return}}
   await fbRefresh()}catch(err){$('#fbmsg').textContent='שגיאה: '+(err.message||err)}});
 $('#fbwa').addEventListener('change',async()=>{const v=[...document.querySelectorAll('#fbwa input:checked')].map(i=>i.value);
  try{await fsPut(PUBLIC_URL+'/fbcfg',{wa:str(JSON.stringify(v))},true);fbCfg={wa:v};fbM().textContent=v.length?'WhatsApp: '+v.join(', '):'בלי WhatsApp'}catch(e){fbM().textContent='שגיאה: '+(e.message||e)}});
