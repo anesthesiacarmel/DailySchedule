@@ -2652,7 +2652,7 @@ function fbIndex(){fbOpen=new Map();for(const it of fbList||[])if(!it.done&&it.m
  $('#fbset').classList.toggle('hot',n>0);if(!staff)$('#fbset').hidden=!n&&!fbAll}
 const fbOn=(n,iso)=>(fbOpen.get(n)||[]).some(m=>iso>=m.d1&&iso<=(m.d2||m.d1));
 function fbRender(){const L=$('#fblist');if(!fbList){L.innerHTML='';return}
- if(!phKey){L.innerHTML='<p>כדי לקרוא את ההודעות הזינו את קוד המחלקה (בחלק ״טלפוני צוות״ או בספר הטלפונים).</p>';return}
+ if(!phKey){L.innerHTML='<p>ההודעות מוצפנות, ובדפדפן הזה עדיין לא הוזן קוד המחלקה.</p><form class="fbun pr"><input type="password" placeholder="קוד המחלקה" autocomplete="current-password" aria-label="קוד המחלקה"><button class="btn pri" type="submit">פתיחה</button></form><p class="phe" aria-live="polite"></p>';return}
  const show=fbList.filter(x=>!isVac(x)&&!isFbk(x)&&($('#fball').checked||!x.done));
  L.innerHTML=show.length?show.map(x=>`<div class="fbi${x.done?' done':''}"><div>${x.m?`<b>${esc(x.m.n)}</b> · ${esc(fbDates(x.m))} · ${esc(x.m.r)}${x.m.c?`<div>${esc(x.m.c)}</div>`:''}`:'<b>הודעה שלא ניתן לפענח</b>'}<small>נשלחה ${esc(fmtT(x.at))}${x.done?' · טופלה':''}</small></div><div class="fba">${x.done?`<button class="btn" type="button" data-del="${x.id}">מחיקה</button>`:`<button class="btn pri" type="button" data-done="${x.id}">טופל</button><button class="btn" type="button" data-del="${x.id}">מחיקה</button>`}</div></div>`).join(''):'<p>אין הודעות פתוחות.</p>'}
 async function fbRefresh(){const m=$('#fbmsg');try{await fbLoad();if(!staff)await nokAutoSick().catch(()=>{});await loadVac();fbRender();vacRender();fkRender();m.textContent='';if(model)render()}catch(e){m.textContent=e.message||String(e);if(!staff)$('#fbset').hidden=false}}
@@ -2661,6 +2661,8 @@ $('#fbcfgset').addEventListener('toggle',async()=>{if(!$('#fbcfgset').open)retur
  const ns=phones?Object.keys(phones).sort((a,b)=>a.localeCompare(b,'he')):[], sel=new Set(fbCfg.wa.map(phNorm));
  $('#fbwa').innerHTML=ns.length?ns.map(n=>`<label class="ck"><input type="checkbox" value="${esc(n)}"${sel.has(n)?' checked':''}> ${esc(n)}</label>`).join(''):'<p>קודם פתחו את ״טלפוני צוות״ עם קוד המחלקה.</p>';fbDev()});
 $('#fball').addEventListener('change',fbRender);
+$('#fblist').addEventListener('submit',async e=>{const f=e.target.closest('.fbun');if(!f)return;e.preventDefault();const i=f.querySelector('input'),er=f.nextElementSibling;er.textContent='בודק…';
+ if(phDoc===undefined)await loadPhones();const ok=await unlockPhones(i.value).catch(()=>false);if(!ok){er.textContent='הקוד שגוי';i.select();return}er.textContent='';await fbRefresh();showRem()});
 /* admin: feedback list with status and the screenshot */
 const fkTL=Object.fromEntries(FK_T);let fkAll=false;
 function fkIndex(){const op=(fbList||[]).filter(x=>isFbk(x)&&!x.done),n=op.length;
