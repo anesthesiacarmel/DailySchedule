@@ -85,6 +85,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
 #ackt{font-size:clamp(19px,4.6vw,23px);line-height:1.45;font-weight:700;white-space:pre-wrap;max-height:55vh;overflow:auto}
 #ackok{font:inherit;font-size:20px;font-weight:800;padding:14px;border:0;border-radius:12px;background:#0b6b62;color:#fff;cursor:pointer}
 .rem{margin-top:12px;padding:10px 16px;border-radius:10px;background:light-dark(#fff1e0,#3a2410);color:light-dark(#b23c00,#ffb070);font-weight:800;font-size:clamp(19px,2.4vw,24px);line-height:1.3;white-space:pre-line}
+.sub .resp.dropon{outline:3px dashed var(--teal);outline-offset:4px;background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:10px}
+html.fon .sub .resp{border:1.5px dashed var(--line);border-radius:10px;padding:4px 14px}
 .sub .resp{text-align:center;font-size:clamp(20px,2.6vw,26px);color:var(--ink);line-height:1.2;white-space:nowrap}
 @media(max-width:700px){.sub{grid-template-columns:minmax(0,1fr)}.sub .resp{margin-top:6px}}
 .bar{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card,transparent)}
@@ -978,6 +980,10 @@ function respForm(){if(staff||!raw||!model)return;const el=$('#person');el.hidde
  <form class="rsf"><input class="rs1" list="allnames" autocomplete="off" placeholder="אחראי/ת" value="${esc(cur[0]||'')}"><input class="rs2" list="allnames" autocomplete="off" placeholder="שני/ה (לא חובה)" value="${esc(cur[1]||'')}"><button class="btn pri" type="submit">שמירה</button></form>`;
  knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.rs1')?.focus(),50)}
 $('#respedit').addEventListener('click',respForm);
+/* a name dropped on (or picked for) אחראי: replaces the person in charge; the person stays free and can also have a place */
+function respSet(n){if(staff||!raw||!model)return;const cur=model.resp||[];if(cur.length===1&&cur[0]===n){say(n+' כבר אחראי/ת היום.');return}
+ snap();let row=raw.rows.find(r=>!r.s&&r.l==='אחראי');if(!row){row={t:'',l:'אחראי',s:0,p:raw.dates.map(()=>[])};raw.rows.unshift(row)}
+ row.p[day]=[{n}];$('#person').hidden=true;afterEdit(null);say('אחראי: '+n+(cur.length&&!cur.includes(n)?' (במקום '+cur.join(' · ')+')':''))}
 $('#person').addEventListener('submit',e=>{const f=e.target.closest('.rsf');if(!f||staff)return;e.preventDefault();
  const ns=[...new Set([f.querySelector('.rs1').value,f.querySelector('.rs2').value].map(clean).filter(Boolean))];
  snap();let row=raw.rows.find(r=>!r.s&&r.l==='אחראי');if(!row){row={t:'',l:'אחראי',s:0,p:raw.dates.map(()=>[])};raw.rows.unshift(row)}
@@ -2407,17 +2413,19 @@ function fchipDown(e){const c=e.target.closest('.fchip');if(!c||staff||e.button>
  drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch'};
  if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},280)}
 let drg=null;
-function dropTarget(x,y){const el=document.elementFromPoint(x,y);const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt):not(.addedit)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
+function dropTarget(x,y){const el=document.elementFromPoint(x,y);{const rs=!staff&&el&&el.closest('.sub .resp');if(rs)return {row:rs,t:{resp:1},l:'אחראי'}}const row=el&&el.closest('#board .row');if(!row)return null;const b=row.querySelector('.addp:not(.addnt):not(.addedit)');if(!b)return null;return {row,t:b.dataset.k?{k:b.dataset.k}:{i:+b.dataset.i,r:b.dataset.r===''?null:+b.dataset.r},l:b.dataset.l}}
 function drgMove(x,y){const g=drg.g;g.style.left=(x+12)+'px';g.style.top=(y+12)+'px';const t=dropTarget(x,y);
  if(drg.src){const el=document.elementFromPoint(x,y);drg.back=!!(el&&el.closest('#dayside,#fside'));$('#dayside').classList.toggle('dropon',drg.back);$('#fside')?.classList.toggle('dropon',drg.back)}
- document.querySelectorAll('#board .row.dropon').forEach(r=>{if(!t||r!==t.row)r.classList.remove('dropon')});if(t)t.row.classList.add('dropon');drg.t=t;drg.y=y}
+ document.querySelectorAll('#board .row.dropon,.sub .resp.dropon').forEach(r=>{if(!t||r!==t.row)r.classList.remove('dropon')});if(t)t.row.classList.add('dropon');drg.t=t;drg.y=y}
 function drgStart(x,y){drg.on=true;const g=document.createElement('div');g.className='dragg';g.textContent=drg.n;document.body.appendChild(g);drg.g=g;drgMove(x,y);
  const tick=()=>{if(!drg||!drg.on)return;const y=drg.y;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);drg.raf=requestAnimationFrame(tick)};drg.raf=requestAnimationFrame(tick)}
-function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon').forEach(r=>r.classList.remove('dropon'));$('#dayside').classList.remove('dropon');$('#fside')?.classList.remove('dropon');
+function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon,.sub .resp.dropon').forEach(r=>r.classList.remove('dropon'));$('#dayside').classList.remove('dropon');$('#fside')?.classList.remove('dropon');
  if(d.src){d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);if(!drop||staff)return;
+  if(d.t&&d.t.t.resp){respSet(d.n);return}
   if(d.back){snap();edRemove(d.n,d.src);afterEdit(null);say(d.n+' הוחזר/ה לרשימת הפנויים.');return}
   if(d.t&&!(d.t.t.i===d.src.i&&d.t.t.r===d.src.r)){snap();edRemove(d.n,d.src);edAdd(d.n,d.t.t);afterEdit(null);statusWarn(d.n).catch(()=>{});say(d.n+' הועבר/ה ל'+d.t.l+'.')}return}
  d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);
+ if(drop&&d.t&&!staff&&d.t.t.resp){respSet(d.n);return}
  if(drop&&d.t&&!staff){snap();edAdd(d.n,d.t.t);afterEdit(null);statusWarn(d.n).catch(()=>{});say(d.n+' שובץ/ה ב'+d.t.l+'.')}}
 $('#dayside').addEventListener('pointerdown',fchipDown);
 /* remove one occurrence of a name from a place (row i, room r) */
@@ -2452,8 +2460,8 @@ $('#nokmsh').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 $('#dayside').addEventListener('click',e=>{if(e.target.id==='tplfromday'){tplFromDraft();return}const b=e.target.closest('.fchip');if(!b||staff||b.dataset.dragged)return;freePick(b.dataset.n)});
 function freePick(n){
  const el=$('#person');el.hidden=false;el._fname=n;const T=edTargets(),G=[...new Set(T.map(t=>t.g))].filter(g=>g!=='סטטוס צוות');
- el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(n)}</h3><p class="nrh">לשבץ ב:</p><select class="fsel btn" style="width:100%"><option value="">בחרו מקום…</option>${G.map(g=>`<optgroup label="${esc(g)}">${T.map((t,k)=>t.g===g?`<option value="${k}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('')}</select>`;
- el.querySelector('.fsel').addEventListener('change',ev=>{const t=T[+ev.target.value];if(!t)return;snap();edAdd(n,t);afterEdit(n)})}
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(n)}</h3><p class="nrh">לשבץ ב:</p><select class="fsel btn" style="width:100%"><option value="">בחרו מקום…</option><option value="resp">⭐ אחראי</option>${G.map(g=>`<optgroup label="${esc(g)}">${T.map((t,k)=>t.g===g?`<option value="${k}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('')}</select>`;
+ el.querySelector('.fsel').addEventListener('change',ev=>{if(ev.target.value==='resp'){respSet(n);return}const t=T[+ev.target.value];if(!t)return;snap();edAdd(n,t);afterEdit(n)})}
 
 /* ---------- stage 3: weekly templates of places of work (config/tpl) ---------- */
 const TPL_SECS=[['rooms','חדרי ניתוח'],['recovery','התאוששות'],['day','אשפוז יום'],['icu','טיפול נמרץ'],['services','אתרי חוץ']];
