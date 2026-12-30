@@ -1162,9 +1162,12 @@ async function publish(){
  const b=$('#pub'); b.disabled=true; say('מפרסם…');
  try{
   const iso=model.iso;
+  /* the greeting needs the birthday list, which opens only with the department code on this device */
+  if(!BDAY){bdTried=false;await bdLoad().catch(()=>{})}
   const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   /* who changed since the last published version: their phones show a personal "your place changed" notice */
   if(idx.some(x=>x.iso===iso)){try{const r0=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});if(r0.ok){const f0=await r0.json(),o=JSON.parse(f0.fields.data.stringValue),prev=o.me||null;
+   if(!BDAY&&!raw.bdx&&o.bd)p.bd=o.bd;
    if(prev){const ch={};for(const n of new Set([...Object.keys(prev),...Object.keys(p.me)]))if((prev[n]||'')!==(p.me[n]||''))ch[n]=prev[n]||'';if(Object.keys(ch).length)p.chg=ch}
    /* change log for the other admins: what changed and who did it */
    const L=[];if(prev)for(const n of Object.keys(p.chg||{}).sort((a,b)=>a.localeCompare(b,'he')))L.push(n+': '+(prev[n]||'לא בסידור')+' ← '+(p.me[n]||'לא בסידור'));else L.push('הסידור עודכן (אין פירוט לגרסה הקודמת)');
@@ -1181,7 +1184,7 @@ async function publish(){
   if(fields.ops){opsEnc[iso]=fields.ops.stringValue; if(opsPend[iso]){opsPlain[iso]=opsBuild(opsPend[iso],model);delete opsPend[iso]} opsReview()}
   try{opsNote+=await nokMark(iso)}catch(_){}
   if(raw.dk===iso){clearTimeout(DRS.t);delete raw.dk;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsMark('');drsDrop(iso)}
-  cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
+  if(!BDAY)opsNote+=' · 🎂 ברכות יום הולדת לא נבדקו: במכשיר הזה לא הוזן קוד המחלקה'+(p.bd?' (נשארה הברכה מהפרסום הקודם)':'');cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
   if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה'+opsNote) }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.'+opsNote) } }
   if(opsPend[iso]){ /* the operations were not saved with the schedule: keep the warning next to the save button */
    opsReview();const om=$('#opsmsg');if(om){om.textContent='⚠ הסידור פורסם, אבל תוכנית הניתוחים עדיין לא נשמרה. הזינו את קוד המחלקה ולחצו ״שמירת הניתוחים לצוות״.';$('#opsrev').scrollIntoView({block:'center'});const c=$('#opscode');if(c)c.focus()}}
