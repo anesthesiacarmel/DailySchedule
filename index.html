@@ -2073,7 +2073,7 @@ async function nokLoad(y,m){if(NK.ops.length){clearTimeout(NK.timer);await nokSa
  if(!Object.keys(roles||{}).length)await loadVac().catch(()=>{});
  nokDraw(); if(NK.M)for(const p of NK.M.st.filter(p=>nokGone(p.n)))nokDo({t:'del',n:p.n}); mshInfo()}
 async function mshInfo(){const el=$('#nokmshinfo');if(!el)return;const y=NK.y,m=NK.m;el.textContent='';const S=await mshCached(y,m,true);if(NK.y!==y||NK.m!==m)return;
- el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
+ el.innerHTML=S?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y}: נטען ${S.at?new Date(S.at).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}${S.file?' · '+esc(S.file):''}<br><small>עמודות בקובץ: ${esc((S.cols||[]).join(' · '))}</small>`:(()=>{const t=new Date(),far=(y*12+m)-(t.getFullYear()*12+t.getMonth()+1)>1;return far?`📅 קובץ משמרות ל${NOK_MON[m-1]} ${y} עוד לא נטען (נטען כשיהיה מוכן)`:`<span class="bad">⚠︎ לא נטען קובץ משמרות ל${NOK_MON[m-1]} ${y}</span>`})()}
 /* required specialists / residents per weekday (Sunday first), kept encrypted in config/nokreq */
 const NOK_RQ_DEF={m:[23,20,21,21,20,4,3],t:[17,16,18,16,19,8,3]};
 async function nokRqGet(){try{const f=await cfgGetEnc('nokreq');return {W:f.M||NOK_RQ_DEF,ut:f.ut}}catch(_){return {W:NOK_RQ_DEF,ut:null}}}
