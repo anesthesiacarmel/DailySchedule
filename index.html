@@ -2202,9 +2202,9 @@ function nokCell(td){const M=NK.M,n=td.dataset.p,d=+td.dataset.d,p=M.st.find(q=>
  const ok=()=>{const t=clean($('#nknt').value),as=$('#nkas').checked&&cv==='1';if(cv!==v)nokDo({t:'c',n,d,v:cv});if(t!==nt)nokDo({t:'nt',n,d,v:t});if(as!==!!a&&cv==='1')nokDo({t:'a',n,d,v:as});nokPopClose()};
  $('#nkok').onclick=ok;$('#nknt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
  P.querySelector('.nkr').ontoggle=()=>{const r=P.getBoundingClientRect();if(r.bottom>innerHeight-8)P.style.top=Math.max(8,innerHeight-8-P.offsetHeight)+'px'};
- $('#nkrc').value=v&&v!=='1'?v:'ח';$('#nkr1').onchange=()=>{if($('#nkr2').value<$('#nkr1').value)$('#nkr2').value=$('#nkr1').value};
+ $('#nkrc').value=v&&v!=='1'?v:'ח';$('#nkrc').onchange=()=>{const c=$('#nkrc').value;$('#nkro').checked=c==='1'||c===''};$('#nkr1').onchange=()=>{if($('#nkr2').value<$('#nkr1').value)$('#nkr2').value=$('#nkr1').value};
  $('#nkrgo').onclick=async()=>{const c=$('#nkrc').value,a1=$('#nkr1').value,a2=$('#nkr2').value,m=P.querySelector('.nkrm');if(!a1||!a2||a2<a1){m.textContent='בדקו את התאריכים';return}
-  m.textContent='ממלא…';try{const r=await nokRange(n,c,a1,a2,$('#nkrw').checked,$('#nkro').checked);nokPopClose();const nm=$('#nokmsg');if(nm)nm.textContent=n+': '+r}catch(e){m.textContent='שגיאה: '+(e.message||e)}}}
+  m.textContent='ממלא…';try{const r=await nokRange(n,c,a1,a2,$('#nkrw').checked,$('#nkro').checked);if(!r.done){m.textContent=r.msg+(r.kept&&!$('#nkro').checked?' – כדי לשנות אותם סמנו «לדרוס גם ימים עם סטטוס אחר».':'');return}nokPopClose();const nm=$('#nokmsg');if(nm)nm.textContent=n+': '+r.msg}catch(e){m.textContent='שגיאה: '+(e.message||e)}}}
 /* one status over a range of dates (may cross months): this month through the open sheet, other months straight to their sheets */
 async function nokRange(n,c,a1,a2,wk,ow){const byM=new Map();let x=new Date(a1+'T12:00');const e=new Date(a2+'T12:00');
  for(let i=0;i<400&&x<=e;i++){const wd=x.getDay();if(wk||(wd!==5&&wd!==6)){const k=x.getFullYear()+'-'+(x.getMonth()+1);(byM.get(k)||byM.set(k,{y:x.getFullYear(),m:x.getMonth()+1,D:[]}).get(k)).D.push(x.getDate())}x.setDate(x.getDate()+1)}
@@ -2217,7 +2217,7 @@ async function nokRange(n,c,a1,a2,wk,ow){const byM=new Map();let x=new Date(a1+'
    for(const d of D){const v=p.c[d-1]||'';if(v===c)continue;if(!ow&&!free(v)){k0++;continue}ops.push({t:'c',n:p.n,d,v:c,by,at:Date.now()})}
    if(!ops.length){kept+=k0;ok=true;break}for(const o of ops)nokApply(f.M,o);
    try{await nokPut(f.M,f.ut);delete NOKC[nokKey(y,m)];syncAfterFile(y,m);done+=ops.length;kept+=k0;ok=true}catch(er){if(!er.conflict)throw er}}}
- return '✓ סומנו '+done+' ימים «'+(c||'ריק')+'»'+(kept?' · '+kept+' ימים עם סטטוס אחר לא שונו':'')+(miss.length?' · לא נמצא גיליון: '+miss.join(', '):'')}
+ if(!done&&!kept)return {done,kept,msg:'אין מה לשנות: בכל הימים בטווח כבר «'+(c||'ריק')+'»'+(miss.length?' · לא נמצא גיליון: '+miss.join(', '):'')};return {done,kept,msg:(done?'✓ ':'')+'סומנו '+done+' ימים «'+(c||'ריק')+'»'+(kept?' · '+kept+' ימים עם סטטוס אחר לא שונו':'')+(miss.length?' · לא נמצא גיליון: '+miss.join(', '):'')}}
 function nokText(at,title,val,help,save,extra){nokPop(`<h4>${esc(title)}</h4><input id="nktx" maxlength="200" value="${esc(val)}" placeholder="${esc(help)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button>${extra||''}</div>`,at);
  const ok=()=>{save(clean($('#nktx').value));nokPopClose()};$('#nkok').onclick=ok;$('#nktx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
 $('#nokbtn').addEventListener('click',nokOpen);
