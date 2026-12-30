@@ -2204,7 +2204,7 @@ function nokCell(td){const M=NK.M,n=td.dataset.p,d=+td.dataset.d,p=M.st.find(q=>
  P.querySelector('.nkr').ontoggle=()=>{const r=P.getBoundingClientRect();if(r.bottom>innerHeight-8)P.style.top=Math.max(8,innerHeight-8-P.offsetHeight)+'px'};
  $('#nkrc').value=v&&v!=='1'?v:'ח';$('#nkr1').onchange=()=>{if($('#nkr2').value<$('#nkr1').value)$('#nkr2').value=$('#nkr1').value};
  $('#nkrgo').onclick=async()=>{const c=$('#nkrc').value,a1=$('#nkr1').value,a2=$('#nkr2').value,m=P.querySelector('.nkrm');if(!a1||!a2||a2<a1){m.textContent='בדקו את התאריכים';return}
-  m.textContent='ממלא…';try{m.textContent=await nokRange(n,c,a1,a2,$('#nkrw').checked,$('#nkro').checked)}catch(e){m.textContent='שגיאה: '+(e.message||e)}}}
+  m.textContent='ממלא…';try{const r=await nokRange(n,c,a1,a2,$('#nkrw').checked,$('#nkro').checked);nokPopClose();const nm=$('#nokmsg');if(nm)nm.textContent=n+': '+r}catch(e){m.textContent='שגיאה: '+(e.message||e)}}}
 /* one status over a range of dates (may cross months): this month through the open sheet, other months straight to their sheets */
 async function nokRange(n,c,a1,a2,wk,ow){const byM=new Map();let x=new Date(a1+'T12:00');const e=new Date(a2+'T12:00');
  for(let i=0;i<400&&x<=e;i++){const wd=x.getDay();if(wk||(wd!==5&&wd!==6)){const k=x.getFullYear()+'-'+(x.getMonth()+1);(byM.get(k)||byM.set(k,{y:x.getFullYear(),m:x.getMonth()+1,D:[]}).get(k)).D.push(x.getDate())}x.setDate(x.getDate()+1)}
