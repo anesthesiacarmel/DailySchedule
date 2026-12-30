@@ -411,7 +411,9 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .lnk{font:inherit;font-size:13px;color:var(--teal);background:none;border:0;padding:0;cursor:pointer;font-weight:700}
 .nklg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}.nklg span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;position:relative}.nklg .hn{padding-inline-start:14px}
 #nokpop{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.25);padding:12px 14px}
-#nokpop h4{margin:0 26px 8px 0;font-size:15px}#nokpop .x{position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mute)}
+#nokpop h4{margin:0 26px 8px 0;font-size:15px}
+#nokpop{max-height:calc(100vh - 16px);overflow:auto}
+#nokpop .nkr{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}#nokpop .nkr summary{cursor:pointer;font-weight:700;color:var(--teal)}#nokpop .nkr .nkrd{display:grid;grid-template-columns:1fr 1fr;gap:6px}#nokpop .nkr label{font-size:13px;display:block}#nokpop .nkr .ck{margin-top:6px}#nokpop .nkr select{width:100%;font:inherit;font-size:16px;margin-top:8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}#nokpop .nkr .btn{width:100%;margin-top:8px}#nokpop .nkrm{font-size:13px;margin:6px 0 0}#nokpop .x{position:absolute;top:6px;left:8px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mute)}
 .nkc{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.nkc button{font:inherit;font-weight:700;font-size:14px;min-height:38px;border:1px solid var(--line);border-radius:7px;cursor:pointer;color:inherit;background:var(--chip)}
 .nkc button.k1,.nkc button.k0{background:var(--chip)}.nkc button.on{outline:3px solid var(--teal);outline-offset:-2px}
 #nokpop input:not([type=checkbox]){width:100%;font:inherit;font-size:16px;margin-top:8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink)}
@@ -2190,11 +2192,32 @@ const nokPopClose=()=>{$('#nokpop').hidden=true};
 function nokCell(td){const M=NK.M,n=td.dataset.p,d=+td.dataset.d,p=M.st.find(q=>q.n===n);if(!p)return;const v=p.c[d-1]||'',nt=(p.nt&&p.nt[d])||'',a=p.a&&p.a.includes(d);
  nokPop(`<h4>${esc(n)} · ${'אבגדהוש'[new Date(M.y,M.m-1,d).getDay()]}׳ ${d}/${M.m}</h4><div class="nkc">${NOK_CODES.map(c=>`<button type="button" class="${NOK_CLS[c]}${c===v?' on':''}" data-c="${c}" title="${NOK_NAMES[c]}">${c}</button>`).join('')}<button type="button" data-c="" title="ריק"${!v?' class="on"':''}>∅</button></div>
  <label class="ck nka"><input type="checkbox" id="nkas"${a?' checked':''}${v!=='1'?' disabled':''}> כבר משובץ (ירוק)</label>
- <input id="nknt" maxlength="200" placeholder="הערה לעובד ליום הזה" value="${esc(nt)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button></div><p class="nokh">${esc(NOK_NAMES[v]||'')}</p>`,td);
+ <input id="nknt" maxlength="200" placeholder="הערה לעובד ליום הזה" value="${esc(nt)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button></div><p class="nokh">${esc(NOK_NAMES[v]||'')}</p>
+ <details class="nkr"><summary>📅 מילוי טווח תאריכים…</summary><select id="nkrc" aria-label="סטטוס">${NOK_CODES.filter(c=>c!=='1').concat(['1']).map(c=>`<option value="${c}">${c} · ${esc(NOK_NAMES[c])}</option>`).join('')}<option value="">∅ · ריק</option></select>
+ <div class="nkrd"><label>מתאריך<input type="date" id="nkr1" value="${nokIso(M.y,M.m,d)}"></label><label>עד תאריך<input type="date" id="nkr2" value="${nokIso(M.y,M.m,d)}"></label></div>
+ <label class="ck"><input type="checkbox" id="nkrw"> גם שישי ושבת</label><label class="ck"><input type="checkbox" id="nkro"> לדרוס גם ימים עם סטטוס אחר</label>
+ <button class="btn pri" id="nkrgo" type="button">מילוי</button><p class="nkrm" aria-live="polite"></p></details>`,td);
  let cv=v;const P=$('#nokpop');
  P.querySelectorAll('.nkc button').forEach(b=>b.onclick=()=>{cv=b.dataset.c;P.querySelectorAll('.nkc button').forEach(x=>x.classList.toggle('on',x===b));$('#nkas').disabled=cv!=='1';P.querySelector('.nokh').textContent=NOK_NAMES[cv]||'';if($('#nknt').value===nt&&cv!==v&&!a){nokDo({t:'c',n,d,v:cv});nokPopClose()}});
  const ok=()=>{const t=clean($('#nknt').value),as=$('#nkas').checked&&cv==='1';if(cv!==v)nokDo({t:'c',n,d,v:cv});if(t!==nt)nokDo({t:'nt',n,d,v:t});if(as!==!!a&&cv==='1')nokDo({t:'a',n,d,v:as});nokPopClose()};
- $('#nkok').onclick=ok;$('#nknt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
+ $('#nkok').onclick=ok;$('#nknt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};
+ P.querySelector('.nkr').ontoggle=()=>{const r=P.getBoundingClientRect();if(r.bottom>innerHeight-8)P.style.top=Math.max(8,innerHeight-8-P.offsetHeight)+'px'};
+ $('#nkrc').value=v&&v!=='1'?v:'ח';$('#nkr1').onchange=()=>{if($('#nkr2').value<$('#nkr1').value)$('#nkr2').value=$('#nkr1').value};
+ $('#nkrgo').onclick=async()=>{const c=$('#nkrc').value,a1=$('#nkr1').value,a2=$('#nkr2').value,m=P.querySelector('.nkrm');if(!a1||!a2||a2<a1){m.textContent='בדקו את התאריכים';return}
+  m.textContent='ממלא…';try{m.textContent=await nokRange(n,c,a1,a2,$('#nkrw').checked,$('#nkro').checked)}catch(e){m.textContent='שגיאה: '+(e.message||e)}}}
+/* one status over a range of dates (may cross months): this month through the open sheet, other months straight to their sheets */
+async function nokRange(n,c,a1,a2,wk,ow){const byM=new Map();let x=new Date(a1+'T12:00');const e=new Date(a2+'T12:00');
+ for(let i=0;i<400&&x<=e;i++){const wd=x.getDay();if(wk||(wd!==5&&wd!==6)){const k=x.getFullYear()+'-'+(x.getMonth()+1);(byM.get(k)||byM.set(k,{y:x.getFullYear(),m:x.getMonth()+1,D:[]}).get(k)).D.push(x.getDate())}x.setDate(x.getDate()+1)}
+ const by=(ADMN&&ADMN[myName()])||myName()||'מנהל/ת',free=v=>v===''||v==='1';let done=0,kept=0;const miss=[];
+ for(const {y,m,D} of byM.values()){
+  if(NK.M&&NK.y===y&&NK.m===m){const p=NK.M.st.find(q=>q.n===n);if(!p){miss.push(NOK_MON[m-1]+' (אין שורה)');continue}
+   for(const d of D){const v=p.c[d-1]||'';if(v===c)continue;if(!ow&&!free(v)){kept++;continue}nokDo({t:'c',n,d,v:c});done++}continue}
+  let ok=false;for(let t=0;t<3&&!ok;t++){let f;try{f=await nokGet(y,m)}catch(_){f=null}if(!f||!f.M){miss.push(NOK_MON[m-1]+' '+y);break}
+   const p=f.M.st.find(q=>phNorm(q.n)===phNorm(n));if(!p){miss.push(NOK_MON[m-1]+' (אין שורה)');break}let k0=0;const ops=[];
+   for(const d of D){const v=p.c[d-1]||'';if(v===c)continue;if(!ow&&!free(v)){k0++;continue}ops.push({t:'c',n:p.n,d,v:c,by,at:Date.now()})}
+   if(!ops.length){kept+=k0;ok=true;break}for(const o of ops)nokApply(f.M,o);
+   try{await nokPut(f.M,f.ut);delete NOKC[nokKey(y,m)];syncAfterFile(y,m);done+=ops.length;kept+=k0;ok=true}catch(er){if(!er.conflict)throw er}}}
+ return '✓ סומנו '+done+' ימים «'+(c||'ריק')+'»'+(kept?' · '+kept+' ימים עם סטטוס אחר לא שונו':'')+(miss.length?' · לא נמצא גיליון: '+miss.join(', '):'')}
 function nokText(at,title,val,help,save,extra){nokPop(`<h4>${esc(title)}</h4><input id="nktx" maxlength="200" value="${esc(val)}" placeholder="${esc(help)}"><div class="nkb"><button class="btn pri" id="nkok" type="button">שמירה</button>${extra||''}</div>`,at);
  const ok=()=>{save(clean($('#nktx').value));nokPopClose()};$('#nkok').onclick=ok;$('#nktx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
 $('#nokbtn').addEventListener('click',nokOpen);
