@@ -2352,11 +2352,13 @@ async function draftBuild(iso){const [y,m,d]=iso.split('-').map(Number),wd=new D
  else warn.push('אין תבנית ואין סידור קודם ליום '+DAYS[wd]+' – מקומות העבודה ריקים. הגדירו תבנית ב״🧩 תבניות״ או הוסיפו עם ״+ מקום עבודה חדש״');
  /* statuses and extra places from the attendance sheet */
  const notes=[];let rem='',dn='';
+ /* Friday and Saturday: the ICU is run by the on-call doctors only (תורנים/כוננים), so its places are not in the draft */
+ if(wd===5||wd===6){const n0=rows.length;for(let i=rows.length-1;i>=0;i--)if(!rows[i].s&&/^טיפול נמרץ/.test(rows[i].l))rows.splice(i,1);if(rows.length<n0)log.push('טיפול נמרץ: לא בטיוטה ביום '+DAYS[wd]+' (רק תורנים וכוננים)')}
  if(N){const di=d-1;const st={};
   for(const p of N.st){const v=p.c[di]||'';let L=NOK2ST[v];if(v==='0'&&p.nt&&/תורנות/.test(p.nt[d]||''))L='ימי אפס';
       if(L)(st[L]=st[L]||[]).push({n:p.n})}
   for(const L in st)rows.push({t:'ב"ח יום',l:L,s:0,p:[st[L]]});
-  const icuP=N.st.filter(p=>p.c[di]==='1'&&(ICU_FIXED.includes(p.n)||/icu/i.test(p.mn||'')));
+  const icuP=wd===5||wd===6?[]:N.st.filter(p=>p.c[di]==='1'&&(ICU_FIXED.includes(p.n)||/icu/i.test(p.mn||'')));
   if(icuP.length){let r=rows.find(r=>!r.s&&/^טיפול נמרץ/.test(r.l));if(!r){r={t:'חדרים',l:'טיפול נמרץ כללי',s:0,p:[[]],keep:1};rows.push(r)}
    for(const p of icuP)if(!r.p[0].some(q=>q.n===p.n))r.p[0].push({n:p.n});log.push('טיפול נמרץ: '+icuP.map(p=>p.n).join(', '))}
   for(const e of N.ex)if(e.d.includes(d)){let r=exMatch(rows,e.l);if(!r){r={t:'חדרים',l:e.l,s:0,p:[[]],keep:1,add:1};rows.push(r)}r.need=1;const xt=e.nt&&e.nt[d];if(xt&&!(r.xn&&r.xn['0']))r.xn={...(r.xn||{}),'0':xt};notes.push('מסימה נוספת: '+e.l+(r.l!==e.l?' → '+r.l:'')+(xt?' ('+xt+')':''))}
