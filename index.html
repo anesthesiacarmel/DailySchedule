@@ -2607,12 +2607,17 @@ function drsTouch(){if(!raw||staff)return;if(!raw.dk){if(!model||!isoOk(model.is
 function drsMark(t){const e=$('#drsst');if(e)e.textContent=t;drsVBtn()}
 /* two saved drafts for one day: א׳ (config/drf-ISO) and ב׳ (config/drf-ISO~2) */
 const drsKey=(iso,v)=>iso+(v===2?'~2':''),drsVName=v=>v===2?'טיוטה ב׳':'טיוטה א׳';
-function drsVBtn(){const b=$('#drsv');if(!b)return;const on=!staff&&raw&&raw.dk&&isoOk(raw.dk);b.hidden=!on;if(!on)return;
- const L=DRS.idx||{},other=raw.dv===2?drsKey(raw.dk,1):drsKey(raw.dk,2);b.textContent=raw.dv===2?'📄 לעבור לטיוטה א׳':L[other]?'📑 לעבור לטיוטה ב׳':'📑 טיוטה ב׳ ליום הזה';b.title='שתי טיוטות לאותו יום – אפשר לעבור ביניהן ולפרסם את אחת מהן'}
-$('#drsv').addEventListener('click',async()=>{if(!raw||!raw.dk)return;clearTimeout(DRS.t);await drsSave();const iso=raw.dk,L=await drsIndex(),toB=raw.dv!==2,k=drsKey(iso,toB?2:1);
+function drsVBtn(){const b=$('#drsv');if(!b)return;const dk=raw&&(raw.dk||(model&&isoOk(model.iso)&&model.iso));const on=!staff&&dk&&isoOk(dk);b.hidden=!on;if(!on)return;
+ const L=DRS.idx||{},other=raw.dv===2?drsKey(dk,1):drsKey(dk,2);b.textContent=raw.dv===2?'📄 לעבור לטיוטה א׳':L[other]?'📑 לעבור לטיוטה ב׳':'📑 טיוטה ב׳ ליום הזה';b.title='שתי טיוטות לאותו יום – אפשר לעבור ביניהן ולפרסם את אחת מהן'}
+$('#drsv').addEventListener('click',async()=>{if(!raw)return;let fresh=false;
+ if(!raw.dk){if(!model||!isoOk(model.iso))return;const L0=await drsIndex();if(L0[drsKey(model.iso,2)]){if(undoStack.length&&!confirm('השינויים בסידור הפתוח לא נשמרו ויוחלפו בטיוטה ב׳. להמשיך?'))return;drsOpen(drsKey(model.iso,2));return}
+  if(L0[model.iso]){say('ליום הזה כבר יש טיוטה א׳ שמורה – פתחו אותה מ״🗓️ טיוטת יום״ ואז «טיוטה ב׳»',1);return}
+  if(!confirm('הסידור הפתוח ל'+model.iso.split('-').reverse().join('/')+' יישמר כ״טיוטה א׳״ (כמו שהוא עכשיו), וייפתח העתק שלו כ״טיוטה ב׳״ לשינויים.\n\nהסידור שכבר פורסם לצוות לא משתנה עד שתפרסמו אחת מהטיוטות.'))return;
+  raw.dk=model.iso;delete raw.dv;fresh=true}
+ clearTimeout(DRS.t);await drsSave();const iso=raw.dk,L=await drsIndex(),toB=raw.dv!==2,k=drsKey(iso,toB?2:1);
  if(L[k]){drsOpen(k);return}
  if(!toB){say('לטיוטה א׳ אין גרסה שמורה',1);return}
- if(!confirm('ליצור טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' כהעתק של הטיוטה הפתוחה?\n\nטיוטה א׳ נשארת שמורה כמו שהיא, ואפשר לעבור ביניהן בכל רגע ולפרסם את אחת מהן.'))return;
+ if(!fresh&&!confirm('ליצור טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' כהעתק של הטיוטה הפתוחה?\n\nטיוטה א׳ נשארת שמורה כמו שהיא, ואפשר לעבור ביניהן בכל רגע ולפרסם את אחת מהן.'))return;
  raw=JSON.parse(JSON.stringify(raw));raw.dv=2;undoStack=[];$('#undo').hidden=true;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
  DRS.ut[k]=undefined;await drsSave(true);render();pubStatus();say('נוצרה טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' – כל שינוי בה נשמר לבד. טיוטה א׳ שמורה כמו שהייתה.')});
 async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=drsKey(raw.dk,raw.dv),key='drf-'+iso;
