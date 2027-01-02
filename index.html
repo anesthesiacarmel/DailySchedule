@@ -1195,7 +1195,7 @@ function showStaff(){
  else { raw=null; render(); $('#loading').textContent='אין סידור שפורסם.'; $('#foot').textContent='' }
 }
 function startAdmin(){
- staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#setbox').hidden=false; fbRefresh(); pushState(); setTimeout(achCheck,1500); setTimeout(()=>admPushAsk().catch(()=>{}),4000);
+ staff=false; document.documentElement.classList.add('admin'); $('#nck').hidden=false; $('#setbox').hidden=false; fbRefresh(); pushState(); setTimeout(achCheck,1500); setTimeout(()=>drsFresh(),1200); setTimeout(()=>admPushAsk().catch(()=>{}),4000);
  $('#adm').hidden=true; $('#print').hidden=false; $('#foot').textContent='';
  try{const c=JSON.parse(localStorage.getItem(LSC)||'null'); cal=calOk(c)?c:CAL0}catch(_){cal=CAL0}
  raw=null; try{const s=localStorage.getItem(LS); if(s) raw=JSON.parse(s)}catch(e){}
@@ -2655,7 +2655,13 @@ const myName=()=>{try{return (JSON.parse(atob(auth.it.split('.')[1].replace(/-/g
 const drsWhen=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 async function drsIndex(fn){for(let k=0;k<4;k++){const g=await cfgGetEnc('drafts');const L=g.M||{};if(!fn){DRS.idx=L;return L}fn(L);try{await cfgPutEnc('drafts',L,g.ut);DRS.idx=L;return L}catch(e){if(!e.conflict)throw e}}throw new Error('conflict')}
 /* called after every change of an open saved draft */
-function drsTouch(){if(!raw||staff)return;if(!raw.dk){if(!model||!isoOk(model.iso))return;raw.dk=model.iso;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}}pubStatus();clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
+function drsTouch(){if(!raw||staff)return;DRS.last=Date.now();if(!raw.dk){if(!model||!isoOk(model.iso))return;raw.dk=model.iso;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}}pubStatus();clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
+/* the open draft may have been changed on another computer: take the saved version before going on here (never over edits not yet saved here) */
+async function drsFresh(){if(staff||!auth||!raw||!raw.dk||!isoOk(raw.dk)||DRS.busy||DRS.fr)return;const k=drsKey(raw.dk,raw.dv);if(DRS.t&&Date.now()-(DRS.last||0)<3000)return;
+ DRS.fr=true;try{const g=await cfgGetEnc('drf-'+k);if(!g.M||!raw||drsKey(raw.dk,raw.dv)!==k||DRS.busy||Date.now()-(DRS.last||0)<3000)return;
+  if(g.ut!==DRS.ut[k]){if(DRS.ut[k]===undefined||(g.M.at||0)>(DRS.at||0))drsOpen(k,g,true);else DRS.ut[k]=g.ut}}catch(_){}finally{DRS.fr=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drsFresh()});
+setInterval(()=>{if(!document.hidden&&Date.now()-(DRS.last||0)>20000)drsFresh()},60000);
 function drsMark(t){const e=$('#drsst');if(e)e.textContent=t;drsVBtn()}
 /* two saved drafts for one day: א׳ (config/drf-ISO) and ב׳ (config/drf-ISO~2) */
 const drsKey=(iso,v)=>iso+(v===2?'~2':''),drsVName=v=>v===2?'טיוטה ב׳':'טיוטה א׳';
@@ -2673,8 +2679,12 @@ $('#drsv').addEventListener('click',async()=>{if(!raw)return;let fresh=false;
  raw=JSON.parse(JSON.stringify(raw));raw.dv=2;undoStack=[];$('#undo').hidden=true;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
  DRS.ut[k]=undefined;await drsSave(true);render();pubStatus();say('נוצרה טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' – כל שינוי בה נשמר לבד. טיוטה א׳ שמורה כמו שהייתה.')});
 async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=drsKey(raw.dk,raw.dv),key='drf-'+iso;
- const doc={raw,note:clean($('#note').value),at:Date.now(),by:myName()};
- try{let ut=DRS.ut[iso];if(ut===undefined||force)ut=(await cfgGetEnc(key)).ut;
+ const doc={raw,note:clean($('#note').value),at:Date.now(),by:myName()};DRS.at=doc.at;
+ try{let ut=DRS.ut[iso];
+  if(ut===undefined&&!force){const g=await cfgGetEnc(key);ut=g.ut;
+   /* this computer never loaded the saved version and it is newer than ours: ask before writing over it */
+   if(g.M&&(g.M.at||0)>(DRS.at||0)&&confirm('ל'+drsVName(raw.dv)+' ל'+iso.slice(0,10).split('-').reverse().join('/')+' יש גרסה חדשה יותר (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+admLabel(g.M.by):'')+').\n\nאישור – לטעון אותה (מומלץ).\nביטול – לשמור את הגרסה שבמחשב הזה מעליה.')){DRS.busy=false;drsOpen(iso,g);return}}
+  else if(force)ut=(await cfgGetEnc(key)).ut;
   try{DRS.ut[iso]=await cfgPutEnc(key,doc,ut)}
   catch(e){if(!e.conflict)throw e;const g=await cfgGetEnc(key);
    if(g.M&&!confirm('מנהל/ת אחר/ת ('+(g.M.by||'?')+') שמר/ה שינויים בטיוטה ל'+iso.split('-').reverse().join('/')+' ב-'+drsWhen(g.M.at)+'.\n\nאישור – לטעון את הגרסה שלו/ה (השינויים האחרונים שלכם כאן יאבדו).\nביטול – לשמור את הגרסה שלכם מעליה.')){DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
@@ -2682,10 +2692,11 @@ async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=tru
   await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ '+drsVName(raw.dv)+' נשמרה '+drsWhen(doc.at))}
  catch(e){drsMark('');say('⚠︎ הטיוטה לא נשמרה: '+(e.message||e),1)}
  DRS.busy=false;if(DRS.again){DRS.again=false;drsSave()}}
-async function drsOpen(k,g){say('טוען טיוטה…');const iso=k.slice(0,10),v=k.endsWith('~2')?2:1;try{g=g||await cfgGetEnc('drf-'+k);if(!g.M)throw new Error('הטיוטה לא נמצאה');
-  raw=g.M.raw;raw.dk=iso;if(v===2)raw.dv=2;else delete raw.dv;DRS.ut[k]=g.ut;day=0;undoStack=[];$('#undo').hidden=true;
+async function drsOpen(k,g,quiet){if(!quiet)say('טוען טיוטה…');const iso=k.slice(0,10),v=k.endsWith('~2')?2:1;try{g=g||await cfgGetEnc('drf-'+k);if(!g.M)throw new Error('הטיוטה לא נמצאה');
+  raw=g.M.raw;raw.dk=iso;if(v===2)raw.dv=2;else delete raw.dv;DRS.ut[k]=g.ut;DRS.at=g.M.at||0;day=0;undoStack=[];$('#undo').hidden=true;
   try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=g.M.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}noteFor=null;
-  try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}$('#person').hidden=true;render();pubStatus();scrollTo(0,0);
+  try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}if(!quiet){$('#person').hidden=true;scrollTo(0,0)}render();pubStatus();
+  if(quiet){toast('🔄 '+drsVName(v)+' עודכנה לגרסה האחרונה (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+admLabel(g.M.by):'')+').');SYNCED.delete(iso);draftSync();return}
   say('נטענה '+drsVName(v)+' ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.');SYNCED.delete(iso);draftSync()}
  catch(e){say('לא ניתן לטעון את הטיוטה: '+(e.message||e),1)}}
 async function drsDrop(iso){if(!iso)return;try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)await fetch(CONFIG_URL+'/drf-'+iso+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}catch(_){}
