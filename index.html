@@ -398,6 +398,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .nkg th.dn::after{content:"";position:absolute;top:2px;left:2px;width:6px;height:6px;border-radius:50%;background:#e11d48}
 .k1{color:var(--teal)}.k0{color:var(--mute)}.kh{background:color-mix(in srgb,#2563eb 14%,var(--bg));color:light-dark(#1d4ed8,#93b4ff)}.km{background:var(--redbg);color:var(--red)}
 .kt{background:color-mix(in srgb,#7c3aed 14%,var(--bg));color:light-dark(#6d28d9,#c4a7ff)}.kl{background:color-mix(in srgb,#f59e0b 16%,var(--bg));color:light-dark(#b45309,#fbbf24)}.kx{background:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+.nkg td.un,.nklg .un{background:color-mix(in srgb,#f97316 32%,var(--bg));font-weight:800;color:light-dark(#7c2d12,#fed7aa)}
 .nkg td.as,.nklg .as{background:color-mix(in srgb,#16a34a 30%,var(--bg));font-weight:800;color:light-dark(#14532d,#bbf7d0)}
 .nkg td.hn::after,.nklg .hn::before{content:"";position:absolute;top:0;left:0;border:5px solid transparent;border-top-color:#e11d48;border-left-color:#e11d48}
 .nkg td.nkn.hn::after{display:none}
@@ -432,7 +433,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .or{font-size:13px;color:var(--mute)}
 .bkpw{color:var(--red);border-color:var(--red);font-weight:700}.bkpc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14.5px}.bkpc input{width:18px;height:18px}#person hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .drsl:empty{display:none}.drsl{margin-bottom:12px}.drsi{display:flex;gap:6px;margin:5px 0}.drsi .btn:first-child{flex:1;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.drsi small{font-size:12px;color:var(--mute);font-weight:400}
-#drsst{font-size:13px;color:var(--mute)}#drsst:empty{display:none}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
+#drsst{font-size:13px;color:var(--mute)}#drsst:empty{display:none}#drsv{font-size:13px;padding:4px 10px;min-height:0}.drf{display:flex;flex-direction:column;gap:10px}.drf input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);width:100%}.nrl0{display:flex;flex-direction:column;gap:4px;font-weight:600}
 @media print{#dayside{display:none!important}}
 #tpl{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:10px 14px 30px}
 #tpl>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:5}#tpl h2{margin:0;font-size:19px}
@@ -511,7 +512,7 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <a class="btn wa ao" id="wa" hidden target="_blank" rel="noopener">שליחה בוואטסאפ</a>
   </div>
   <div class="brow b2">
-  <span id="pubst"></span><span id="drsst" class="ao"></span><button type="button" id="emptyn" class="ao" hidden></button><span id="msg"></span><span class="sp"></span>
+  <span id="pubst"></span><span id="drsst" class="ao"></span><button type="button" id="drsv" class="btn ao" hidden></button><button type="button" id="emptyn" class="ao" hidden></button><span id="msg"></span><span class="sp"></span>
   <details class="pmenu ao" id="pmenu"><summary class="btn">🖨️ הדפסה ו-PDF ▾</summary><div class="dd">
    <button class="btn" id="print" type="button" hidden>🖨️ הדפסה</button>
    <button class="btn" id="pdf" type="button">⬇️ הורדת PDF ‏(A4)</button>
@@ -645,10 +646,10 @@ html.admin #board .nm{-webkit-user-select:none;user-select:none;-webkit-touch-ca
   <button class="btn" id="nokprev" type="button">→ הקודם</button><button class="btn" id="noknext" type="button">הבא ←</button><span class="nokjump"><select id="nokmsel" aria-label="חודש"></select><select id="nokysel" aria-label="שנה"></select></span>
   <label class="btn" for="nokfile">⬆️ ייבוא XLSX<input id="nokfile" type="file" accept=".xlsx,.xls" class="vh"></label><button class="btn" id="nokexp" type="button">⬇️ ייצוא XLSX</button><button class="btn" id="nokpt" type="button" aria-pressed="false">🎨 צביעה</button><button class="btn" id="nokrqw" type="button" title="מילוי נדרש מומחים ונדרש מתמחים לפי יום בשבוע">🧮 נדרש לפי ימים</button><label class="btn" for="nokmsh">⬆️ קובץ משמרות חודשי<input id="nokmsh" type="file" accept=".xls,.html,.htm" class="vh"></label>
   <button class="btn pri" id="nokclose" type="button">סגירה</button></header>
- <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = כבר משובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
+ <p class="nokh nklead">נגיעה בתא – קוד והערה לעובד. בכותרת התאריך – הערה לכל המחלקה. בשם העובד – הערה לחודש. ירוק = משובץ בסידור שפורסם, כתום = «1» אבל לא שובץ. השינויים נשמרים לבד.</p><p id="nokmshinfo" class="nokh"></p><p id="nokmsg" class="nokh" aria-live="polite"></p>
  <div id="nokpbar" hidden><span class="pth">🎨 בוחרים צבע ונוגעים: בתא – צובע אותו, בתאריך – את כל העמודה, בשם – את כל השורה. עם עכבר אפשר לגרור על כמה תאים. נגיעה שנייה באותו צבע – מוחקת.</span><span id="nokpsw"></span><button class="btn pri" id="nokpdone" type="button">סיום</button></div>
  <div id="nokgrid"></div>
- <div class="nklg"><span class="k1 as">1 משובץ</span><span class="k1"><b>1</b> עובד</span><span class="k0"><b>0</b> לא עובד</span><span class="kh"><b>ח</b> חופש</span><span class="km"><b>מ</b> מחלה</span><span class="kt"><b>ת</b> אחרי תורנות</span><span class="kl"><b>ל</b> לימודים</span><span class="kl"><b>ה</b> השתלמות</span><span class="kx"><b>ר</b> רוטציה</span><span class="kx"><b>חל</b> חל״ת</span><span class="kx"><b>מח</b> חלקיות משרה</span><span class="kx"><b>פ</b> פקולטה</span><span class="kx"><b>ס</b> סטודנטים</span><span class="kx"><b>צ</b> מילואים</span><span class="hn">הערה</span></div>
+ <div class="nklg"><span class="k1 as">1 משובץ</span><span class="k1 un">1 לא שובץ</span><span class="k1"><b>1</b> עובד</span><span class="k0"><b>0</b> לא עובד</span><span class="kh"><b>ח</b> חופש</span><span class="km"><b>מ</b> מחלה</span><span class="kt"><b>ת</b> אחרי תורנות</span><span class="kl"><b>ל</b> לימודים</span><span class="kl"><b>ה</b> השתלמות</span><span class="kx"><b>ר</b> רוטציה</span><span class="kx"><b>חל</b> חל״ת</span><span class="kx"><b>מח</b> חלקיות משרה</span><span class="kx"><b>פ</b> פקולטה</span><span class="kx"><b>ס</b> סטודנטים</span><span class="kx"><b>צ</b> מילואים</span><span class="hn">הערה</span></div>
 </section>
 <div id="nokpop" hidden></div>
 <section id="tpl" class="ao" hidden aria-label="תבניות">
@@ -1159,7 +1160,7 @@ function startAdmin(){
 function emptyPlaces(){if(!model||!model.S)return [];return SECS.filter(s=>s.k!=='status').flatMap(s=>(model.S[s.k]||[]).filter(r=>r.i!=null&&!r.p.some(p=>p.n)).map(r=>s.t+': '+r.l.replace(/^[.\s]+|[.\s]+$/g,'')))}
 function emptyMark(){const b=$('#emptyn');if(!b)return;const e=staff?[]:emptyPlaces();b.hidden=!e.length;b.textContent='⚠︎ '+e.length+(e.length===1?' מקום עבודה ללא שיבוץ':' מקומות עבודה ללא שיבוץ');b.title=e.join('\n')}
 $('#emptyn').addEventListener('click',()=>{const r=document.querySelector('#board .row.need');if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.animate([{outline:'3px solid #dc2626'},{outline:'3px solid transparent'}],{duration:1600})}});
-function pubStatus(){emptyMark();
+function pubStatus(){try{drsVBtn()}catch(_){}emptyMark();
  const st=$('#pubst'), wa=$('#wa');
  $('#pub').hidden=false;
  const iso=model&&model.iso, done=iso&&idx.find(x=>x.iso===iso);
@@ -1178,7 +1179,7 @@ async function publish(){
   const iso=model.iso;
   /* the greeting needs the birthday list, which opens only with the department code on this device */
   if(!BDAY){bdTried=false;await bdLoad().catch(()=>{})}
-  const R1={...rawFirst(raw)};delete R1.dk;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const R1={...rawFirst(raw)};delete R1.dk;delete R1.dv;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
   /* who changed since the last published version: their phones show a personal "your place changed" notice */
   if(idx.some(x=>x.iso===iso)){try{const r0=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});if(r0.ok){const f0=await r0.json(),o=JSON.parse(f0.fields.data.stringValue),prev=o.me||null;
    if(!BDAY&&!raw.bdx&&o.bd)p.bd=o.bd;
@@ -1197,7 +1198,7 @@ async function publish(){
   dayCache[iso]=p; const k=idx.findIndex(x=>x.iso===iso); if(k<0){idx.push({iso,at:p.at});idx.sort((a,b)=>a.iso<b.iso?-1:1)} else idx[k].at=p.at;
   if(fields.ops){opsEnc[iso]=fields.ops.stringValue; if(opsPend[iso]){opsPlain[iso]=opsBuild(opsPend[iso],model);delete opsPend[iso]} opsReview()}
   try{opsNote+=await nokMark(iso)}catch(_){}
-  if(raw.dk===iso){clearTimeout(DRS.t);delete raw.dk;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsMark('');drsDrop(iso)}
+  if(raw.dk===iso){clearTimeout(DRS.t);const dv=raw.dv;delete raw.dk;delete raw.dv;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}drsMark('');drsDrop(drsKey(iso,dv))}
   if(!BDAY)opsNote+=' · 🎂 ברכות יום הולדת לא נבדקו: במכשיר הזה לא הוזן קוד המחלקה'+(p.bd?' (נשארה הברכה מהפרסום הקודם)':'');cur=iso; pub=p; pubStatus(); say('הסידור פורסם לצוות'+opsNote);
   if(want){ try{ await sendPush(nb, SITE_URL+'#'+iso, iso, iso+':'+p.at); say('הסידור פורסם לצוות ונשלחה התראה'+opsNote) }catch(e){ say('הסידור פורסם. ההתראה תישלח אוטומטית בעוד 5–15 דקות.'+opsNote) } }
   if(opsPend[iso]){ /* the operations were not saved with the schedule: keep the warning next to the save button */
@@ -1950,9 +1951,9 @@ function nokAuKey(o){switch(o.t){case 'c':case 'nt':case 'a':return 'c|'+o.n+'|'
 function nokApply(M,o){const P=n=>M.st.find(p=>p.n===n);const p=o.n!=null?P(o.n):null,i=o.d-1;
  if(o.by){const k=nokAuKey(o);if(k){M.au=M.au||{};M.au[k]=o.pv!==undefined?[o.by,o.at,o.pv]:[o.by,o.at]}}
  switch(o.t){
-  case 'c': if(p){p.c[i]=o.v;if(o.v!=='1')p.a=(p.a||[]).filter(x=>x!==o.d)} break;
+  case 'c': if(p){p.c[i]=o.v;if(o.v!=='1'){p.a=(p.a||[]).filter(x=>x!==o.d);if(p.o)p.o=p.o.filter(x=>x!==o.d)}} break;
   case 'nt': if(p){p.nt=p.nt||{};if(o.v)p.nt[o.d]=o.v;else delete p.nt[o.d]} break;
-  case 'a': if(p){p.a=(p.a||[]).filter(x=>x!==o.d);if(o.v)p.a.push(o.d)} break;
+  case 'a': if(p){p.a=(p.a||[]).filter(x=>x!==o.d);if(o.v){p.a.push(o.d);if(p.o)p.o=p.o.filter(x=>x!==o.d)}} break;
   case 'mn': if(p){if(o.v)p.mn=o.v;else delete p.mn} break;
   case 'dn': M.dn=M.dn||{};if(o.v)M.dn[o.d]=o.v;else delete M.dn[o.d]; break;
   case 'rq': M.rq=M.rq||{};if(o.v!=='')M.rq[o.d]=+o.v;else delete M.rq[o.d]; break;
@@ -2114,8 +2115,8 @@ function nokDraw(){const M=NK.M,g=$('#nokgrid');
  h+='<tr class="w"><th class="nkn"></th>'+D.map(d=>`<th class="${dc(d)}">${dw[new Date(M.y,M.m-1,d).getDay()]}</th>`).join('')+'<th class="nkn nkl"></th></tr></thead><tbody>';
  const sec=(t,x='')=>`<tr class="sec"><td class="nkn">${t}</td><td colspan="${M.nd}">${x}</td><td class="nkn nkl">${t}</td></tr>`;
  const nc=(p,l)=>`<td class="nkn${l?' nkl':''}${p.mn?' hn':''}" data-p="${esc(p.n)}" title="${esc(p.mn||'')}">${esc(p.n)}${p.mn?`<small>${esc(p.mn)}</small>`:''}</td>`;
- const row=p=>`<tr>${nc(p)}`+D.map(d=>{const v=p.c[d-1]||'',nt=p.nt&&p.nt[d],a=p.a&&p.a.includes(d);
-   return `<td class="${NOK_CLS[v]||(v?'kx':'')} ${a?'as':''} ${nt?'hn':''} ${we(d)&&!v?'we':''}" data-p="${esc(p.n)}" data-d="${d}"${nt?` title="${esc(nt)}"`:''}>${esc(v)}</td>`}).join('')+nc(p,1)+'</tr>';
+ const row=p=>`<tr>${nc(p)}`+D.map(d=>{const v=p.c[d-1]||'',nt=p.nt&&p.nt[d],a=p.a&&p.a.includes(d),u=!a&&v==='1'&&p.o&&p.o.includes(d);
+   return `<td class="${NOK_CLS[v]||(v?'kx':'')} ${a?'as':u?'un':''} ${nt?'hn':''} ${we(d)&&!v?'we':''}" data-p="${esc(p.n)}" data-d="${d}"${nt?` title="${esc(nt)}"`:''}>${esc(v)}</td>`}).join('')+nc(p,1)+'</tr>';
  const body=M.st.filter(p=>!p.x&&!nokGone(p.n));
  const sr=(lab,f,cls)=>`<tr class="sum"><td class="nkn">${lab}</td>${D.map(d=>{const v=f(d);return v&&typeof v==='object'?v.h:`<td${cls?` class="${cls(d)}"`:''}>${v??''}</td>`}).join('')}<td class="nkn nkl">${lab}</td></tr>`;
  const bal=(fd,nd2)=>d=>{const q=nd2(d);if(q==null)return {h:'<td></td>'};const b=fd(d)-q;return {h:`<td class="${b<0?'neg':b>0?'pos':''}">${b>0?'+'+b:b}</td>`}};
@@ -2519,7 +2520,9 @@ addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#board 
 /* after publishing: mark in the sheet who is placed that day (the green marks) */
 async function nokMark(iso){const [y,m,d]=iso.split('-').map(Number);if(!phKey)return '';const K=n=>phNorm(n),who=new Set([...model.who.keys()].map(K));
  for(let t=0;t<3;t++){try{const g=await nokGet(y,m);if(!g.M)return '';let ch=0;
-   for(const p of g.M.st){const on=p.c[d-1]==='1'&&who.has(K(p.n)),was=!!(p.a&&p.a.includes(d));if(on!==was){p.a=(p.a||[]).filter(x=>x!==d);if(on)p.a.push(d);if(!p.a.length)delete p.a;ch++}}
+   for(const p of g.M.st){const one=p.c[d-1]==='1',on=one&&who.has(K(p.n)),was=!!(p.a&&p.a.includes(d));if(on!==was){p.a=(p.a||[]).filter(x=>x!==d);if(on)p.a.push(d);if(!p.a.length)delete p.a;ch++}
+    /* orange: 1 in the sheet, but not placed in the published schedule */
+    const off=one&&!on,wo=!!(p.o&&p.o.includes(d));if(off!==wo){p.o=(p.o||[]).filter(x=>x!==d);if(off)p.o.push(d);if(!p.o.length)delete p.o;ch++}}
    if(!ch)return '';await nokPut(g.M,g.ut);NOKC[nokKey(y,m)]=g.M;if(NK.M&&NK.y===y&&NK.m===m&&!NK.ops.length){NK.M=g.M;NK.ut=null;}return ' · הנוכחות עודכנה'}
   catch(e){if(!e.conflict)return ' (הנוכחות לא עודכנה)'}}return ' (הנוכחות לא עודכנה)'}
 $('#draftbtn').addEventListener('click',()=>{if(!staff)draftForm()});
@@ -2601,31 +2604,41 @@ const drsWhen=t=>t?new Date(t).toLocaleString('he-IL',{day:'2-digit',month:'2-di
 async function drsIndex(fn){for(let k=0;k<4;k++){const g=await cfgGetEnc('drafts');const L=g.M||{};if(!fn){DRS.idx=L;return L}fn(L);try{await cfgPutEnc('drafts',L,g.ut);DRS.idx=L;return L}catch(e){if(!e.conflict)throw e}}throw new Error('conflict')}
 /* called after every change of an open saved draft */
 function drsTouch(){if(!raw||staff)return;if(!raw.dk){if(!model||!isoOk(model.iso))return;raw.dk=model.iso;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}}pubStatus();clearTimeout(DRS.t);DRS.t=setTimeout(drsSave,1200);drsMark('…')}
-function drsMark(t){const e=$('#drsst');if(e)e.textContent=t}
-async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=raw.dk,key='drf-'+iso;
+function drsMark(t){const e=$('#drsst');if(e)e.textContent=t;drsVBtn()}
+/* two saved drafts for one day: א׳ (config/drf-ISO) and ב׳ (config/drf-ISO~2) */
+const drsKey=(iso,v)=>iso+(v===2?'~2':''),drsVName=v=>v===2?'טיוטה ב׳':'טיוטה א׳';
+function drsVBtn(){const b=$('#drsv');if(!b)return;const on=!staff&&raw&&raw.dk&&isoOk(raw.dk);b.hidden=!on;if(!on)return;
+ const L=DRS.idx||{},other=raw.dv===2?drsKey(raw.dk,1):drsKey(raw.dk,2);b.textContent=raw.dv===2?'📄 לעבור לטיוטה א׳':L[other]?'📑 לעבור לטיוטה ב׳':'📑 טיוטה ב׳ ליום הזה';b.title='שתי טיוטות לאותו יום – אפשר לעבור ביניהן ולפרסם את אחת מהן'}
+$('#drsv').addEventListener('click',async()=>{if(!raw||!raw.dk)return;clearTimeout(DRS.t);await drsSave();const iso=raw.dk,L=await drsIndex(),toB=raw.dv!==2,k=drsKey(iso,toB?2:1);
+ if(L[k]){drsOpen(k);return}
+ if(!toB){say('לטיוטה א׳ אין גרסה שמורה',1);return}
+ if(!confirm('ליצור טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' כהעתק של הטיוטה הפתוחה?\n\nטיוטה א׳ נשארת שמורה כמו שהיא, ואפשר לעבור ביניהן בכל רגע ולפרסם את אחת מהן.'))return;
+ raw=JSON.parse(JSON.stringify(raw));raw.dv=2;undoStack=[];$('#undo').hidden=true;try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}
+ DRS.ut[k]=undefined;await drsSave(true);render();pubStatus();say('נוצרה טיוטה ב׳ ל'+iso.split('-').reverse().join('/')+' – כל שינוי בה נשמר לבד. טיוטה א׳ שמורה כמו שהייתה.')});
+async function drsSave(force){if(!raw||!raw.dk)return;if(DRS.busy){DRS.again=true;return}DRS.busy=true;const iso=drsKey(raw.dk,raw.dv),key='drf-'+iso;
  const doc={raw,note:clean($('#note').value),at:Date.now(),by:myName()};
  try{let ut=DRS.ut[iso];if(ut===undefined||force)ut=(await cfgGetEnc(key)).ut;
   try{DRS.ut[iso]=await cfgPutEnc(key,doc,ut)}
   catch(e){if(!e.conflict)throw e;const g=await cfgGetEnc(key);
    if(g.M&&!confirm('מנהל/ת אחר/ת ('+(g.M.by||'?')+') שמר/ה שינויים בטיוטה ל'+iso.split('-').reverse().join('/')+' ב-'+drsWhen(g.M.at)+'.\n\nאישור – לטעון את הגרסה שלו/ה (השינויים האחרונים שלכם כאן יאבדו).\nביטול – לשמור את הגרסה שלכם מעליה.')){DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
    else if(g.M){DRS.busy=false;drsOpen(iso,g);return}else DRS.ut[iso]=await cfgPutEnc(key,doc,g.ut)}
-  await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ נשמר '+drsWhen(doc.at))}
+  await drsIndex(L=>{L[iso]={at:doc.at,by:doc.by}});drsMark('✓ '+drsVName(raw.dv)+' נשמרה '+drsWhen(doc.at))}
  catch(e){drsMark('');say('⚠︎ הטיוטה לא נשמרה: '+(e.message||e),1)}
  DRS.busy=false;if(DRS.again){DRS.again=false;drsSave()}}
-async function drsOpen(iso,g){say('טוען טיוטה…');try{g=g||await cfgGetEnc('drf-'+iso);if(!g.M)throw new Error('הטיוטה לא נמצאה');
-  raw=g.M.raw;raw.dk=iso;DRS.ut[iso]=g.ut;day=0;undoStack=[];$('#undo').hidden=true;
+async function drsOpen(k,g){say('טוען טיוטה…');const iso=k.slice(0,10),v=k.endsWith('~2')?2:1;try{g=g||await cfgGetEnc('drf-'+k);if(!g.M)throw new Error('הטיוטה לא נמצאה');
+  raw=g.M.raw;raw.dk=iso;if(v===2)raw.dv=2;else delete raw.dv;DRS.ut[k]=g.ut;day=0;undoStack=[];$('#undo').hidden=true;
   try{const o=JSON.parse(localStorage.getItem(LSN)||'{}');o[iso]=g.M.note||'';localStorage.setItem(LSN,JSON.stringify(o))}catch(_){}noteFor=null;
   try{localStorage.setItem(LS,JSON.stringify(raw))}catch(_){}$('#person').hidden=true;render();pubStatus();scrollTo(0,0);
-  say('נטענה הטיוטה ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.');SYNCED.delete(iso);draftSync()}
+  say('נטענה '+drsVName(v)+' ל'+iso.split('-').reverse().join('/')+' (נשמרה '+drsWhen(g.M.at)+(g.M.by?' · '+g.M.by:'')+'). ממשיכים לשבץ; כל שינוי נשמר לבד.');SYNCED.delete(iso);draftSync()}
  catch(e){say('לא ניתן לטעון את הטיוטה: '+(e.message||e),1)}}
-async function drsDrop(iso){try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)await fetch(CONFIG_URL+'/drf-'+iso+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}catch(_){}
+async function drsDrop(iso){if(!iso)return;try{const g=await cfgGetEnc('drf-'+iso);if(g.ut)await fetch(CONFIG_URL+'/drf-'+iso+'?key='+FB.apiKey,{method:'DELETE',headers:{Authorization:'Bearer '+await token()}})}catch(_){}
  delete DRS.ut[iso];await drsIndex(L=>{delete L[iso]}).catch(()=>{})}
 async function drsList(box){box.innerHTML='<p class="nrh">טוען טיוטות שמורות…</p>';let L;try{L=await drsIndex()}catch(e){box.innerHTML='';return}
  const ks=Object.keys(L).sort();if(!ks.length){box.innerHTML='';return}
- box.innerHTML='<div class="dsl">טיוטות שמורות</div>'+ks.map(iso=>{const [y,m,d]=iso.split('-');return `<div class="drsi"><button type="button" class="btn" data-open="${iso}"><b>${d}/${m}/${y}</b> · ${DAYS[new Date(+y,m-1,+d).getDay()]}<small>${idx.some(x=>x.iso===iso)?'שינויים שלא פורסמו · ':''}נשמרה ${drsWhen(L[iso].at)}${L[iso].by?' · '+esc(L[iso].by):''}</small></button><button type="button" class="btn" data-drop="${iso}" aria-label="מחיקת הטיוטה ${d}/${m}">🗑️</button></div>`}).join('')+'<p class="or">או טיוטה חדשה:</p>';
+ box.innerHTML='<div class="dsl">טיוטות שמורות</div>'+ks.map(k=>{const iso=k.slice(0,10),[y,m,d]=iso.split('-');return `<div class="drsi"><button type="button" class="btn" data-open="${k}"><b>${d}/${m}/${y}</b> · ${DAYS[new Date(+y,m-1,+d).getDay()]}${(L[k+'~2']||k.endsWith('~2'))?' · '+drsVName(k.endsWith('~2')?2:1):''}<small>${idx.some(x=>x.iso===iso)?'שינויים שלא פורסמו · ':''}נשמרה ${drsWhen(L[k].at)}${L[k].by?' · '+esc(L[k].by):''}</small></button><button type="button" class="btn" data-drop="${k}" aria-label="מחיקת הטיוטה ${d}/${m}">🗑️</button></div>`}).join('')+'<p class="or">או טיוטה חדשה:</p>';
  box.onclick=async e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-drop]');
   if(o){if(raw&&undoStack.length&&!raw.dk&&!confirm('השינויים בסידור הפתוח לא פורסמו ויוחלפו בטיוטה. להמשיך?'))return;drsOpen(o.dataset.open)}
-  if(x&&confirm('למחוק את הטיוטה ל'+x.dataset.drop.split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
+  if(x&&confirm('למחוק את '+drsVName(x.dataset.drop.endsWith('~2')?2:1)+' ל'+x.dataset.drop.slice(0,10).split('-').reverse().join('/')+'?')){x.disabled=true;await drsDrop(x.dataset.drop);drsList(box)}}}
 
 /* ---------- backup: every document of the database to one file (encrypted parts stay encrypted), restore from it ---------- */
 const BKP_COLS=['days','public','config','reports','subs','shots'],BKP_DAYS=30,DOCS_URL=DAYS_URL.replace(/\/days$/,'');
