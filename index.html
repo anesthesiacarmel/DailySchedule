@@ -982,7 +982,9 @@ function placeSave(i,r,l,nr){const row=raw.rows[i];if(!row||!l)return;const mult
 $('#person').addEventListener('submit',e=>{const f=e.target.closest('.plf');if(!f||staff)return;e.preventDefault();const {i,r}=$('#person')._pl,l=clean(f.querySelector('.pll').value);
  const nr=f.querySelector('.plr')?parseInt(f.querySelector('.plr').value,10):null;if(!l||(r!=null&&!(nr>0)))return;snap();placeSave(i,r,l,nr);afterEdit(null);say('המקום עודכן ליום הזה.')});
 $('#person').addEventListener('click',e=>{if(e.target.id!=='plrm'||staff)return;const {i,r}=$('#person')._pl,row=raw.rows[i];if(!row)return;
- snap();placeTake(i,r);if(!(row.rn||[]).length&&!(row.p[day]||[]).length)row.keep=0;afterEdit(null);say('המקום הוסר מהיום הזה. מי ששובץ בו חזר לרשימת הפנויים.')});
+ snap();const out=placeTake(i,r).map(p=>p.n).filter(Boolean);if(!(row.rn||[]).length&&!(row.p[day]||[]).length)row.keep=0;PLRM=out.length?out:null;afterEdit(null);say('המקום הוסר מהיום הזה.'+(out.length?' בודק את הפנויים…':''))});
+/* names taken out of a removed place: after the free list is rebuilt, say who is back in it and why the others are not */
+let PLRM=null;
 /* the person in charge (אחראי) of the shown day */
 function respForm(){if(staff||!raw||!model)return;const el=$('#person');el.hidden=false;const cur=model.resp||[];
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>אחראי · ${esc(model.date)}</h3><p class="nrh">רק ליום המוצג. אפשר שם אחד או שניים; כדי להסיר – רוקנו את השדות.</p>
@@ -2462,6 +2464,10 @@ async function daySide(){const el=$('#dayside');if(!el)return;if(staff||!model||
   sum:`עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length}<br><b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}${abs.length?'<br>✉️ לא יגיעו: '+abs.map(p=>esc(p.n)).join(', '):''}`};
  FREE.html=(()=>{const g=[['m','מומחים'],['t','מתמחים'],['','ללא תפקיד מוגדר']].map(([k,t])=>{const a=FREE.list.filter(p=>p.r===k);return a.length?`<div class="fgr"><span class="fgl">${t} · ${a.length}</span><div class="fchips">${a.map(p=>p.h).join('')}</div></div>`:''}).join('');return g||'<span class="nrh">—</span>'})();
  freeShow();
+ if(PLRM){const L=PLRM;PLRM=null;const fr=new Set(free.map(p=>K(p.n))),ok=[],no=[];
+  for(const n of L){const k=K(n);if(fr.has(k)){ok.push(n);continue}const pl=(whoN.get(k)||[]).filter(x=>!eve(x)&&!lim(x)).map(x=>x.l.replace(/^[.\s]+|[.\s]+$/g,'')),st=N.st.find(p=>K(p.n)===k),v=st?st.c[di]||'':null;
+   no.push(n+' – '+(pl.length?'משובץ/ת גם ב'+pl.join(', '):away.has(k)?'בסטטוס '+away.get(k):st&&v==='1'&&absOf(n).length?'הודיע/ה שלא יגיע/תגיע ('+absOf(n).join(', ')+')':!st?'לא נמצא/ת בגיליון הנוכחות':'בנוכחות: «'+(v||'ריק')+'» ולא 1'))}
+  say('המקום הוסר מהיום הזה.'+(ok.length?' חזרו לפנויים: '+ok.join(', ')+'.':'')+(no.length?' לא בפנויים: '+no.join(' · '):''),no.length?1:0)}
  el.innerHTML=(dw.length?`<div class="dswarn">⚠︎ הטיוטה חלקית:<br>${dw.map(esc).join('<br>')}</div>`:'')+`<details${open?' open':''}><summary>👥 נוכחות היום: עובדים ${work.length}${req!=null?' · נדרש '+req:''} · משובצים ${asg.length} · <b>${free.length?'פנויים '+free.length+(mN||tN?' (מומחים '+mN+' · מתמחים '+tN+')':''):'כולם משובצים'}</b>${odd.length?` · <span class="bad">⚠︎ ${odd.length}</span>`:''}</summary>
  ${N.dn&&N.dn[d]?`<p class="dsn">📝 הערה מהנוכחות (רק למנהלים): ${esc(N.dn[d])}</p>`:''}
  ${abs.length?`<p class="dsw">✉️ הודיעו שלא יגיעו (בנוכחות עדיין 1 – לא נספרים כפנויים): ${abs.map(p=>esc(p.n)+' ('+esc(absOf(p.n).join(', '))+')').join(' · ')}</p>`:''}
