@@ -428,7 +428,7 @@ table.nkg{border-collapse:separate;border-spacing:0;font-size:13.5px}
 .fchips{display:flex;flex-wrap:wrap;gap:5px}.fchip{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--ink);padding:3px 9px;cursor:pointer;min-height:34px}.fchip i{font-style:normal;color:var(--mute);font-size:12px}
 .fchip .fev{color:light-dark(#6d28d9,#c4b5fd);font-style:normal;font-size:12px}
 .drun{display:flex;gap:6px;margin-top:6px}.drun input{flex:1;min-width:0}
-#respedit{min-height:30px;padding:0 8px;vertical-align:middle;font-size:15px}#resp.rsnone{color:light-dark(#b91c1c,#fca5a5)}
+#resp .rsn{font:inherit;font-weight:800;cursor:pointer;touch-action:none}#respedit{min-height:30px;padding:0 8px;vertical-align:middle;font-size:15px}#resp.rsnone{color:light-dark(#b91c1c,#fca5a5)}
 .row.need{background:color-mix(in srgb,#dc2626 10%,var(--bg));box-shadow:inset -4px 0 0 #dc2626}.row.need .lb{color:light-dark(#b91c1c,#fca5a5)}.row.need .lb::before{content:"⚠︎ ";font-weight:800}.row.need .lb::after{content:" · חסר שיבוץ";font-size:12px;font-weight:700;color:light-dark(#b91c1c,#fca5a5)}
 #emptyn{color:light-dark(#b91c1c,#fca5a5);font-weight:700;cursor:pointer;font-size:14px;background:none;border:0;font-family:inherit}#emptyn[hidden]{display:none}
 .or{font-size:13px;color:var(--mute)}
@@ -797,7 +797,7 @@ function render(){
  model=build(raw,day); const M=model; opsCnt=opsCounts(M);
  if(noteFor!==M.iso){noteFor=M.iso;let v='';try{v=JSON.parse(localStorage.getItem(LSN)||'{}')[M.iso]||''}catch(_){}$('#note').value=v}
  showRem();
- $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').textContent=M.resp.join(' · ')||(staff?'—':'— לא נבחר');$('#resp').classList.toggle('rsnone',!staff&&!M.resp.length);
+ $('#date').textContent=M.date; $('#dayname').textContent=M.dn; $('#resp').innerHTML=M.resp.length?M.resp.map(n=>`<button type="button" class="nm rsn" data-n="${esc(n)}">${esc(n)}</button>`).join(' '):(staff?'—':'— לא נבחר');$('#resp').classList.toggle('rsnone',!staff&&!M.resp.length);
  const cnt=k=>M.S[k].filter(r=>r.p.length).length;
  const working=M.who.size; const awayN=[...M.away.keys()].filter(n=>M.away.get(n).some(x=>AWAY.has(x))).length;
  const vacN=[...M.away.keys()].filter(n=>M.away.get(n).includes('חופש')).length;
@@ -824,7 +824,7 @@ function filter(){
  document.querySelectorAll('#board .sec').forEach(s=>s.hidden=!!q&&!s.querySelector('.row:not(.dim)'));
 }
 function person(n){
- const M=model, at=M.who.get(n)||[], aw=M.away.get(n)||[], b=M.bad.get(n);
+ const M=model, at=[...((M.resp||[]).includes(n)?[{l:'אחראי',sec:'היום'}]:[]),...(M.who.get(n)||[])], aw=M.away.get(n)||[], b=M.bad.get(n);
  const el=$('#person'); el.hidden=false;
  el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>${esc(n)}</h3>`+
   (at.length?`<ul>${at.map(a=>`<li><b>${esc(a.l)}</b> · ${esc(a.sec)}</li>`).join('')}</ul>`:'<div>אין שיבוץ היום</div>')+
@@ -995,6 +995,10 @@ function respForm(){if(staff||!raw||!model)return;const el=$('#person');el.hidde
  <form class="rsf"><input class="rs1" list="allnames" autocomplete="off" placeholder="אחראי/ת" value="${esc(cur[0]||'')}"><input class="rs2" list="allnames" autocomplete="off" placeholder="שני/ה (לא חובה)" value="${esc(cur[1]||'')}"><button class="btn pri" type="submit">שמירה</button></form>`;
  knownNames().catch(()=>{});setTimeout(()=>el.querySelector('.rs1')?.focus(),50)}
 $('#respedit').addEventListener('click',respForm);
+$('#resp').addEventListener('click',e=>{const b=e.target.closest('.nm[data-n]');if(!b||b.dataset.dragged)return;person(b.dataset.n)});
+$('#resp').addEventListener('pointerdown',e=>{const c=e.target.closest('.nm[data-n]');if(!c||staff||e.button>0||!$('#dayside')||$('#dayside').hidden)return;
+ drg={n:c.dataset.n,chip:c,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType==='touch',src:{resp:1}};
+ if(drg.touch)drg.lp=setTimeout(()=>{if(drg&&!drg.on){drgStart(drg.x,drg.y);navigator.vibrate?.(15)}},380)});
 /* a name dropped on (or picked for) אחראי: replaces the person in charge; the person stays free and can also have a place */
 function respSet(n){if(staff||!raw||!model)return;const cur=model.resp||[];if(cur.length===1&&cur[0]===n){say(n+' כבר אחראי/ת היום.');return}
  snap();let row=raw.rows.find(r=>!r.s&&r.l==='אחראי');if(!row){row={t:'',l:'אחראי',s:0,p:raw.dates.map(()=>[])};raw.rows.unshift(row)}
@@ -1389,7 +1393,7 @@ function edTargets(){
 }
 function editBox(n,at,aw){
  edEnts=[]; const T=edTargets(); window.__edT=T;
- at.filter(a=>a.i!=null).forEach(a=>edEnts.push({...a})); aw.forEach(k=>edEnts.push({k:STATUS[k]||k,l:k,sec:'סטטוס'}));
+ if((model.resp||[]).includes(n))edEnts.push({resp:1,l:'אחראי',sec:'היום'});at.filter(a=>a.i!=null).forEach(a=>edEnts.push({...a})); aw.forEach(k=>edEnts.push({k:STATUS[k]||k,l:k,sec:'סטטוס'}));
  const groups=[...new Set(T.map(t=>t.g))];
  const opts='<option value="-">+ בחרו מקום להוספה…</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${T.map((t,j)=>t.g===g?`<option value="${j}">${esc(t.l)}</option>`:'').join('')}</optgroup>`).join('');
  const one=edEnts.length===1;
@@ -2499,7 +2503,8 @@ function drgStart(x,y){drg.on=true;const g=document.createElement('div');g.class
  const tick=()=>{if(!drg||!drg.on)return;const y=drg.y;if(y<70)scrollBy(0,-14);else if(y>innerHeight-70)scrollBy(0,14);drg.raf=requestAnimationFrame(tick)};drg.raf=requestAnimationFrame(tick)}
 function drgEnd(drop){if(!drg)return;const d=drg;drg=null;clearTimeout(d.lp);if(!d.on)return;cancelAnimationFrame(d.raf);d.g.remove();document.querySelectorAll('#board .row.dropon,.sub .resp.dropon').forEach(r=>r.classList.remove('dropon'));$('#dayside').classList.remove('dropon');$('#fside')?.classList.remove('dropon');
  if(d.src){d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);if(!drop||staff)return;
-  if(d.t&&d.t.t.resp){respSet(d.n);return}
+  if(d.t&&d.t.t.resp){if(!d.src.resp)respSet(d.n);return}
+  if(d.src.resp&&d.back){snap();edRemove(d.n,d.src);afterEdit(null);toast(d.n+' הוסר/ה מאחראי היום.');return}
   if(d.back){snap();edRemove(d.n,d.src);afterEdit(null);say(d.n+' הוחזר/ה לרשימת הפנויים.');return}
   if(d.t&&!(d.t.t.i===d.src.i&&d.t.t.r===d.src.r)){snap();edRemove(d.n,d.src);edAdd(d.n,d.t.t);afterEdit(null);statusWarn(d.n).catch(()=>{});say(d.n+' הועבר/ה ל'+d.t.l+'.')}return}
  d.chip.dataset.dragged='1';setTimeout(()=>delete d.chip.dataset.dragged,400);
@@ -2509,6 +2514,7 @@ $('#dayside').addEventListener('pointerdown',fchipDown);
 /* remove one occurrence of a name from a place (row i, room r) */
 /* remove one assignment of a name: a status (src.k) or a place (row src.i, room src.r) */
 function edRemove(n,src){
+ if(src.resp){const row=raw.rows.find(r=>!r.s&&r.l==='אחראי');if(row&&row.p[day])row.p[day]=row.p[day].filter(p=>p.n!==n);return}
  if(src.k){for(const row of raw.rows)if(STATUS[row.l]===src.k&&row.p[day])row.p[day]=row.p[day].filter(p=>p.n!==n);return}
  const row=raw.rows[src.i];if(!row||!row.p[day])return;const ps=row.p[day],g=roomGroups(ps);let k=ps.findIndex((p,j)=>p.n===n&&(src.r==null||g[j]===src.r));
  if(k<0)k=ps.findIndex(p=>p.n===n); if(k<0)return;
