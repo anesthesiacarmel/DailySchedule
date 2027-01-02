@@ -314,7 +314,7 @@ html.fon .sub .resp{border:1.5px dashed var(--line);border-radius:10px;padding:4
 .note{grid-column:2;color:var(--mute);font-size:13px}
 @media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}.note{grid-column:1}}
 .empty{color:var(--mute);padding:24px 4px}
-#teach .sec{margin-bottom:14px}#teach h2 .tedit,.tnone .tedit{display:inline-flex;gap:6px;margin-inline-start:12px;vertical-align:middle}#teach h2 .btn{font-size:13px;min-height:30px;padding:2px 10px;background:#fff2;color:inherit;border-color:#fff6}#teach h2 .tchg{font-size:12px;font-weight:600;opacity:.85;color:inherit}.tnone{margin:0 0 14px;color:var(--mute);font-size:14px}.tnone .btn{font-size:13px;min-height:30px;padding:2px 10px}
+#teach .sec{margin-bottom:14px}.sec h2 .hsdel{float:left;background:none;border:0;cursor:pointer;font-size:15px;opacity:.75;padding:0 4px;color:inherit}.sec h2 .hsdel:hover{opacity:1}.shid{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin-bottom:14px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shid b{color:var(--ink)}.shid .btn{font-size:13px;min-height:30px;padding:2px 10px;margin-inline-start:auto}#teach h2 .tedit,.tnone .tedit{display:inline-flex;gap:6px;margin-inline-start:12px;vertical-align:middle}#teach h2 .btn{font-size:13px;min-height:30px;padding:2px 10px;background:#fff2;color:inherit;border-color:#fff6}#teach h2 .tchg{font-size:12px;font-weight:600;opacity:.85;color:inherit}.tnone{margin:0 0 14px;color:var(--mute);font-size:14px}.tnone .btn{font-size:13px;min-height:30px;padding:2px 10px}
 .tef{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.tef input,.tef textarea{font:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.tef textarea{min-height:56px}.tef .row2{display:flex;gap:8px;align-items:center;justify-content:space-between}#teach .note{text-align:start;color:var(--ink);font-size:15px}.cx{color:var(--mute);font-weight:600}
 #person{position:fixed;inset-inline-end:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.2);padding:16px 18px;z-index:8;max-height:calc(100vh - 32px);overflow:auto}
 #person[hidden]{display:none}
@@ -765,6 +765,10 @@ function build(r,d){
  }
  S.rooms.sort((a,b)=>a.r-b.r);
  S.status=ST_ORDER.filter(k=>st.has(k)).map(k=>({l:k,p:st.get(k)}));
+ /* sections removed from this day's schedule (r.hs[iso]): not shown, not published, their people count as free; the rows stay, so the section can come back */
+ const dt0=r.dates[d],iso0=dt0?dt0[0]+'-'+String(dt0[1]).padStart(2,'0')+'-'+String(dt0[2]).padStart(2,'0'):'',hid=(r.hs&&r.hs[iso0])||[];
+ for(const k of hid)if(S[k])S[k]=[];
+ if(hid.length)for(let j=extra.length-1;j>=0;j--)if(hid.includes(extra[j].sec==='אתרי חוץ'?'services':'oncall'))extra.splice(j,1);
  // people index + leave conflicts
  const who=new Map(), away=new Map();
  // rows not displayed (כונן 3+, evening clinics), but still count in person cards and checks
@@ -785,7 +789,7 @@ function build(r,d){
   if(at.length) bad.set(n,{away:a,at})}
  let date='',dn='';
  if(dt){const [y,m,dd]=dt;date=String(dd).padStart(2,'0')+'/'+String(m).padStart(2,'0')+'/'+y;dn='יום '+DAYS[new Date(y,m-1,dd).getDay()];}
- return {S,resp,who,away,bad,date,dn,teach,iso:iso||'schedule'};
+ return {S,resp,who,away,bad,date,dn,teach,hid,iso:iso||'schedule'};
 }
 
 /* ---------- rendering ---------- */
@@ -809,7 +813,8 @@ function render(){
  $('#alerts').innerHTML=M.bad.size?`<div class="alerts"><h2>שיבוצים לבדיקה: מופיעים גם בהיעדרות</h2><ul>${[...M.bad].map(([n,b])=>`<li><b>${esc(n)}</b> (${esc(b.away.join(', '))}) · משובץ/ת ב: ${esc(b.at.map(a=>a.l).join(' · '))}</li>`).join('')}</ul></div>`:'';
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
- const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&s.k!=='status'&&row.i!=null&&!row.p.some(p=>p.n)?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
+ const hsOk=!staff&&isoOk(M.iso);
+ const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&(M.S[s.k].length||(hsOk&&M.hid.includes(s.k)))).map(s=>hsOk&&M.hid.includes(s.k)?`<div class="shid ao" style="${sty(s.c)}"><b>${s.t}</b> – הוסר מהסידור של היום הזה <button type="button" class="btn" data-hsback="${s.k}">↶ להחזיר</button></div>`:`<section class="sec" style="${sty(s.c)}"><h2>${s.t}${hsOk?`<button type="button" class="hsdel ao" data-hsdel="${s.k}" title="להסיר את הסעיף מהסידור של היום הזה" aria-label="הסרת הסעיף ${s.t} מהיום הזה">🗑️</button>`:''}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&s.k!=='status'&&row.i!=null&&!row.p.some(p=>p.n)?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
  const tov=raw.tx&&raw.tx[M.iso],tedit=staff||!isoOk(M.iso)?'':`<span class="tedit"><button type="button" class="btn" id="tedbtn">✎ עריכה ליום הזה</button>${tov?'<button type="button" class="btn" id="tedcal" title="לבטל את השינויים ולהציג שוב מה שבלוח הלימודים">↶ מהלוח</button>':''}</span>`;
  $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים${tov&&!staff?' <small class="tchg">(שונה ליום הזה)</small>':''}${tedit}</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:(tedit?`<div class="tnone ao">לימודים: ${tov?'הוסרו מהיום הזה':'אין ביום הזה'}${tedit.replace('✎ עריכה ליום הזה','+ הוספת לימודים')}</div>`:'');
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
@@ -961,6 +966,14 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
 for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){if(a.classList.contains('addnt')){if(!staff)rowNoteForm(a)}else if(a.classList.contains('addedit')){if(!staff)placeForm(a)}else addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+/* remove a whole section (e.g. התאוששות) from the shown day's schedule, or bring it back with everything that was in it */
+function hsSet(k,on){if(staff||!raw||!model||!isoOk(model.iso))return;const iso=model.iso;snap();raw.hs=raw.hs||{};const a=new Set(raw.hs[iso]||[]);on?a.add(k):a.delete(k);
+ if(a.size)raw.hs[iso]=[...a];else{delete raw.hs[iso];if(!Object.keys(raw.hs).length)delete raw.hs}afterEdit(null)}
+$('#board').addEventListener('click',e=>{if(staff)return;const d=e.target.closest('[data-hsdel]'),b=e.target.closest('[data-hsback]');
+ if(d){e.stopPropagation();const k=d.dataset.hsdel,t=SECS.find(s=>s.k===k).t,n=new Set(model.S[k].flatMap(r=>r.p.map(p=>p.n)).filter(Boolean)).size;
+  if(!confirm('להסיר את «'+t+'» מהסידור של '+model.date+'?'+(n?'\n\n'+n+' אנשים ששובצו בו יחזרו לרשימת הפנויים (אם אין להם שיבוץ אחר).':'')+'\n\nהצוות לא יראה את הסעיף. אפשר להחזיר אותו כמו שהיה בכל רגע עד הפרסום.'))return;
+  hsSet(k,true);toast('«'+t+'» הוסר מהסידור של היום הזה.'+(n?' מי ששובץ בו חזר לפנויים.':''))}
+ if(b){const k=b.dataset.hsback;hsSet(k,false);toast('«'+SECS.find(s=>s.k===k).t+'» הוחזר לסידור.')}},true);
 /* לימודים of the shown day: edit, remove or go back to the teaching calendar – only in this day's schedule, the calendar file is not touched */
 function teachForm(){if(staff||!raw||!model||!isoOk(model.iso))return;const el=$('#person');el.hidden=false;const iso=model.iso;
  const cur=(model.teach||[]).map(e=>({p:e.l,t:e.t,x:e.x,n:e.p.map(q=>q.n)}));
