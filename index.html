@@ -314,7 +314,8 @@ html.fon .sub .resp{border:1.5px dashed var(--line);border-radius:10px;padding:4
 .note{grid-column:2;color:var(--mute);font-size:13px}
 @media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}.note{grid-column:1}}
 .empty{color:var(--mute);padding:24px 4px}
-#teach .sec{margin-bottom:14px}#teach .note{text-align:start;color:var(--ink);font-size:15px}.cx{color:var(--mute);font-weight:600}
+#teach .sec{margin-bottom:14px}#teach h2 .tedit,.tnone .tedit{display:inline-flex;gap:6px;margin-inline-start:12px;vertical-align:middle}#teach h2 .btn{font-size:13px;min-height:30px;padding:2px 10px;background:#fff2;color:inherit;border-color:#fff6}#teach h2 .tchg{font-size:12px;font-weight:600;opacity:.85;color:inherit}.tnone{margin:0 0 14px;color:var(--mute);font-size:14px}.tnone .btn{font-size:13px;min-height:30px;padding:2px 10px}
+.tef{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}.tef input,.tef textarea{font:inherit;font-size:15px;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.tef textarea{min-height:56px}.tef .row2{display:flex;gap:8px;align-items:center;justify-content:space-between}#teach .note{text-align:start;color:var(--ink);font-size:15px}.cx{color:var(--mute);font-weight:600}
 #person{position:fixed;inset-inline-end:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgb(0 0 0/.2);padding:16px 18px;z-index:8;max-height:calc(100vh - 32px);overflow:auto}
 #person[hidden]{display:none}
 #person h3{margin:0 0 8px;font-size:22px;padding-inline-end:36px}
@@ -773,7 +774,8 @@ function build(r,d){
   else { if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:s.t,l:row.l,i:row.i,r:row.r}) } }
  const dt=r.dates[d]; const iso=dt?dt[0]+'-'+String(dt[1]).padStart(2,'0')+'-'+String(dt[2]).padStart(2,'0'):'';
  // teaching calendar: events on this date
- const teach=(cal?.events||[]).filter(e=>e.d===iso).map(e=>({l:e.p,t:e.t,x:!!e.x,p:(e.n||[]).map(n=>({n:clean(n).replace(/'/g,'׳')}))}));
+ /* a day's own לימודים, edited in the draft (r.tx[iso]; an empty list = removed), wins over the teaching calendar */
+ const teach=(r.tx&&r.tx[iso]?r.tx[iso]:(cal?.events||[]).filter(e=>e.d===iso)).map(e=>({l:e.p,t:e.t,x:!!e.x,p:(e.n||[]).map(n=>({n:clean(n).replace(/'/g,'׳')}))}));
  for(const e of teach) if(!e.x) for(const p of e.p){ if(!who.has(p.n))who.set(p.n,[]); who.get(p.n).push({sec:'לימודים',l:e.l}) }
  const bad=new Map();
  for(const [n,ls] of away){const a=ls.filter(x=>AWAY.has(x)); if(!a.length||!who.has(n)) continue;
@@ -808,7 +810,8 @@ function render(){
  $('#names').innerHTML=[...new Set([...M.who.keys(),...M.away.keys()])].sort((a,b)=>a.localeCompare(b,'he')).map(n=>`<option value="${esc(n)}">`).join('');
  $('#toggles').innerHTML=`<button type="button" data-k="" aria-pressed="${!only.size}">הכל</button>`+SECS.filter(s=>M.S[s.k].length).map(s=>`<button type="button" data-k="${s.k}" aria-pressed="${only.has(s.k)}" style="--c:${s.c}"><i style="background:${s.c}"></i>${s.t}</button>`).join('');
  const col=i=>SECS.filter(s=>s.col===i&&vis(s.k)&&M.S[s.k].length).map(s=>`<section class="sec" style="${sty(s.c)}"><h2>${s.t}</h2>${M.S[s.k].map(row=>{const nt=notes(row);return `<div class="row${!staff&&s.k!=='status'&&row.i!=null&&!row.p.some(p=>p.n)?' need':''}" data-s="${esc((row.l+' '+row.p.map(p=>p.n+' '+(p.c||'')).join(' ')).toLowerCase())}">${staff||row.i==null||s.k==='status'?lblOf(s.k,row):`<div class="lbw">${lblOf(s.k,row)}<button type="button" class="addp addedit" data-i="${row.i}" data-r="${row.r??''}" data-l="${esc(row.l)}" title="שינוי או הסרה של המקום ביום הזה" aria-label="שינוי המקום ${esc(row.l)}">✎</button></div>`}<div class="nms">${names(row)}${staff?'':addBtn(s,row)}</div>${nt?`<div class="note">${nt}</div>`:''}</div>`}).join('')}${staff||!NEWROW[s.k]?'':`<button type="button" class="addrow" data-sec="${s.k}">+ מקום עבודה חדש</button>`}</section>`).join('');
- $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:'';
+ const tov=raw.tx&&raw.tx[M.iso],tedit=staff||!isoOk(M.iso)?'':`<span class="tedit"><button type="button" class="btn" id="tedbtn">✎ עריכה ליום הזה</button>${tov?'<button type="button" class="btn" id="tedcal" title="לבטל את השינויים ולהציג שוב מה שבלוח הלימודים">↶ מהלוח</button>':''}</span>`;
+ $('#teach').innerHTML=M.teach.length?`<section class="sec teach" style="${sty(TEACH_C)}"><h2>לימודים${tov&&!staff?' <small class="tchg">(שונה ליום הזה)</small>':''}${tedit}</h2>${M.teach.map(e=>`<div class="row"><div class="lb">${esc(e.l)}</div><div class="nms">${e.x?'<span class="cx">אין לימודים</span>':names(e)}</div><div class="note" dir="auto">${esc(e.t)}</div></div>`).join('')}</section>`:(tedit?`<div class="tnone ao">לימודים: ${tov?'הוסרו מהיום הזה':'אין ביום הזה'}${tedit.replace('✎ עריכה ליום הזה','+ הוספת לימודים')}</div>`:'');
  $('#board').innerHTML=`<div class="col">${col(0)}</div><div class="col">${col(1)}</div>`;
  if(!staff)daySide().catch(()=>{}); else $('#dayside').hidden=true;
  const f=[raw.file&&('קובץ: '+raw.file),raw.created].filter(Boolean);
@@ -958,6 +961,26 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=e.dataTransfer.files[0];if(f)readFile(f)});
 $('#q').addEventListener('input',filter);
 for(const id of ['#board','#teach']) $(id).addEventListener('click',e=>{const a=e.target.closest('.addp');if(a){if(a.classList.contains('addnt')){if(!staff)rowNoteForm(a)}else if(a.classList.contains('addedit')){if(!staff)placeForm(a)}else addTo(a);return}const o=e.target.closest('.opb');if(o){showOps(o.dataset.t);return}const b=e.target.closest('.nm');if(b)person(b.dataset.n)});
+/* לימודים of the shown day: edit, remove or go back to the teaching calendar – only in this day's schedule, the calendar file is not touched */
+function teachForm(){if(staff||!raw||!model||!isoOk(model.iso))return;const el=$('#person');el.hidden=false;const iso=model.iso;
+ const cur=(model.teach||[]).map(e=>({p:e.l,t:e.t,x:e.x,n:e.p.map(q=>q.n)}));
+ const blk=(e,j)=>`<div class="tef" data-j="${j}"><label>קבוצה<input class="tel" value="${esc(e.p||'')}" placeholder="למשל: שלב א׳" autocomplete="off"></label>
+  <label>מרצה / מציג <small>(כמה שמות – מופרדים בפסיק)</small><input class="ten" list="allnames" value="${esc((e.n||[]).join(', '))}" autocomplete="off"></label>
+  <label>נושא<textarea class="tet" dir="auto">${esc(e.t||'')}</textarea></label>
+  <div class="row2"><label class="ck"><input type="checkbox" class="tex"${e.x?' checked':''}> אין לימודים</label><button type="button" class="btn term">🗑️ הסרת המפגש</button></div></div>`;
+ el.innerHTML=`<button class="x" type="button" aria-label="סגירה">×</button><h3>לימודים · ${esc(model.date)}</h3><p class="nrh">השינוי רק בסידור של היום הזה. הקובץ של לוח הלימודים לא משתנה.</p>
+ <div class="tefs">${(cur.length?cur:[{p:'',t:'',n:[]}]).map(blk).join('')}</div>
+ <button type="button" class="btn" id="teadd">+ מפגש נוסף</button>
+ <div class="row2" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn pri" id="tesave">שמירה</button><button type="button" class="btn" id="tedel">🗑️ להסיר את הלימודים מהיום הזה</button></div>`;
+ el._tblk=blk;knownNames().catch(()=>{})}
+function teachSet(v){if(staff||!raw||!model)return;const iso=model.iso;snap();raw.tx=raw.tx||{};if(v)raw.tx[iso]=v;else{delete raw.tx[iso];if(!Object.keys(raw.tx).length)delete raw.tx}$('#person').hidden=true;afterEdit(null)}
+$('#teach').addEventListener('click',e=>{if(staff)return;if(e.target.closest('#tedbtn'))teachForm();else if(e.target.closest('#tedcal')){teachSet(null);toast('לימודים: חזרה למה שבלוח הלימודים.')}});
+$('#person').addEventListener('click',e=>{if(staff)return;const el=$('#person');
+ if(e.target.closest('#teadd')){const b=el.querySelector('.tefs');b.insertAdjacentHTML('beforeend',el._tblk({p:'',t:'',n:[]},b.children.length));return}
+ if(e.target.closest('.term')){e.target.closest('.tef').remove();return}
+ if(e.target.closest('#tedel')){if(confirm('להסיר את הלימודים מהסידור של '+model.date+'?')){teachSet([]);toast('הלימודים הוסרו מהיום הזה. אפשר להחזיר: «↶ מהלוח» או «+ הוספת לימודים».')}return}
+ if(e.target.closest('#tesave')){const v=[...el.querySelectorAll('.tef')].map(f=>({p:clean(f.querySelector('.tel').value),t:clean(f.querySelector('.tet').value),x:f.querySelector('.tex').checked,n:f.querySelector('.ten').value.split(/[,،\n]/).map(clean).filter(Boolean)})).filter(o=>o.p||o.t||o.n.length||o.x).map(o=>{const r={p:o.p||'לימודים',t:o.t,n:o.n};if(o.x)r.x=1;return r});
+  teachSet(v);toast(v.length?'הלימודים של היום הזה עודכנו.':'הלימודים הוסרו מהיום הזה.')}});
 /* a new place of work in a section, for the shown day only: how the row must look so the section picks it up */
 const NEWROW={rooms:{t:'חדרים',room:1},day:{t:'ב"ח יום'},icu:{t:'חדרים',pre:'טיפול נמרץ '},services:{t:'חדרים'},duty:{t:'ב"ח יום',s:1,pre:'תורן '},sessions:{t:'ב"ח יום',s:1}};
 function newRowForm(k){const sec=SECS.find(x=>x.k===k),c=NEWROW[k],el=$('#person');el.hidden=false;
@@ -1189,7 +1212,7 @@ async function publish(){
   const iso=model.iso;
   /* the greeting needs the birthday list, which opens only with the department code on this device */
   if(!BDAY){bdTried=false;await bdLoad().catch(()=>{})}
-  const R1={...rawFirst(raw)};delete R1.dk;delete R1.dv;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:(cal.events||[]).filter(e=>e.d===iso)}};
+  const R1={...rawFirst(raw)};delete R1.dk;delete R1.dv;const p={raw:R1,note:clean($('#note').value),bd:raw.bdx?'':bdayText(iso),at:Date.now(),me:meMap(model),cal:{title:cal.title||'',events:raw.tx&&raw.tx[iso]?raw.tx[iso].map(e=>({...e,d:iso})):(cal.events||[]).filter(e=>e.d===iso)}};
   /* who changed since the last published version: their phones show a personal "your place changed" notice */
   if(idx.some(x=>x.iso===iso)){try{const r0=await fetch(DAYS_URL+'/'+iso+'?key='+FB.apiKey,{cache:'no-store'});if(r0.ok){const f0=await r0.json(),o=JSON.parse(f0.fields.data.stringValue),prev=o.me||null;
    if(!BDAY&&!raw.bdx&&o.bd)p.bd=o.bd;
